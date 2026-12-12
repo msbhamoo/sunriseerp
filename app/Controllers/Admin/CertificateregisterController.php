@@ -56,6 +56,14 @@ class CertificateregisterController extends BaseController
 
         $html = view('admin/certificateregister/print_certificate', $data);
 
+        if (!class_exists(Mpdf::class)) {
+            $omnipayAutoload = APPPATH . 'third_party/omnipay/vendor/autoload.php';
+            if (!file_exists($omnipayAutoload)) {
+                $omnipayAutoload = ROOTPATH . 'application/third_party/omnipay/vendor/autoload.php';
+            }
+            require_once $omnipayAutoload;
+        }
+
         @ini_set('pcre.backtrack_limit', '10000000');
         $mpdf = new Mpdf([
             'tempDir'       => WRITEPATH . 'cache',
@@ -76,7 +84,7 @@ class CertificateregisterController extends BaseController
 
         return $this->response
             ->setStatusCode(200)
-            ->setContentType('application/pdf')
+            ->setContentType('application/pdf', '')
             ->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
             ->setBody($pdfContent);
     }
