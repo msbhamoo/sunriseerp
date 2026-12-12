@@ -344,7 +344,7 @@ class Feeimport_model extends CI_Model
             // Accounts Integration - VERY IMPORTANT to pass original date
             // We use the normal sync, but we would need Accounts_integration to use the deposit's amount_detail date.
             // Accounts_integration::sync_fee() reads amount_detail date automatically! (See Accounts_integration.php Line 245)
-            if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
                 $this->load->library('accounts_integration');
                 $this->accounts_integration->sync_fee($deposite_id);
             }
@@ -401,7 +401,7 @@ class Feeimport_model extends CI_Model
             if (!$deposite_id || !$sub_invoice_id) continue;
 
             // 1. Reverse Accounts Integration - HARD DELETE to leave zero trace in cashbook
-            if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
                 $ref_id = $deposite_id . '_' . $sub_invoice_id;
                 $ref_id_disc = $ref_id . '_disc';
                 

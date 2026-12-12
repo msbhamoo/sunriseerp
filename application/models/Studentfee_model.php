@@ -115,7 +115,7 @@ class Studentfee_model extends MY_Model {
             return false;
         } else {
             // Sync with Accounts module to reverse the voucher immediately
-            if ($should_reverse && file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if ($should_reverse && (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php'))) {
                 $this->load->library('accounts_integration');
                 $this->accounts_integration->reverse_sync('fee_collection', $id . '_' . $sub_invoice);
                 $this->accounts_integration->reverse_sync('fee_discount', $id . '_' . $sub_invoice . '_disc');

@@ -219,7 +219,7 @@ class Payroll_model extends MY_Model
             return false;
         } else {
             // Accounts Module Integration
-            if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
                 $this->load->library('accounts_integration');
                 $this->accounts_integration->sync_payroll($payslipid);
             }

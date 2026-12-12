@@ -342,16 +342,16 @@ class Accreport_model extends MY_Model
                     if (abs($posted['dr'] - $collected) > 0.01) {
                         $fee_amount[] = ['date' => $date, 'ref' => $label, 'amount' => $collected,
                             'detail' => 'Fee = ' . number_format($collected, 2) . ' but voucher ' . $posted['voucher_no'] . ' = ' . number_format($posted['dr'], 2),
-                            'fix' => '', 'fix_id' => ''];
+                            'fix' => 'resync_fee', 'fix_id' => $ref];
                     }
                     $mode = strtolower($row['payment_mode'] ?? 'cash');
                     $groups = $posted['dr_groups'] ?? '';
                     if ($mode === 'cash' && strpos($groups, 'cash') === false) {
                         $fee_mode[] = ['date' => $date, 'ref' => $label, 'amount' => $collected,
-                            'detail' => 'Paid by Cash but voucher ' . $posted['voucher_no'] . ' debits: ' . ($groups ?: 'unknown'), 'fix' => '', 'fix_id' => ''];
+                            'detail' => 'Paid by Cash but voucher ' . $posted['voucher_no'] . ' debits: ' . ($groups ?: 'unknown'), 'fix' => 'resync_fee', 'fix_id' => $ref];
                     } elseif (in_array($mode, $bank_modes, true) && strpos($groups, 'bank') === false) {
                         $fee_mode[] = ['date' => $date, 'ref' => $label, 'amount' => $collected,
-                            'detail' => 'Paid by ' . $mode . ' but voucher ' . $posted['voucher_no'] . ' debits: ' . ($groups ?: 'unknown'), 'fix' => '', 'fix_id' => ''];
+                            'detail' => 'Paid by ' . $mode . ' but voucher ' . $posted['voucher_no'] . ' debits: ' . ($groups ?: 'unknown'), 'fix' => 'resync_fee', 'fix_id' => $ref];
                     }
                 }
             }
@@ -366,7 +366,7 @@ class Accreport_model extends MY_Model
                 }
                 if (!isset($seen_refs[$ref])) {
                     $fee_orphan[] = ['date' => $v['voucher_date'], 'ref' => $v['voucher_no'], 'amount' => $v['dr'],
-                        'detail' => 'Voucher for fee ' . $ref . ' but the fee record no longer exists', 'fix' => '', 'fix_id' => ''];
+                        'detail' => 'Voucher for fee ' . $ref . ' but the fee record no longer exists', 'fix' => 'reverse_orphan', 'fix_id' => $v['id']];
                 }
             }
         }

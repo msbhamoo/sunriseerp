@@ -22,6 +22,14 @@ class Dashboard extends MY_Addon_AccountsController
         // Auto-seed default school data if empty
         $this->accledger_model->seedDefaultData();
 
+        // One-time automatic self-heal for orphaned/mismatched fee vouchers after deploy
+        try {
+            $this->load->model('accreconcileupdate_model');
+            $this->accreconcileupdate_model->ensure();
+        } catch (\Throwable $e) {
+            log_message('error', 'Auto reconciliation ensure failed: ' . $e->getMessage());
+        }
+
         // Auto-clean orphaned vouchers (e.g. from fee deletions in core module)
         $this->load->library('accounts_integration');
         $this->accounts_integration->run_reconciliation_checks();

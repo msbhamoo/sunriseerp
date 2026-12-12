@@ -623,7 +623,7 @@ public function getFeeSessionGroupId($student_fees_master_id)
             $this->db->trans_commit();
             
             // Accounts Module Integration
-            if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if ((file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php'))) {
                 $this->load->library('accounts_integration');
                 foreach ($fees_return as $fee_ret) {
                     $this->accounts_integration->sync_fee($fee_ret['invoice_id']);
@@ -683,7 +683,7 @@ public function getFeeSessionGroupId($student_fees_master_id)
                 $this->db->trans_commit();
                 
                 // Accounts Module Integration
-                if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+                if ((file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php'))) {
                     $this->load->library('accounts_integration');
                     $this->accounts_integration->sync_fee($row->id);
                 }
@@ -727,7 +727,7 @@ public function getFeeSessionGroupId($student_fees_master_id)
                 $this->db->trans_commit();
                 
                 // Accounts Module Integration
-                if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+                if ((file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php'))) {
                     $this->load->library('accounts_integration');
                     $this->accounts_integration->sync_fee($inserted_id);
                 }
@@ -1466,7 +1466,7 @@ public function getFeeSessionGroupId($student_fees_master_id)
             return false;
         } else {
             // Sync with Accounts module to reverse the discount voucher ONLY
-            if ($should_reverse && file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+            if ($should_reverse && (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php'))) {
                 $this->load->library('accounts_integration');
                 $this->accounts_integration->reverse_sync('fee_discount', $id . '_' . $sub_invoice . '_disc');
                 // We do NOT reverse fee_collection because the cash was actually received

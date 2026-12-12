@@ -1561,7 +1561,7 @@ class Studentfee extends Admin_Controller
 			
             if (!empty($deposited_fees)) {
                 // Accounts Module Integration
-                if (file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
+                if (file_exists(APPPATH . 'Libraries/Accounts_integration.php') || file_exists(APPPATH . 'libraries/Accounts_integration.php')) {
                     $this->load->library('accounts_integration');
                     foreach ($deposited_fees as $dep_fee) {
                         $this->accounts_integration->sync_fee($dep_fee['invoice_id']);

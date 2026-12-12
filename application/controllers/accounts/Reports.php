@@ -252,6 +252,14 @@ class Reports extends MY_Addon_AccountsController
             }
         }
         
+        // One-time automatic self-heal for orphaned/mismatched fee vouchers after deploy
+        try {
+            $this->load->model('accreconcileupdate_model');
+            $this->accreconcileupdate_model->ensure();
+        } catch (\Throwable $e) {
+            log_message('error', 'Auto reconciliation ensure failed: ' . $e->getMessage());
+        }
+
         // Reconciliation warning banner (count only; details on the Reconciliation page)
         try {
             $data['recon_issues'] = $this->accreport_model->getReconciliationIssueCount($db_date_from, $db_date_to);
@@ -424,6 +432,12 @@ class Reports extends MY_Addon_AccountsController
         $data['title'] = 'Accounts Reconciliation';
         $data['date_from'] = $date_from;
         $data['date_to'] = $date_to;
+        try {
+            $this->load->model('accreconcileupdate_model');
+            $this->accreconcileupdate_model->ensure();
+        } catch (\Throwable $e) {
+            log_message('error', 'Auto reconciliation ensure failed: ' . $e->getMessage());
+        }
         $db_from = date('Y-m-d', $this->customlib->datetostrtotime($date_from));
         $db_to = date('Y-m-d', $this->customlib->datetostrtotime($date_to));
         $data['recon'] = $this->accreport_model->getReconciliation($db_from, $db_to);
@@ -453,6 +467,24 @@ class Reports extends MY_Addon_AccountsController
             switch ($fix) {
                 case 'sync_fee':
                     $ok = $this->accounts_integration->sync_fee((int)$id);
+                    break;
+                case 'resync_fee':
+                    $ref = (string)$id;
+                    $parts = explode('_', $ref, 2);
+                    $dep_id = (int)($parts[0] ?? 0);
+                    if ($dep_id > 0 && $this->accounts_integration->reverse_sync('fee_collection', $ref)) {
+                        $ok = $this->accounts_integration->sync_fee($dep_id);
+                    }
+                    break;
+                case 'reverse_orphan':
+                    $this->load->model('accvoucher_model');
+                    $v = $this->accvoucher_model->getVoucher((int)$id);
+                    if ($v && $v['status'] === 'posted' && $v['reference_module'] === 'fee_collection') {
+                        $ok = (bool)$this->accvoucher_model->reverseAutoSyncVoucher((int)$id);
+                        if ($ok && !empty($v['reference_id'])) {
+                            $this->accounts_integration->reverse_sync('fee_discount', $v['reference_id'] . '_disc');
+                        }
+                    }
                     break;
                 case 'sync_expense':
                     $ok = $this->accounts_integration->sync_expense((int)$id);

@@ -229,10 +229,11 @@ class Accvoucher_model extends MY_Model
         $this->db->update('acc_vouchers', ['status' => 'reversed']);
 
         // Generate reversal voucher number
-        $reversal_no = $voucher['voucher_no'] . '-REV';
-        if (!$reversal_no) {
-            $this->db->trans_rollback();
-            return false;
+        $base_rev = $voucher['voucher_no'] . '-REV';
+        $reversal_no = $base_rev;
+        $suffix = 2;
+        while ($this->db->where('voucher_no', $reversal_no)->where('voucher_type', $voucher['voucher_type'])->count_all_results('acc_vouchers') > 0) {
+            $reversal_no = $base_rev . '-' . $suffix++;
         }
 
         // Create reversal voucher with opposite entries
@@ -318,10 +319,11 @@ class Accvoucher_model extends MY_Model
         $this->db->where('id', $id);
         $this->db->update('acc_vouchers', ['status' => 'reversed']);
 
-        $reversal_no = $voucher['voucher_no'] . '-REV';
-        if (!$reversal_no) {
-            $this->db->trans_rollback();
-            return false;
+        $base_rev = $voucher['voucher_no'] . '-REV';
+        $reversal_no = $base_rev;
+        $suffix = 2;
+        while ($this->db->where('voucher_no', $reversal_no)->where('voucher_type', $voucher['voucher_type'])->count_all_results('acc_vouchers') > 0) {
+            $reversal_no = $base_rev . '-' . $suffix++;
         }
 
         $staff_id = 0;
@@ -374,7 +376,7 @@ class Accvoucher_model extends MY_Model
             'old_data' => json_encode($voucher),
             'new_data' => json_encode(['reversal_voucher_id' => $reversal_id]),
             'performed_by' => $staff_id,
-            'ip_address' => $this->input->ip_address() ?? '0.0.0.0'
+            'ip_address' => (isset($this->input) && method_exists($this->input, 'ip_address')) ? ($this->input->ip_address() ?: '0.0.0.0') : '0.0.0.0'
         ]);
 
         $this->db->trans_complete();
