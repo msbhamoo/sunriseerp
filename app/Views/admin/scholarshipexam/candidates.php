@@ -12,7 +12,7 @@
             </div>
             <div class="box-body">
                 <form action="<?php echo site_url('admin/scholarshipexam/candidates'); ?>" method="GET" class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <label>Select Scholarship Exam *</label>
                             <select name="exam_id" class="form-control" onchange="this.form.submit()">
@@ -26,19 +26,19 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <div class="form-group">
-                            <label>Candidate Type Filter</label>
+                            <label>Candidate Type</label>
                             <select name="candidate_type" class="form-control" onchange="this.form.submit()">
-                                <option value="">All Candidates (Internal & External)</option>
-                                <option value="internal" <?php echo (isset($selected_candidate_type) && $selected_candidate_type == 'internal') ? 'selected' : ''; ?>>Internal Students Only</option>
-                                <option value="external" <?php echo (isset($selected_candidate_type) && $selected_candidate_type == 'external') ? 'selected' : ''; ?>>External Candidates Only</option>
+                                <option value="">All Candidates</option>
+                                <option value="internal" <?php echo (isset($selected_candidate_type) && $selected_candidate_type == 'internal') ? 'selected' : ''; ?>>Internal Only</option>
+                                <option value="external" <?php echo (isset($selected_candidate_type) && $selected_candidate_type == 'external') ? 'selected' : ''; ?>>External Only</option>
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <div class="form-group">
-                            <label>Filter Class (Internal Enrollment)</label>
+                            <label>Filter Class</label>
                             <select name="class_id" class="form-control" onchange="this.form.submit()">
                                 <option value="">All Classes</option>
                                 <?php if (!empty($classList)) {
@@ -51,8 +51,17 @@
                             </select>
                         </div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Search Candidate</label>
+                            <input type="text" name="search" id="candidateSearchInput" class="form-control" value="<?php echo htmlspecialchars(isset($selected_search) ? $selected_search : ''); ?>" placeholder="Name, Roll No, Mobile, School...">
+                        </div>
+                    </div>
                     <div class="col-md-2" style="margin-top: 24px;">
                         <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
+                        <?php if (!empty($selected_search) || !empty($selected_class_id) || !empty($selected_candidate_type)) { ?>
+                            <a href="<?php echo site_url('admin/scholarshipexam/candidates' . ($selected_exam_id ? '?exam_id=' . urlencode($selected_exam_id) : '')); ?>" class="btn btn-default" title="Clear Filters"><i class="fa fa-times"></i></a>
+                        <?php } ?>
                     </div>
                 </form>
             </div>
@@ -73,13 +82,17 @@
                                 <label>Roll Number Prefix Series</label>
                                 <input type="text" name="roll_prefix" class="form-control input-sm" value="OLY26-" placeholder="e.g. OLY26-">
                             </div>
-                            <div class="col-md-8 text-right" style="margin-top: 22px;">
+                            <div class="col-md-4">
+                                <label>Filter Eligible Students</label>
+                                <input type="text" id="eligibleStudentSearch" class="form-control input-sm" placeholder="Search by name, admission no, section..." onkeyup="filterEligibleStudents()">
+                            </div>
+                            <div class="col-md-4 text-right" style="margin-top: 22px;">
                                 <button type="button" class="btn btn-xs btn-default" onclick="selectAllStudents(true)">Select All</button>
                                 <button type="button" class="btn btn-xs btn-default" onclick="selectAllStudents(false)">Deselect All</button>
                             </div>
                         </div>
 
-                        <table class="table table-striped table-bordered">
+                        <table class="table table-striped table-bordered" id="eligibleStudentsTable">
                             <thead>
                                 <tr>
                                     <th width="40">Select</th>
@@ -123,10 +136,21 @@
 
         <div class="box box-info" style="border-radius: 10px;">
             <div class="box-header with-border">
-                <h3 class="box-title"><i class="fa fa-id-card-o"></i> Registered Candidates Roster, Profile & PIN Management</h3>
+                <h3 class="box-title">
+                    <i class="fa fa-id-card-o"></i> Registered Candidates Roster, Profile & PIN Management
+                    <span class="badge bg-aqua" style="margin-left: 8px;"><?php echo !empty($registered_candidates) ? count($registered_candidates) : 0; ?></span>
+                </h3>
+                <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportCandidatesRoster('excel')" style="border-radius: 4px; margin-right: 4px;">
+                        <i class="fa fa-file-excel-o"></i> Export Excel
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="exportCandidatesRoster('pdf')" style="border-radius: 4px;">
+                        <i class="fa fa-file-pdf-o"></i> Export PDF
+                    </button>
+                </div>
             </div>
             <div class="box-body table-responsive">
-                <table class="table table-striped table-bordered table-hover">
+                <table id="registeredCandidatesTable" class="table table-striped table-bordered table-hover example" data-export-title="Registered Scholarship Candidates">
                     <thead>
                         <tr style="background: #f8fafc;">
                             <th>Roll Number</th>
@@ -136,7 +160,7 @@
                             <th>Mobile / Contact</th>
                             <th>Registration Date</th>
                             <th>Status</th>
-                            <th class="text-right">Actions</th>
+                            <th class="text-right noExport">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -176,11 +200,7 @@
                                     </td>
                                 </tr>
                             <?php }
-                        } else { ?>
-                            <tr>
-                                <td colspan="8" class="text-center text-muted">No candidate records found for selected filters.</td>
-                            </tr>
-                        <?php } ?>
+                        } ?>
                     </tbody>
                 </table>
             </div>
@@ -383,7 +403,25 @@
 
 <script>
 function selectAllStudents(flag) {
-    $('.std-check').prop('checked', flag);
+    $('.std-check:visible').prop('checked', flag);
+}
+
+function filterEligibleStudents() {
+    var query = ($('#eligibleStudentSearch').val() || '').toLowerCase().trim();
+    $('#eligibleStudentsTable tbody tr').each(function() {
+        var text = $(this).text().toLowerCase();
+        $(this).toggle(query === '' || text.indexOf(query) !== -1);
+    });
+}
+
+function exportCandidatesRoster(type) {
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#registeredCandidatesTable')) {
+        var dt = $('#registeredCandidatesTable').DataTable();
+        var selector = (type === 'pdf') ? '.buttons-pdf' : '.buttons-excel';
+        dt.button(selector).trigger();
+    } else {
+        window.print();
+    }
 }
 
 function openResetPinModal(candidateId, rollNo, name) {

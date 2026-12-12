@@ -837,7 +837,7 @@ class Scholarshipexam_model extends MY_Model
         return ($this->db->trans_status() === false) ? false : true;
     }
 
-    public function getCandidatesList($exam_id, $class_id = null, $section_id = null, $candidate_type = null)
+    public function getCandidatesList($exam_id, $class_id = null, $section_id = null, $candidate_type = null, $search = null)
     {
         $this->db->select('scholarship_exam_candidates.*, 
             COALESCE(NULLIF(students.firstname, ""), scholarship_exam_candidates.external_candidate_name, "External Candidate") as firstname, 
@@ -873,6 +873,26 @@ class Scholarshipexam_model extends MY_Model
             $this->db->where('scholarship_exam_candidates.is_external', 0);
         } elseif ($candidate_type == 'external') {
             $this->db->where('scholarship_exam_candidates.is_external', 1);
+        }
+
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $this->db->group_start();
+            $this->db->like('scholarship_exam_candidates.roll_no', $search);
+            $this->db->or_like('scholarship_exam_candidates.admit_card_no', $search);
+            $this->db->or_like('students.firstname', $search);
+            $this->db->or_like('students.lastname', $search);
+            $this->db->or_like("CONCAT(COALESCE(students.firstname, ''), ' ', COALESCE(students.lastname, ''))", $search, 'both', false);
+            $this->db->or_like('students.admission_no', $search);
+            $this->db->or_like('students.guardian_name', $search);
+            $this->db->or_like('students.guardian_phone', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_candidate_name', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_father_name', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_mobile', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_school_name', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_city', $search);
+            $this->db->or_like('scholarship_exam_candidates.external_village', $search);
+            $this->db->group_end();
         }
 
         $this->db->order_by('scholarship_exam_candidates.id', 'ASC');

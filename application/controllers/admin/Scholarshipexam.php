@@ -285,11 +285,13 @@ class Scholarshipexam extends Admin_Controller
         $data['selected_section_id'] = $section_id;
 
         $candidate_type = $this->input->get('candidate_type');
+        $search = trim((string) $this->input->get('search'));
         $data['selected_candidate_type'] = $candidate_type;
+        $data['selected_search'] = $search;
 
         if ($exam_id) {
             $data['schedules'] = $this->scholarshipexam_model->getSchedulesByExam($exam_id);
-            $data['registered_candidates'] = $this->scholarshipexam_model->getCandidatesList($exam_id, $class_id, $section_id, $candidate_type);
+            $data['registered_candidates'] = $this->scholarshipexam_model->getCandidatesList($exam_id, $class_id, $section_id, $candidate_type, $search);
             if ($class_id) {
                 $data['eligible_students'] = $this->scholarshipexam_model->getEligibleStudentsForExam($exam_id, $class_id, $section_id);
             }
