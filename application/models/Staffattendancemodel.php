@@ -66,7 +66,7 @@ class Staffattendancemodel extends MY_Model {
                     }
                     // A status changed by hand is locked against later biometric syncs. Rows the form
                     // re-posts unchanged keep their source, so syncs can still update them.
-                    if ($has_source_col && (string) $existing->staff_attendance_type_id !== (string) $attendance_value['staff_attendance_type_id']) {
+                    if ($has_source_col && !isset($attendance_value['attendance_source']) && (string) $existing->staff_attendance_type_id !== (string) $attendance_value['staff_attendance_type_id']) {
                         $attendance_value['attendance_source'] = 'manual';
                     }
 

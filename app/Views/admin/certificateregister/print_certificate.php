@@ -305,8 +305,14 @@ $print_logo = empty($sch_setting_detail->admin_logo) ? base_url('uploads/school_
         $him_her = ($gender == 'female') ? 'her' : 'him';
         $his_her = ($gender == 'female') ? 'her' : 'his';
         
-        $session_obj = $this->db->select('session')->from('sessions')->where('id', $sch_setting_detail->session_id)->get()->row();
-        $session_name = $session_obj ? $session_obj->session : '';
+        if (!isset($session_name)) {
+            $session_name = $sch_setting_detail->session ?? '';
+            if ($session_name === '' && !empty($sch_setting_detail->session_id)) {
+                $db = \Config\Database::connect();
+                $session_obj = $db->table('sessions')->select('session')->where('id', $sch_setting_detail->session_id)->get()->getRow();
+                $session_name = $session_obj ? $session_obj->session : '';
+            }
+        }
         ?>
         <div class="content-text">
             <?php

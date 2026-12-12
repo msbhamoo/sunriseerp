@@ -44,8 +44,6 @@ if (!function_exists('fc_mode_meta')) {
                             ?>><?php echo $search ?></option>
                         <?php } ?>
                     </select>
-                    <div id='date_result' style="display:none;"></div>
-
                     <div class="fc-filter-row">
                         <div class="fc-filter-period">
                             <label class="fc-label"><i class="fa fa-calendar"></i> <?php echo $this->lang->line('search_duration'); ?></label>
@@ -66,6 +64,38 @@ if (!function_exists('fc_mode_meta')) {
                                 <i class="fa fa-search"></i>
                                 <input type="text" name="search_student" id="search_student_ajax" class="form-control" value="<?php echo set_value('search_student', isset($search_student) ? $search_student : ''); ?>" placeholder="Name, roll no or scholar no — opens fee collection" autocomplete="off">
                                 <div id="ajax_student_search_results_container" class="custom-ajax-search-container"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fc_period_row" class="row fc-period-row" style="<?php echo ($search_type == 'period') ? '' : 'display:none;'; ?>">
+                        <?php
+                        $fc_date_format = $this->customlib->getSchoolDateFormat();
+                        $fc_date_from   = !empty($_POST['date_from'])
+                            ? date($fc_date_format, $this->customlib->datetostrtotime($_POST['date_from']))
+                            : date($fc_date_format);
+                        $fc_date_to     = !empty($_POST['date_to'])
+                            ? date($fc_date_format, $this->customlib->datetostrtotime($_POST['date_to']))
+                            : date($fc_date_format);
+                        ?>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group">
+                                <label class="fc-label"><i class="fa fa-calendar-o"></i> <?php echo $this->lang->line('date_from'); ?></label>
+                                <input name="date_from" id="date_from" type="text" class="form-control date" value="<?php echo $fc_date_from; ?>" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group">
+                                <label class="fc-label"><i class="fa fa-calendar-o"></i> <?php echo $this->lang->line('date_to'); ?></label>
+                                <input name="date_to" id="date_to" type="text" class="form-control date" value="<?php echo $fc_date_to; ?>" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-2">
+                            <div class="form-group">
+                                <label class="fc-label" style="visibility:hidden;">Apply</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary fc-apply-btn"><i class="fa fa-search"></i> <?php echo $this->lang->line('search'); ?></button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -297,20 +327,17 @@ if (!function_exists('fc_mode_meta')) {
 
 
 <script>
-<?php
-if ($search_type == 'period') {
-    ?>
-        $(document).ready(function () {
-            showdate('period');
-        });
-    <?php
-}
-?>
-
 function fcSubmitPeriod(value) {
     if (value === '') return;
     $('#search_type_hidden').val(value);
     $('#search_type_select').val(value);
+    if (value === 'period') {
+        $('.fc-chip').removeClass('active');
+        $('#search_type_select').addClass('active');
+        $('#fc_period_row').show();
+        return;
+    }
+    $('#fc_period_row').hide();
     $('.fc-page').addClass('fc-loading');
     $('#fc_filter_form').submit();
 }
@@ -588,6 +615,10 @@ $(document).ready(function() {
     .fc-chip:focus-visible, .fc-icon-btn:focus-visible, .fc-btn:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
     .fc-select { width: auto; min-width: 150px; height: 32px; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--fc-body); border-color: var(--fc-line); }
     .fc-select.active { border-color: var(--fc-accent); color: var(--fc-accent); }
+    .fc-period-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fc-line); }
+    .fc-period-row .form-group { margin-bottom: 0; }
+    .fc-apply-btn { height: 34px; border-radius: 8px; padding: 6px 16px; font-weight: 600; background: var(--fc-accent); border-color: var(--fc-accent); }
+    .fc-apply-btn:hover, .fc-apply-btn:focus { background: #4338ca; border-color: #4338ca; }
     .fc-input-icon { position: relative; }
     .fc-page .fc-input-icon > .fa { position: absolute; left: 13px; top: 19px; transform: translateY(-50%); color: #94a3b8; pointer-events: none; z-index: 2; }
     .fc-page .fc-input-icon > input.form-control { padding-left: 36px !important; height: 38px; border-radius: 8px; border-color: var(--fc-line); box-shadow: none; }

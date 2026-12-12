@@ -3,6 +3,7 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
+$routes->match(['GET', 'POST'], '/', 'WelcomeController::index');
 $routes->get('ci4-status', 'Home::index');
 
 $routes->group('api/v2', ['namespace' => 'App\Controllers\Api'], static function ($routes) {

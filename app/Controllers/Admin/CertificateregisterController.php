@@ -3,6 +3,12 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\CertificateregisterModel;
+use App\Models\ScholarregisterModel;
+use App\Models\SettingModel;
+use App\Models\StudentModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
+use Mpdf\Mpdf;
 
 /**
  * CertificateregisterController
@@ -28,7 +34,51 @@ class CertificateregisterController extends BaseController
 
     public function download($cert_id)
     {
-        return $this->dispatchLegacy('Certificateregister', 'download', func_get_args());
+        $certModel = new CertificateregisterModel();
+        $cert = $certModel->get($cert_id);
+        if (empty($cert)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $studentId = (int) $cert['student_id'];
+        $studentModel = new StudentModel();
+        $settingModel = new SettingModel();
+        $scholarregisterModel = new ScholarregisterModel();
+
+        $data = [
+            'student_data'           => $studentModel->get($studentId),
+            'cert'                   => $cert,
+            'custom_data'            => json_decode($cert['custom_data'] ?? '{}', true) ?? [],
+            'sch_setting_detail'     => $settingModel->getSetting(),
+            'general_purpose_header' => $settingModel->get_general_purpose_header(),
+            'academic_history'       => $scholarregisterModel->get_history_by_student($studentId),
+        ];
+
+        $html = view('admin/certificateregister/print_certificate', $data);
+
+        @ini_set('pcre.backtrack_limit', '10000000');
+        $mpdf = new Mpdf([
+            'tempDir'       => WRITEPATH . 'cache',
+            'mode'          => 'utf-8',
+            'default_font'  => 'roboto',
+            'margin_left'   => 2,
+            'margin_right'  => 2,
+            'margin_top'    => 2,
+            'margin_bottom' => 2,
+            'format'        => 'Legal',
+        ]);
+        $mpdf->SetDisplayMode('fullpage');
+        $mpdf->showWatermarkImage = true;
+        $mpdf->WriteHTML($html);
+
+        $filename = ($cert['certificate_number'] ?: 'certificate') . '.pdf';
+        $pdfContent = $mpdf->Output($filename, 'S');
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
+            ->setBody($pdfContent);
     }
 
     public function revert($id)

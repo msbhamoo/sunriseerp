@@ -23,9 +23,11 @@ class Dutypass_model extends MY_Model
         $this->db->trans_strict(false);
 
         $duty_pass_id = null;
+        $old_pass     = null;
 
         if (isset($data['id']) && !empty($data['id'])) {
             $duty_pass_id = $data['id'];
+            $old_pass     = $this->get($duty_pass_id);
             $this->db->where('id', $duty_pass_id);
             $this->db->update('staff_duty_pass', $data);
 
@@ -68,6 +70,21 @@ class Dutypass_model extends MY_Model
             return false;
         } else {
             $this->db->trans_commit();
+
+            // Clean up any stale auto-marked On Duty rows when a pass is edited or unapproved
+            if ($old_pass) {
+                $new_status = isset($data['status']) ? $data['status'] : $old_pass['status'];
+                if (in_array($new_status, array('Approved', 'Completed'), true)) {
+                    $keep_from  = isset($data['from_date']) ? $data['from_date'] : $old_pass['from_date'];
+                    $keep_to    = isset($data['to_date']) ? $data['to_date'] : $old_pass['to_date'];
+                    $keep_staff = !empty($staff_ids)
+                        ? array_map('intval', $staff_ids)
+                        : array_map(function ($m) { return (int) $m['staff_id']; }, (array) $old_pass['staff_members']);
+                    $this->clearStaleAttendanceForDutyPass($old_pass, $keep_staff, $keep_from, $keep_to);
+                } else {
+                    $this->clearStaleAttendanceForDutyPass($old_pass);
+                }
+            }
 
             // Auto-mark attendance if status is Approved
             if (isset($data['status']) && $data['status'] == 'Approved' && $duty_pass_id) {
@@ -255,10 +272,97 @@ class Dutypass_model extends MY_Model
     }
 
     /**
+     * Remove or revert stale On Duty attendance rows previously auto-marked by a Duty Pass.
+     * Rows with biometric/QR punches keep their punch times and revert to Present (so biometric sync can re-evaluate).
+     */
+    public function clearStaleAttendanceForDutyPass($old_pass, $keep_staff_ids = array(), $keep_from = null, $keep_to = null)
+    {
+        if (empty($old_pass) || empty($old_pass['staff_members']) || empty($old_pass['from_date']) || empty($old_pass['to_date'])) {
+            return;
+        }
+
+        $old_staff_ids = array_values(array_unique(array_map(function ($m) {
+            return (int) $m['staff_id'];
+        }, (array) $old_pass['staff_members'])));
+
+        if (empty($old_staff_ids)) {
+            return;
+        }
+
+        $pass_no = isset($old_pass['duty_pass_no']) ? $old_pass['duty_pass_no'] : '';
+
+        $this->db->where_in('staff_id', $old_staff_ids);
+        $this->db->where('date >=', $old_pass['from_date']);
+        $this->db->where('date <=', $old_pass['to_date']);
+        $this->db->where('staff_attendance_type_id', 8);
+        $this->db->group_start();
+        $this->db->where('attendance_source', 'duty_pass');
+        if ($pass_no !== '') {
+            $this->db->or_like('remark', 'Duty Pass: ' . $pass_no, 'after');
+        }
+        $this->db->group_end();
+        $rows = $this->db->get('staff_attendance')->result();
+
+        if (empty($rows)) {
+            return;
+        }
+
+        $this->load->model('staffAttendaceSetting_model');
+        $present_id = (int) $this->staffAttendaceSetting_model->getAttendanceTypeIdByKey('p');
+        if ($present_id <= 0) {
+            $present_id = 1;
+        }
+
+        foreach ($rows as $row) {
+            if (
+                $keep_from && $keep_to
+                && in_array((int) $row->staff_id, $keep_staff_ids, true)
+                && $row->date >= $keep_from
+                && $row->date <= $keep_to
+            ) {
+                continue;
+            }
+
+            $parts = empty($row->remark) ? array() : array_map('trim', explode(' | ', $row->remark));
+            $clean_parts = array_filter($parts, function ($p) use ($pass_no) {
+                if ($p === '') {
+                    return false;
+                }
+                if ($pass_no !== '' && strpos($p, 'Duty Pass: ' . $pass_no) === 0) {
+                    return false;
+                }
+                return strpos($p, 'Duty Pass:') !== 0;
+            });
+            $clean_remark = implode(' | ', $clean_parts);
+
+            $has_punch = !empty($row->biometric_attendence)
+                || !empty($row->qrcode_attendance)
+                || (!empty($row->in_time) && $row->in_time !== '00:00:00')
+                || (!empty($row->out_time) && $row->out_time !== '00:00:00');
+
+            if (!$has_punch) {
+                $this->db->where('id', $row->id)->delete('staff_attendance');
+            } else {
+                $source = !empty($row->biometric_attendence)
+                    ? 'biometric'
+                    : (!empty($row->qrcode_attendance) ? 'qr' : 'manual');
+                $this->db->where('id', $row->id)->update('staff_attendance', array(
+                    'staff_attendance_type_id' => $present_id,
+                    'attendance_source'        => $source,
+                    'remark'                   => $clean_remark,
+                    'updated_at'               => date('Y-m-d H:i:s'),
+                ));
+            }
+        }
+    }
+
+    /**
      * Delete Duty Pass and its member associations
      */
     public function delete($id)
     {
+        $old_pass = $this->get($id);
+
         $this->db->trans_start();
         $this->db->where('duty_pass_id', $id);
         $this->db->delete('staff_duty_pass_members');
@@ -267,6 +371,11 @@ class Dutypass_model extends MY_Model
         $this->db->delete('staff_duty_pass');
         $this->db->trans_complete();
 
-        return $this->db->trans_status();
+        $status = $this->db->trans_status();
+        if ($status !== false && $old_pass) {
+            $this->clearStaleAttendanceForDutyPass($old_pass);
+        }
+
+        return $status;
     }
 }

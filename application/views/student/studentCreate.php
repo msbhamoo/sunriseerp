@@ -838,7 +838,7 @@ foreach ($hostelList as $hostel_key => $hostel_value) {
                         </div>
 
                         <!-- fees discount group -->
-                        <div class="mainstudent discount_div">
+                        <div class="mainstudent discount_div" style="display:none;">
                             <div id="fade"></div>
                             <div id="modal">
                                 <i class="fa fa-spinner fa-spin fa-1x fa-fw"></i><span class="sr-only">Loading...</span>

@@ -125,6 +125,20 @@ class SettingModel extends BaseModel
         $setting = $this->getSetting($id);
         return $setting ? (object) $setting : (object) ['language' => 'English'];
     }
+
+    /**
+     * Get the general purpose print header image.
+     */
+    public function get_general_purpose_header(): ?string
+    {
+        $row = $this->db->table('print_headerfooter')
+            ->select('header_image')
+            ->where('print_type', 'general_purpose')
+            ->get()
+            ->getRowArray();
+
+        return $row['header_image'] ?? null;
+    }
 }
 
 #[\AllowDynamicProperties]
