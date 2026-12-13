@@ -128,7 +128,12 @@ class ClassesController extends AdminController
         }
 
         $vehroute = $this->classsectionModel->getByID($id);
-        $data['vehroute']     = !empty($vehroute) ? $vehroute[0] : null;
+        if (empty($vehroute)) {
+            $session->setFlashdata('msg', '<div class="alert alert-danger text-left">Record not found</div>');
+            return redirect()->to(base_url('classes'));
+        }
+
+        $data['vehroute']     = $vehroute;
         $data['vehiclelist']  = $this->sectionModel->getAll();
         $data['vehroutelist'] = $this->classsectionModel->getByID();
 
