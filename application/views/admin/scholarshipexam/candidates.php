@@ -141,6 +141,12 @@
                     <span class="badge bg-aqua" style="margin-left: 8px;"><?php echo !empty($registered_candidates) ? count($registered_candidates) : 0; ?></span>
                 </h3>
                 <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-info btn-sm" onclick="openBulkAdmitCards(false)" style="border-radius: 4px; margin-right: 4px;" title="Print or preview admit cards for selected or filtered candidates">
+                        <i class="fa fa-print"></i> Bulk Admit Cards
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openBulkAdmitCards(true)" style="border-radius: 4px; margin-right: 4px;" title="Download bulk admit cards as PDF">
+                        <i class="fa fa-download"></i> Download Admit Cards PDF
+                    </button>
                     <button type="button" class="btn btn-success btn-sm" onclick="exportCandidatesRoster('excel')" style="border-radius: 4px; margin-right: 4px;">
                         <i class="fa fa-file-excel-o"></i> Export Excel
                     </button>
@@ -153,6 +159,7 @@
                 <table id="registeredCandidatesTable" class="table table-striped table-bordered table-hover example" data-export-title="Registered Scholarship Candidates">
                     <thead>
                         <tr style="background: #f8fafc;">
+                            <th width="30" class="noExport text-center"><input type="checkbox" id="selectAllAdmitCards" title="Select All"></th>
                             <th>Roll Number</th>
                             <th>Password PIN</th>
                             <th>Student Name & Type</th>
@@ -167,6 +174,7 @@
                         <?php if (!empty($registered_candidates)) {
                             foreach ($registered_candidates as $cand) { ?>
                                 <tr>
+                                    <td class="text-center"><input type="checkbox" class="admit-check" value="<?php echo $cand['id']; ?>"></td>
                                     <td><strong class="text-primary"><?php echo htmlspecialchars($cand['roll_no']); ?></strong></td>
                                     <td>
                                         <span class="label label-warning" style="font-size: 13px; font-weight: bold; letter-spacing: 2px;">
@@ -470,5 +478,39 @@ function openProfileModal(candidateId) {
             alert('Could not fetch candidate details. Please try again.');
         }
     });
+}
+
+$(document).on('change', '#selectAllAdmitCards', function() {
+    $('.admit-check').prop('checked', this.checked);
+});
+
+function openBulkAdmitCards(downloadPdf) {
+    var selectedIds = [];
+    $('.admit-check:checked').each(function() {
+        selectedIds.push($(this).val());
+    });
+
+    var params = [];
+    if (selectedIds.length > 0) {
+        params.push('candidate_ids=' + encodeURIComponent(selectedIds.join(',')));
+    } else {
+        var examId = <?php echo json_encode((string) ($selected_exam_id ?? '')); ?>;
+        var classId = <?php echo json_encode((string) ($selected_class_id ?? '')); ?>;
+        var candidateType = <?php echo json_encode((string) ($selected_candidate_type ?? '')); ?>;
+        var search = <?php echo json_encode((string) ($selected_search ?? '')); ?>;
+        if (!examId) {
+            alert('Please select an exam or check at least one candidate.');
+            return;
+        }
+        params.push('exam_id=' + encodeURIComponent(examId));
+        if (classId) params.push('class_id=' + encodeURIComponent(classId));
+        if (candidateType) params.push('candidate_type=' + encodeURIComponent(candidateType));
+        if (search) params.push('search=' + encodeURIComponent(search));
+    }
+    if (downloadPdf) {
+        params.push('download=1');
+    }
+    var url = '<?php echo site_url("admin/scholarshipexam/bulk_admitcards"); ?>?' + params.join('&');
+    window.open(url, '_blank');
 }
 </script>

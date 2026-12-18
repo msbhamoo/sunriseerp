@@ -75,7 +75,6 @@ class Scholarshipexam extends Admin_Controller
         } else {
             $id = $this->input->post('id');
             $data = array(
-                'id' => $id ? $id : null,
                 'title' => $this->input->post('title'),
                 'exam_code' => $this->input->post('exam_code'),
                 'exam_category' => $this->input->post('exam_category') ?: 'Scholarship/Olympiad',
@@ -91,6 +90,7 @@ class Scholarshipexam extends Admin_Controller
 
             // The form has no status field: keep an existing exam's active flag instead of resetting it to inactive
             if ($id) {
+                $data['id'] = intval($id);
                 unset($data['status']);
             }
 
@@ -98,15 +98,26 @@ class Scholarshipexam extends Admin_Controller
             $class_selection = $this->input->post('class_ids');
             $schedules = array();
 
+            $parseDate = function ($val, $format = 'Y-m-d') {
+                if (empty($val)) {
+                    return null;
+                }
+                $ts = strtotime($val);
+                return $ts !== false ? date($format, $ts) : null;
+            };
+
             if (!empty($phase_names)) {
                 foreach ($phase_names as $idx => $phase_name) {
                     $selected_classes = isset($class_selection[$idx]) ? $class_selection[$idx] : array();
                     if (is_array($selected_classes)) {
-                        $class_ids_str = implode(',', array_filter($selected_classes));
-                        $primary_class_id = !empty($selected_classes) ? $selected_classes[0] : 0;
+                        $filtered_classes = array_values(array_filter($selected_classes, function ($v) {
+                            return $v !== '' && $v !== null;
+                        }));
+                        $class_ids_str = implode(',', $filtered_classes);
+                        $primary_class_id = !empty($filtered_classes) ? intval($filtered_classes[0]) : 0;
                     } else {
-                        $class_ids_str = $selected_classes;
-                        $primary_class_id = $selected_classes ?: 0;
+                        $class_ids_str = (string) $selected_classes;
+                        $primary_class_id = intval($selected_classes);
                     }
 
                     if (!empty($class_ids_str) || !empty($phase_name)) {
@@ -115,15 +126,15 @@ class Scholarshipexam extends Admin_Controller
                             'class_id' => $primary_class_id,
                             'class_ids' => $class_ids_str,
                             'section_id' => null,
-                            'registration_start_date' => isset($_POST['registration_start_date'][$idx]) && $_POST['registration_start_date'][$idx] ? date('Y-m-d', strtotime($_POST['registration_start_date'][$idx])) : null,
-                            'registration_close_date' => isset($_POST['registration_close_date'][$idx]) && $_POST['registration_close_date'][$idx] ? date('Y-m-d', strtotime($_POST['registration_close_date'][$idx])) : null,
-                            'admit_card_release_date' => isset($_POST['admit_card_release_date'][$idx]) && $_POST['admit_card_release_date'][$idx] ? date('Y-m-d', strtotime($_POST['admit_card_release_date'][$idx])) : null,
-                            'exam_date' => isset($_POST['exam_date'][$idx]) && $_POST['exam_date'][$idx] ? date('Y-m-d H:i:s', strtotime($_POST['exam_date'][$idx])) : null,
-                            'duration_minutes' => isset($_POST['duration_minutes'][$idx]) ? intval($_POST['duration_minutes'][$idx]) : 60,
-                            'total_marks' => isset($_POST['total_marks'][$idx]) ? floatval($_POST['total_marks'][$idx]) : 100.00,
-                            'passing_marks' => isset($_POST['passing_marks'][$idx]) ? floatval($_POST['passing_marks'][$idx]) : 40.00,
-                            'result_date' => isset($_POST['result_date'][$idx]) && $_POST['result_date'][$idx] ? date('Y-m-d', strtotime($_POST['result_date'][$idx])) : null,
-                            'award_ceremony_date' => isset($_POST['award_ceremony_date'][$idx]) && $_POST['award_ceremony_date'][$idx] ? date('Y-m-d', strtotime($_POST['award_ceremony_date'][$idx])) : null
+                            'registration_start_date' => isset($_POST['registration_start_date'][$idx]) ? $parseDate($_POST['registration_start_date'][$idx]) : null,
+                            'registration_close_date' => isset($_POST['registration_close_date'][$idx]) ? $parseDate($_POST['registration_close_date'][$idx]) : null,
+                            'admit_card_release_date' => isset($_POST['admit_card_release_date'][$idx]) ? $parseDate($_POST['admit_card_release_date'][$idx]) : null,
+                            'exam_date' => isset($_POST['exam_date'][$idx]) ? $parseDate($_POST['exam_date'][$idx], 'Y-m-d H:i:s') : null,
+                            'duration_minutes' => (isset($_POST['duration_minutes'][$idx]) && $_POST['duration_minutes'][$idx] !== '') ? intval($_POST['duration_minutes'][$idx]) : 60,
+                            'total_marks' => (isset($_POST['total_marks'][$idx]) && $_POST['total_marks'][$idx] !== '') ? floatval($_POST['total_marks'][$idx]) : 100.00,
+                            'passing_marks' => (isset($_POST['passing_marks'][$idx]) && $_POST['passing_marks'][$idx] !== '') ? floatval($_POST['passing_marks'][$idx]) : 40.00,
+                            'result_date' => isset($_POST['result_date'][$idx]) ? $parseDate($_POST['result_date'][$idx]) : null,
+                            'award_ceremony_date' => isset($_POST['award_ceremony_date'][$idx]) ? $parseDate($_POST['award_ceremony_date'][$idx]) : null
                         );
                     }
                 }
@@ -133,7 +144,8 @@ class Scholarshipexam extends Admin_Controller
             if ($res) {
                 $array = array('status' => 'success', 'error' => '', 'message' => $this->lang->line('success_message') ?: 'Exam saved successfully.');
             } else {
-                $array = array('status' => 'fail', 'error' => array('db' => 'Database error'), 'message' => 'Failed to save exam.');
+                $db_err = !empty($this->scholarshipexam_model->last_db_error) ? $this->scholarshipexam_model->last_db_error : 'Database error';
+                $array = array('status' => 'fail', 'error' => array('db' => $db_err), 'message' => 'Failed to save exam: ' . $db_err);
             }
         }
         echo json_encode($array);
@@ -332,7 +344,71 @@ class Scholarshipexam extends Admin_Controller
         }
         $data['candidate'] = $this->scholarshipexam_model->getCandidateAdmitCardData($candidate_id);
         $data['sch_setting'] = $this->schSetting();
+        $data['general_purpose_header'] = $this->setting_model->get_general_purpose_header();
         $this->load->view('admin/scholarshipexam/admitcard', $data);
+    }
+
+    public function bulk_admitcards()
+    {
+        $exam_id = $this->input->get('exam_id') ?: $this->input->post('exam_id');
+        $class_id = $this->input->get('class_id') ?: $this->input->post('class_id');
+        $candidate_type = $this->input->get('candidate_type') ?: $this->input->post('candidate_type');
+        $search = $this->input->get('search') ?: $this->input->post('search');
+        $download = $this->input->get('download') ?: $this->input->post('download');
+
+        $raw_ids = $this->input->get('candidate_ids') ?: $this->input->post('candidate_ids');
+        $candidate_ids = array();
+        if (!empty($raw_ids)) {
+            $parts = is_array($raw_ids) ? $raw_ids : explode(',', (string) $raw_ids);
+            $candidate_ids = array_values(array_filter(array_map('intval', $parts)));
+        }
+
+        if (empty($exam_id) && empty($candidate_ids)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-warning">Please select an exam or at least one candidate.</div>');
+            redirect('admin/scholarshipexam/candidates');
+            return;
+        }
+
+        $candidates = $this->scholarshipexam_model->getBulkCandidateAdmitCardData($exam_id, $class_id, $candidate_type, $search, $candidate_ids);
+        if (empty($candidates)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-warning">No candidates found for bulk admit card download.</div>');
+            redirect('admin/scholarshipexam/candidates' . ($exam_id ? '?exam_id=' . urlencode($exam_id) : ''));
+            return;
+        }
+
+        $data['candidates'] = $candidates;
+        $data['sch_setting'] = $this->schSetting();
+        $data['general_purpose_header'] = $this->setting_model->get_general_purpose_header();
+        $data['is_pdf'] = ($download == '1');
+        $data['download_url'] = site_url('admin/scholarshipexam/bulk_admitcards') . '?' . http_build_query(array_filter(array(
+            'exam_id' => $exam_id,
+            'class_id' => $class_id,
+            'candidate_type' => $candidate_type,
+            'search' => $search,
+            'candidate_ids' => !empty($candidate_ids) ? implode(',', $candidate_ids) : '',
+            'download' => '1',
+        )));
+
+        if ($download == '1') {
+            $this->load->library('m_pdf');
+            $html = $this->load->view('admin/scholarshipexam/bulk_admitcard', $data, true);
+            $mpdf = $this->m_pdf->load([
+                'tempDir' => APPPATH . 'tmp',
+                'mode' => 'utf-8',
+                'default_font' => 'freeserif',
+                'margin_left' => 8,
+                'margin_right' => 8,
+                'margin_top' => 8,
+                'margin_bottom' => 8,
+                'format' => 'A4',
+            ]);
+            $mpdf->SetDisplayMode('fullpage');
+            $mpdf->WriteHTML($html);
+            $mpdf->Output('Scholarship_Admit_Cards.pdf', 'D');
+            return;
+        }
+
+        $this->load->view('admin/scholarshipexam/bulk_admitcard', $data);
     }
 
     public function get_candidate_details($candidate_id)

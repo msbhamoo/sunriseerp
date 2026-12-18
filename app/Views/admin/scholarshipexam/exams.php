@@ -357,8 +357,19 @@ $('#examForm').on('submit', function(e) {
                 alert(res.message);
                 location.reload();
             } else {
-                alert('Validation error. Please check form fields.');
+                var errMsg = res.message || '';
+                if (!errMsg && res.error) {
+                    var parts = [];
+                    $.each(res.error, function(k, v) {
+                        if (v) parts.push($('<div>').html(v).text().trim());
+                    });
+                    errMsg = parts.join('\n');
+                }
+                alert(errMsg || 'Validation error. Please check form fields.');
             }
+        },
+        error: function(xhr) {
+            alert('Request failed (' + xhr.status + '). Please try again.');
         }
     });
 });

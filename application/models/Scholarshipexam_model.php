@@ -6,6 +6,8 @@ if (!defined('BASEPATH')) {
 
 class Scholarshipexam_model extends MY_Model
 {
+    public $last_db_error = '';
+
     public function __construct()
     {
         parent::__construct();
@@ -91,11 +93,24 @@ class Scholarshipexam_model extends MY_Model
         }
 
         if ($this->db->table_exists('scholarship_exam_schedules')) {
-            if (!$this->db->field_exists('class_ids', 'scholarship_exam_schedules')) {
-                $this->db->query("ALTER TABLE `scholarship_exam_schedules` ADD `class_ids` VARCHAR(255) DEFAULT NULL;");
-            }
-            if (!$this->db->field_exists('section_id', 'scholarship_exam_schedules')) {
-                $this->db->query("ALTER TABLE `scholarship_exam_schedules` ADD `section_id` INT DEFAULT NULL;");
+            $schedule_columns = array(
+                'phase_name' => "VARCHAR(100) DEFAULT 'Phase 1'",
+                'class_ids' => "VARCHAR(255) DEFAULT NULL",
+                'section_id' => "INT DEFAULT NULL",
+                'registration_start_date' => "DATE DEFAULT NULL",
+                'registration_close_date' => "DATE DEFAULT NULL",
+                'admit_card_release_date' => "DATE DEFAULT NULL",
+                'exam_date' => "DATETIME DEFAULT NULL",
+                'duration_minutes' => "INT DEFAULT 60",
+                'total_marks' => "DECIMAL(8,2) DEFAULT 100.00",
+                'passing_marks' => "DECIMAL(8,2) DEFAULT 40.00",
+                'result_date' => "DATE DEFAULT NULL",
+                'award_ceremony_date' => "DATE DEFAULT NULL",
+            );
+            foreach ($schedule_columns as $col => $def) {
+                if (!$this->db->field_exists($col, 'scholarship_exam_schedules')) {
+                    $this->db->query("ALTER TABLE `scholarship_exam_schedules` ADD `{$col}` {$def};");
+                }
             }
         } else {
             $this->db->query("
@@ -724,27 +739,54 @@ class Scholarshipexam_model extends MY_Model
 
     public function addExam($data, $schedules = array())
     {
+        $this->last_db_error = '';
         $this->db->trans_start();
 
-        if (isset($data['id']) && $data['id'] > 0) {
-            $this->db->where('id', $data['id']);
-            $this->db->update('scholarship_exams', $data);
-            $exam_id = $data['id'];
-            $this->db->where('scholarship_exam_id', $exam_id)->delete('scholarship_exam_schedules');
+        $exam_id = isset($data['id']) && $data['id'] > 0 ? intval($data['id']) : 0;
+        unset($data['id']);
+
+        if ($exam_id > 0) {
+            $this->db->where('id', $exam_id);
+            $ok = $this->db->update('scholarship_exams', $data);
+            if ($ok === false) {
+                $err = $this->db->error();
+                $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Failed to update scholarship_exams';
+            }
+            $delOk = $this->db->where('scholarship_exam_id', $exam_id)->delete('scholarship_exam_schedules');
+            if ($delOk === false && empty($this->last_db_error)) {
+                $err = $this->db->error();
+                $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Failed to clear scholarship_exam_schedules';
+            }
         } else {
-            $this->db->insert('scholarship_exams', $data);
+            $ok = $this->db->insert('scholarship_exams', $data);
+            if ($ok === false) {
+                $err = $this->db->error();
+                $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Failed to insert into scholarship_exams';
+            }
             $exam_id = $this->db->insert_id();
         }
 
-        if (!empty($schedules)) {
+        if (!empty($schedules) && $exam_id > 0) {
             foreach ($schedules as $sched) {
                 $sched['scholarship_exam_id'] = $exam_id;
-                $this->db->insert('scholarship_exam_schedules', $sched);
+                $sOk = $this->db->insert('scholarship_exam_schedules', $sched);
+                if ($sOk === false && empty($this->last_db_error)) {
+                    $err = $this->db->error();
+                    $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Failed to insert into scholarship_exam_schedules';
+                }
             }
         }
 
         $this->db->trans_complete();
-        return ($this->db->trans_status() === false) ? false : $exam_id;
+        if ($this->db->trans_status() === false) {
+            if (empty($this->last_db_error)) {
+                $err = $this->db->error();
+                $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Database transaction failed';
+            }
+            log_message('error', 'Scholarshipexam_model::addExam failed: ' . $this->last_db_error);
+            return false;
+        }
+        return $exam_id;
     }
 
     public function deleteExam($id)
@@ -1070,6 +1112,67 @@ class Scholarshipexam_model extends MY_Model
         $this->db->join('scholarship_exam_schedules', 'scholarship_exam_schedules.id = scholarship_exam_candidates.schedule_id', 'left');
         $this->db->where('scholarship_exam_candidates.id', $candidate_id);
         return $this->db->get()->row_array();
+    }
+
+    public function getBulkCandidateAdmitCardData($exam_id, $class_id = null, $candidate_type = null, $search = null, $candidate_ids = array())
+    {
+        $this->db->select('scholarship_exam_candidates.*, scholarship_exams.title as exam_title, scholarship_exams.exam_code, scholarship_exams.exam_mode, scholarship_exams.exam_center, scholarship_exams.instructions, 
+            COALESCE(NULLIF(students.firstname, ""), scholarship_exam_candidates.external_candidate_name, "External Candidate") as firstname, 
+            COALESCE(students.lastname, "") as lastname, 
+            students.image, COALESCE(students.gender, scholarship_exam_candidates.external_gender) as gender, COALESCE(students.dob, scholarship_exam_candidates.external_dob) as dob, 
+            COALESCE(students.father_name, scholarship_exam_candidates.external_father_name, "Guardian") as father_name, 
+            COALESCE(students.mother_name, scholarship_exam_candidates.external_mother_name, "") as mother_name, 
+            COALESCE(students.admission_no, CONCAT("EXT-", scholarship_exam_candidates.id)) as admission_no, 
+            COALESCE(classes.class, ext_classes.class, "N/A") as raw_class_name,
+            COALESCE(classes.class, CONCAT(IF(ext_classes.class IS NULL, "", CONCAT("Class ", ext_classes.class, " - ")), "External (", IFNULL(scholarship_exam_candidates.external_school_name, "Public"), ")")) as class, 
+            COALESCE(sections.section, "A") as section, 
+            scholarship_exam_schedules.phase_name, scholarship_exam_schedules.exam_date, scholarship_exam_schedules.duration_minutes, scholarship_exam_schedules.admit_card_release_date');
+        $this->db->from('scholarship_exam_candidates');
+        $this->db->join('scholarship_exams', 'scholarship_exams.id = scholarship_exam_candidates.scholarship_exam_id', 'inner');
+        $this->db->join('students', 'students.id = scholarship_exam_candidates.student_id', 'left');
+        $this->db->join('student_session', 'student_session.id = scholarship_exam_candidates.student_session_id', 'left');
+        $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
+        $this->db->join('classes ext_classes', 'ext_classes.id = scholarship_exam_candidates.external_class_id', 'left');
+        $this->db->join('sections', 'sections.id = student_session.section_id', 'left');
+        $this->db->join('scholarship_exam_schedules', 'scholarship_exam_schedules.id = scholarship_exam_candidates.schedule_id', 'left');
+
+        if (!empty($candidate_ids)) {
+            $this->db->where_in('scholarship_exam_candidates.id', array_map('intval', $candidate_ids));
+        } else {
+            if ($exam_id) {
+                $this->db->where('scholarship_exam_candidates.scholarship_exam_id', intval($exam_id));
+            }
+            if ($class_id) {
+                $this->db->where('student_session.class_id', intval($class_id));
+            }
+            if ($candidate_type == 'internal') {
+                $this->db->where('scholarship_exam_candidates.is_external', 0);
+            } elseif ($candidate_type == 'external') {
+                $this->db->where('scholarship_exam_candidates.is_external', 1);
+            }
+            $search = trim((string) $search);
+            if ($search !== '') {
+                $this->db->group_start();
+                $this->db->like('scholarship_exam_candidates.roll_no', $search);
+                $this->db->or_like('scholarship_exam_candidates.admit_card_no', $search);
+                $this->db->or_like('students.firstname', $search);
+                $this->db->or_like('students.lastname', $search);
+                $this->db->or_like("CONCAT(COALESCE(students.firstname, ''), ' ', COALESCE(students.lastname, ''))", $search, 'both', false);
+                $this->db->or_like('students.admission_no', $search);
+                $this->db->or_like('students.guardian_name', $search);
+                $this->db->or_like('students.guardian_phone', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_candidate_name', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_father_name', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_mobile', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_school_name', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_city', $search);
+                $this->db->or_like('scholarship_exam_candidates.external_village', $search);
+                $this->db->group_end();
+            }
+        }
+
+        $this->db->order_by('scholarship_exam_candidates.roll_no', 'ASC');
+        return $this->db->get()->result_array();
     }
 
     public function getDashboardStats()

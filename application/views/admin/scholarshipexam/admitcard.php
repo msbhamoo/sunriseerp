@@ -1,119 +1,401 @@
+<?php
+$theme_color = !empty($sch_setting[0]['theme_color']) ? $sch_setting[0]['theme_color'] : '#0c563e';
+$school_name = !empty($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'School';
+$full_name = trim(($candidate['firstname'] ?? '') . ' ' . ($candidate['lastname'] ?? ''));
+$dob_formatted = !empty($candidate['dob']) && $candidate['dob'] !== '0000-00-00' ? date('d-M-Y', strtotime($candidate['dob'])) : '';
+$exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:i A', strtotime($candidate['exam_date'])) : 'Schedule TBA';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Admit Card - <?php echo htmlspecialchars($candidate['roll_no']); ?></title>
-    <link rel="stylesheet" href="<?php echo base_url('backend/bootstrap/css/bootstrap.min.css'); ?>">
+    <title>Admit Card - <?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?></title>
     <style>
-        body { background: #eef2f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; }
-        .admit-card-container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 12px; border: 2px solid #3b82f6; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; position: relative; }
-        .admit-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
-        .admit-title { font-size: 22px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; margin: 0; }
-        .admit-subtitle { font-size: 14px; color: #64748b; font-weight: 500; }
-        .student-photo { width: 110px; height: 130px; border: 2px solid #cbd5e1; border-radius: 8px; object-fit: cover; }
-        .info-table td { padding: 6px 12px; vertical-align: middle; }
-        .info-label { font-weight: 600; color: #475569; width: 140px; }
-        .barcode-box { text-align: center; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px; background: #f8fafc; }
-        .instructions-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px 15px; border-radius: 4px; margin-top: 20px; font-size: 12px; color: #1e40af; }
+        * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            color: #222;
+            padding: 15px 10px 30px 10px;
+        }
+
+        .no-print {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-print {
+            display: inline-block;
+            background: <?php echo $theme_color; ?>;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-print:hover {
+            opacity: 0.92;
+        }
+
+        .cert-border {
+            border: 2px solid #222;
+            border-radius: 8px;
+            padding: 0;
+            margin: 0 auto;
+            max-width: 820px;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .cert-inner {
+            padding: 18px 24px 24px 24px;
+            position: relative;
+            background-color: #fcfcfc;
+            width: 100%;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header-banner img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .header-fallback {
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header-fallback h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #111;
+        }
+
+        .title-block {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 110px;
+        }
+
+        .student-photo {
+            width: 100px;
+            height: 125px;
+            border: 1px solid #aaa;
+            padding: 4px;
+            background: #fff;
+            position: absolute;
+            right: 0;
+            top: 0;
+            object-fit: cover;
+        }
+
+        .student-photo-placeholder {
+            width: 100px;
+            height: 125px;
+            border: 1px solid #aaa;
+            padding: 4px;
+            background: #fff;
+            position: absolute;
+            right: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            color: #777;
+            font-family: Arial, sans-serif;
+        }
+
+        .title-center {
+            padding: 0 115px;
+        }
+
+        .cert-title-container {
+            border-bottom: 2px solid <?php echo $theme_color; ?>;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+
+        .cert-title {
+            color: <?php echo $theme_color; ?>;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .exam-subtitle {
+            font-size: 16px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 6px;
+        }
+
+        .cert-meta {
+            font-size: 15px;
+            color: #444;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+
+        .details-table td {
+            padding: 7px 10px;
+            border: 1px solid #d1d5db;
+            vertical-align: middle;
+        }
+
+        .details-label {
+            width: 24%;
+            font-weight: bold;
+            color: #333;
+            background-color: #f3f4f6;
+        }
+
+        .details-val {
+            width: 26%;
+            color: #111;
+        }
+
+        .roll-highlight {
+            font-weight: bold;
+            font-size: 16px;
+            color: <?php echo $theme_color; ?>;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: <?php echo $theme_color; ?>;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 4px;
+            margin: 16px 0 8px 0;
+        }
+
+        .instructions-box {
+            border: 1px solid #d1d5db;
+            border-left: 3px solid <?php echo $theme_color; ?>;
+            background: #fff;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #222;
+        }
+
+        .instructions-box ol {
+            margin: 4px 0 0 0;
+            padding-left: 18px;
+        }
+
+        .footer-table {
+            width: 100%;
+            margin-top: 38px;
+            border-collapse: collapse;
+        }
+
+        .footer-table td {
+            vertical-align: bottom;
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 1px solid #222;
+            width: 82%;
+            margin: 0 auto 5px auto;
+        }
+
+        .signature-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .issue-date {
+            text-align: left;
+            font-size: 14px;
+            color: #222;
+        }
+
         @media print {
-            body { background: #fff; padding: 0; }
-            .admit-card-container { border: 1px solid #000; box-shadow: none; }
-            .no-print { display: none; }
+            html, body {
+                margin: 0;
+                padding: 5px;
+                width: 100%;
+                background: #fff;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .cert-border {
+                margin: 10px 20px;
+                max-width: 100%;
+                border: 2px solid #222 !important;
+                border-radius: 8px;
+                box-shadow: none;
+                page-break-after: avoid;
+            }
+
+            .cert-inner {
+                background-color: #fcfcfc !important;
+                padding: 15px 20px 20px 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="text-center no-print" style="margin-bottom: 20px;">
-    <button onclick="window.print()" class="btn btn-primary btn-lg"><i class="glyphicon glyphicon-print"></i> Print Candidate Admit Card</button>
+<div class="no-print">
+    <button onclick="window.print()" class="btn-print">&#128424; Print Candidate Admit Card</button>
 </div>
 
-<div class="admit-card-container">
-    <div class="admit-header row">
-        <div class="col-xs-9">
-            <h2 class="admit-title"><?php echo htmlspecialchars($sch_setting[0]['name']); ?></h2>
-            <div class="admit-subtitle"><strong style="color: #2563eb;"><?php echo htmlspecialchars($candidate['exam_title']); ?></strong> (Code: <?php echo htmlspecialchars($candidate['exam_code']); ?>)</div>
-            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">OFFICIAL HALL TICKET / ADMIT CARD</div>
-        </div>
-        <div class="col-xs-3 text-right">
-            <div class="barcode-box">
-                <div style="font-weight: bold; font-family: monospace; font-size: 16px; color: #000;"><?php echo htmlspecialchars($candidate['roll_no']); ?></div>
-                <div style="font-size: 10px; color: #64748b;">ROLL NUMBER</div>
-            </div>
-        </div>
-    </div>
+<div class="cert-border">
+    <div class="cert-inner">
 
-    <div class="row">
-        <div class="col-xs-9">
-            <table class="table info-table table-borderless">
-                <tr>
-                    <td class="info-label">Candidate Name:</td>
-                    <td><strong style="font-size: 16px; color: #0f172a;"><?php echo htmlspecialchars($candidate['firstname'] . ' ' . $candidate['lastname']); ?></strong></td>
-                </tr>
-                <tr>
-                    <td class="info-label">Roll Number:</td>
-                    <td><strong style="color: #2563eb; font-size: 15px;"><?php echo htmlspecialchars($candidate['roll_no']); ?></strong></td>
-                </tr>
-                <tr>
-                    <td class="info-label">Admit Card No:</td>
-                    <td><code><?php echo htmlspecialchars($candidate['admit_card_no']); ?></code></td>
-                </tr>
-                <tr>
-                    <td class="info-label">Class & Section:</td>
-                    <td>Class <?php echo htmlspecialchars($candidate['class']); ?> (Section <?php echo htmlspecialchars($candidate['section']); ?>)</td>
-                </tr>
-                <tr>
-                    <td class="info-label">Admission No:</td>
-                    <td><?php echo htmlspecialchars($candidate['admission_no']); ?></td>
-                </tr>
-                <tr>
-                    <td class="info-label">Father's Name:</td>
-                    <td><?php echo htmlspecialchars($candidate['father_name'] ?: $candidate['guardian_name']); ?></td>
-                </tr>
-            </table>
-        </div>
-        <div class="col-xs-3 text-center">
+        <?php if (!empty($general_purpose_header)) { ?>
+            <div class="header-banner">
+                <img src="<?php echo base_url('uploads/print_headerfooter/general_purpose/' . $general_purpose_header); ?>" alt="<?php echo htmlspecialchars($school_name); ?>">
+            </div>
+        <?php } else { ?>
+            <div class="header-fallback">
+                <h1><?php echo htmlspecialchars($school_name); ?></h1>
+                <?php if (!empty($sch_setting[0]['address'])) { ?>
+                    <div style="font-size: 13px; color: #555; margin-top: 4px;"><?php echo htmlspecialchars($sch_setting[0]['address']); ?></div>
+                <?php } ?>
+            </div>
+        <?php } ?>
+
+        <div class="title-block">
             <?php if (!empty($candidate['image'])) { ?>
-                <img src="<?php echo base_url($candidate['image']); ?>" class="student-photo" alt="Photo">
+                <img src="<?php echo base_url($candidate['image']); ?>" class="student-photo" alt="Candidate Photo">
             <?php } else { ?>
-                <div class="student-photo" style="display:flex; align-items:center; justify-content:center; background:#f1f5f9; color:#94a3b8; margin: 0 auto; line-height: 130px;">PASSPORT PHOTO</div>
+                <div class="student-photo-placeholder">PASSPORT<br>PHOTO</div>
             <?php } ?>
-        </div>
-    </div>
 
-    <div class="row" style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
-        <div class="col-xs-6">
-            <div style="font-size: 11px; color: #64748b; font-weight: 600;">EXAM DATE & TIME</div>
-            <div style="font-size: 14px; font-weight: bold; color: #0f172a;">
-                <?php echo $candidate['exam_date'] ? date('d M Y (l) \a\t h:i A', strtotime($candidate['exam_date'])) : 'Schedule TBA'; ?>
+            <div class="title-center">
+                <div class="cert-title-container">
+                    <span class="cert-title">Official Admit Card / Hall Ticket</span>
+                </div>
+                <div class="exam-subtitle">
+                    <?php echo htmlspecialchars($candidate['exam_title'] ?? ''); ?>
+                    <?php if (!empty($candidate['exam_code'])) { ?>
+                        (Code: <?php echo htmlspecialchars($candidate['exam_code']); ?>)
+                    <?php } ?>
+                </div>
+                <div class="cert-meta">
+                    <strong>Roll No:</strong> <?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <strong>Admit Card No:</strong> <?php echo htmlspecialchars($candidate['admit_card_no'] ?? ''); ?>
+                </div>
             </div>
-            <div style="font-size: 12px; color: #475569;">Duration: <?php echo $candidate['duration_minutes']; ?> Minutes</div>
         </div>
-        <div class="col-xs-6">
-            <div style="font-size: 11px; color: #64748b; font-weight: 600;">EXAM CENTER / VENUE</div>
-            <div style="font-size: 13px; font-weight: bold; color: #0f172a;">
-                <?php echo htmlspecialchars($candidate['exam_center']); ?>
-            </div>
-            <div style="font-size: 12px; color: #475569;">Mode: <?php echo strtoupper($candidate['exam_mode']); ?> EXAM</div>
-        </div>
-    </div>
 
-    <div class="instructions-box">
-        <strong>IMPORTANT INSTRUCTIONS FOR CANDIDATES:</strong>
-        <ol style="margin-bottom: 0; padding-left: 18px;">
-            <li>Candidates must present this printed Admit Card along with valid School ID.</li>
-            <li>Report to the exam center 20 minutes prior to the scheduled exam start time.</li>
-            <li><?php echo htmlspecialchars($candidate['instructions'] ?: 'Do not bring mobile phones, electronic smartwatches or calculators into the exam hall.'); ?></li>
-        </ol>
-    </div>
+        <div class="section-heading">Candidate &amp; Examination Details</div>
+        <table class="details-table">
+            <tr>
+                <td class="details-label">Candidate Name</td>
+                <td class="details-val"><strong><?php echo htmlspecialchars(strtoupper($full_name)); ?></strong></td>
+                <td class="details-label">Roll Number</td>
+                <td class="details-val"><span class="roll-highlight"><?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?></span></td>
+            </tr>
+            <tr>
+                <td class="details-label">Father's Name</td>
+                <td class="details-val"><?php echo htmlspecialchars($candidate['father_name'] ?: ($candidate['guardian_name'] ?? '')); ?></td>
+                <td class="details-label">Admission No</td>
+                <td class="details-val"><?php echo htmlspecialchars($candidate['admission_no'] ?? ''); ?></td>
+            </tr>
+            <tr>
+                <td class="details-label">Class &amp; Section</td>
+                <td class="details-val">
+                    <?php
+                    $cls = $candidate['class'] ?? '';
+                    $sec = $candidate['section'] ?? '';
+                    if (!empty($candidate['is_external'])) {
+                        echo htmlspecialchars($cls);
+                    } else {
+                        echo 'Class ' . htmlspecialchars($cls) . ($sec !== '' ? ' (Section ' . htmlspecialchars($sec) . ')' : '');
+                    }
+                    ?>
+                </td>
+                <td class="details-label"><?php echo $dob_formatted ? 'Date of Birth' : 'Exam Phase'; ?></td>
+                <td class="details-val"><?php echo htmlspecialchars($dob_formatted ?: ($candidate['phase_name'] ?? 'Phase 1')); ?></td>
+            </tr>
+            <tr>
+                <td class="details-label">Exam Date &amp; Time</td>
+                <td class="details-val"><strong><?php echo htmlspecialchars($exam_date_formatted); ?></strong></td>
+                <td class="details-label">Duration</td>
+                <td class="details-val"><?php echo htmlspecialchars((string) ($candidate['duration_minutes'] ?? '60')); ?> Minutes</td>
+            </tr>
+            <tr>
+                <td class="details-label">Exam Center / Venue</td>
+                <td class="details-val"><strong><?php echo htmlspecialchars($candidate['exam_center'] ?? ''); ?></strong></td>
+                <td class="details-label">Exam Mode</td>
+                <td class="details-val"><?php echo htmlspecialchars(strtoupper($candidate['exam_mode'] ?? 'OFFLINE')); ?> EXAM</td>
+            </tr>
+        </table>
 
-    <div class="row" style="margin-top: 50px;">
-        <div class="col-xs-6 text-center">
-            <div style="border-top: 1px dashed #94a3b8; width: 180px; margin: 0 auto; padding-top: 4px; font-size: 11px; color: #64748b;">Candidate Signature</div>
+        <div class="instructions-box">
+            <strong>IMPORTANT INSTRUCTIONS FOR CANDIDATES:</strong>
+            <ol>
+                <li>Candidates must carry this printed Admit Card along with a valid School / Photo ID.</li>
+                <li>Report to the examination center at least 20 minutes prior to the scheduled start time.</li>
+                <li><?php echo htmlspecialchars(!empty($candidate['instructions']) ? $candidate['instructions'] : 'Mobile phones, smartwatches, calculators, and electronic gadgets are strictly prohibited inside the examination hall.'); ?></li>
+            </ol>
         </div>
-        <div class="col-xs-6 text-center">
-            <div style="border-top: 1px dashed #94a3b8; width: 180px; margin: 0 auto; padding-top: 4px; font-size: 11px; color: #64748b;">Controller of Examinations</div>
-        </div>
+
+        <table class="footer-table">
+            <tr>
+                <td width="28%">
+                    <div class="issue-date">
+                        <strong>Date:</strong> <?php echo date('d-M-Y'); ?>
+                    </div>
+                </td>
+                <td width="36%">
+                    <div class="signature-line"></div>
+                    <div class="signature-title">Candidate Signature</div>
+                </td>
+                <td width="36%">
+                    <div class="signature-line"></div>
+                    <div class="signature-title">Controller of Examinations / Principal</div>
+                </td>
+            </tr>
+        </table>
+
     </div>
 </div>
 
