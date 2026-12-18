@@ -763,7 +763,10 @@ class Scholarshipexam_model extends MY_Model
                 $err = $this->db->error();
                 $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Failed to insert into scholarship_exams';
             }
-            $exam_id = $this->db->insert_id();
+            $exam_id = intval($this->db->insert_id());
+            if ($exam_id <= 0 && empty($this->last_db_error)) {
+                $this->last_db_error = 'Insert into scholarship_exams returned insert_id = 0 (verify scholarship_exams.id is AUTO_INCREMENT)';
+            }
         }
 
         if (!empty($schedules) && $exam_id > 0) {
@@ -778,7 +781,7 @@ class Scholarshipexam_model extends MY_Model
         }
 
         $this->db->trans_complete();
-        if ($this->db->trans_status() === false) {
+        if ($this->db->trans_status() === false || $exam_id <= 0) {
             if (empty($this->last_db_error)) {
                 $err = $this->db->error();
                 $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Database transaction failed';

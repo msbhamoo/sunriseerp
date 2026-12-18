@@ -281,18 +281,70 @@
 
 <script>
 var scheduleRowCounter = 1;
+var cleanScheduleRowHtml = '';
 
 $(document).ready(function() {
+    cleanScheduleRowHtml = $('#scheduleContainer .schedule-row:first')[0].outerHTML;
     $('.select2').select2({
         placeholder: "Select Classes"
     });
 });
 
+function resetScheduleRows(schedules) {
+    $('#scheduleContainer').empty();
+    scheduleRowCounter = 0;
+
+    var list = (schedules && schedules.length > 0) ? schedules : [null];
+    $.each(list, function(idx, s) {
+        var row = $(cleanScheduleRowHtml);
+        var selectElem = row.find('select.class-select');
+        selectElem.attr('name', 'class_ids[' + scheduleRowCounter + '][]');
+
+        if (s) {
+            row.find('.phase-name').val(s.phase_name || ('Phase ' + (idx + 1)));
+            row.find('.reg-start').val(s.registration_start_date || '');
+            row.find('.reg-close').val(s.registration_close_date || '');
+            row.find('.admit-release').val(s.admit_card_release_date || '');
+            var examDt = s.exam_date ? String(s.exam_date).replace(' ', 'T').substring(0, 16) : '';
+            row.find('.exam-date').val(examDt);
+            row.find('.duration-mins').val(s.duration_minutes || 60);
+            row.find('.total-marks').val(s.total_marks || 100);
+            row.find('.pass-marks').val(s.passing_marks || 40);
+            row.find('.result-date').val(s.result_date || '');
+            row.find('.award-date').val(s.award_ceremony_date || '');
+
+            var classIds = [];
+            if (s.all_class_ids && s.all_class_ids.length > 0) {
+                classIds = $.map(s.all_class_ids, function(v) { return String(v); });
+            } else if (s.class_ids) {
+                classIds = $.map(String(s.class_ids).split(','), function(v) { return $.trim(v); }).filter(Boolean);
+            } else if (s.class_id && String(s.class_id) !== '0') {
+                classIds = [String(s.class_id)];
+            }
+            selectElem.val(classIds);
+        } else {
+            row.find('.phase-name').val('Phase 1');
+            row.find('.reg-start, .reg-close, .admit-release, .exam-date, .result-date, .award-date').val('');
+            row.find('.duration-mins').val(60);
+            row.find('.total-marks').val(100);
+            row.find('.pass-marks').val(40);
+            selectElem.val(null);
+        }
+
+        $('#scheduleContainer').append(row);
+        selectElem.select2({
+            placeholder: "Select Classes"
+        }).trigger('change');
+        scheduleRowCounter++;
+    });
+}
+
 function openAddExamModal() {
     $('#examForm')[0].reset();
     $('#exam_id').val('');
+    toggleFeeInput('0');
     $('#modalTitle').html('<i class="fa fa-trophy"></i> Create Scholarship / Olympiad Exam');
-    $('.select2').val(null).trigger('change');
+    resetScheduleRows(null);
     $('#examModal').modal('show');
 }
 
@@ -315,6 +367,7 @@ function editExam(id) {
                 $('#exam_center').val(data.exam_center);
                 $('#instructions').val(data.instructions);
                 $('#description').val(data.description);
+                resetScheduleRows(data.schedules || []);
 
                 $('#modalTitle').html('<i class="fa fa-pencil"></i> Edit Scholarship / Olympiad Exam');
                 $('#examModal').modal('show');
@@ -332,9 +385,12 @@ function toggleFeeInput(val) {
 }
 
 function addScheduleRow() {
-    var newRow = $('#scheduleContainer .schedule-row:first').clone();
+    var newRow = $(cleanScheduleRowHtml);
     newRow.find('input').val('');
-    newRow.find('.select2-container').remove();
+    newRow.find('.phase-name').val('Phase ' + (scheduleRowCounter + 1));
+    newRow.find('.duration-mins').val(60);
+    newRow.find('.total-marks').val(100);
+    newRow.find('.pass-marks').val(40);
     var selectElem = newRow.find('select.class-select');
     selectElem.attr('name', 'class_ids[' + scheduleRowCounter + '][]');
     selectElem.val(null);
