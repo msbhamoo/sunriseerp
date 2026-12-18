@@ -1,7 +1,20 @@
 <?php
 $theme_color = !empty($sch_setting[0]['theme_color']) ? $sch_setting[0]['theme_color'] : '#0c563e';
-$school_name = !empty($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'School';
-$full_name = trim(($candidate['firstname'] ?? '') . ' ' . ($candidate['lastname'] ?? ''));
+$titleCase = function ($str) {
+    $str = trim((string) $str);
+    if ($str === '') {
+        return '';
+    }
+    return function_exists('mb_convert_case')
+        ? mb_convert_case($str, MB_CASE_TITLE, 'UTF-8')
+        : ucwords(strtolower($str));
+};
+$school_name = $titleCase(!empty($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'School');
+$full_name = $titleCase(trim(($candidate['firstname'] ?? '') . ' ' . ($candidate['lastname'] ?? '')));
+$father_display = $titleCase($candidate['father_name'] ?: ($candidate['guardian_name'] ?? ''));
+$exam_title_display = $titleCase($candidate['exam_title'] ?? '');
+$exam_center_display = $titleCase($candidate['exam_center'] ?? '');
+$phase_display = $titleCase($candidate['phase_name'] ?? 'Phase 1');
 $dob_formatted = !empty($candidate['dob']) && $candidate['dob'] !== '0000-00-00' ? date('d-M-Y', strtotime($candidate['dob'])) : '';
 $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:i A', strtotime($candidate['exam_date'])) : 'Schedule TBA';
 ?>
@@ -312,7 +325,7 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
                     <span class="cert-title">Official Admit Card / Hall Ticket</span>
                 </div>
                 <div class="exam-subtitle">
-                    <?php echo htmlspecialchars($candidate['exam_title'] ?? ''); ?>
+                    <?php echo htmlspecialchars($exam_title_display); ?>
                     <?php if (!empty($candidate['exam_code'])) { ?>
                         (Code: <?php echo htmlspecialchars($candidate['exam_code']); ?>)
                     <?php } ?>
@@ -324,13 +337,13 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
         <table class="details-table">
             <tr>
                 <td class="details-label">Candidate Name</td>
-                <td class="details-val"><strong><?php echo htmlspecialchars(strtoupper($full_name)); ?></strong></td>
+                <td class="details-val"><strong><?php echo htmlspecialchars($full_name); ?></strong></td>
                 <td class="details-label">Roll Number</td>
                 <td class="details-val"><span class="roll-highlight"><?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?></span></td>
             </tr>
             <tr>
                 <td class="details-label">Father's Name</td>
-                <td class="details-val"><?php echo htmlspecialchars($candidate['father_name'] ?: ($candidate['guardian_name'] ?? '')); ?></td>
+                <td class="details-val"><?php echo htmlspecialchars($father_display); ?></td>
                 <td class="details-label">Admission No</td>
                 <td class="details-val"><?php echo htmlspecialchars($candidate['admission_no'] ?? ''); ?></td>
             </tr>
@@ -338,8 +351,8 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
                 <td class="details-label">Class</td>
                 <td class="details-val">
                     <?php
-                    $cls = $candidate['raw_class_name'] ?? ($candidate['class'] ?? '');
-                    $sec = $candidate['section'] ?? '';
+                    $cls = $titleCase($candidate['raw_class_name'] ?? ($candidate['class'] ?? ''));
+                    $sec = $titleCase($candidate['section'] ?? '');
                     if (!empty($candidate['is_external'])) {
                         echo 'Class ' . htmlspecialchars($cls);
                     } else {
@@ -348,7 +361,7 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
                     ?>
                 </td>
                 <td class="details-label"><?php echo $dob_formatted ? 'Date of Birth' : 'Exam Phase'; ?></td>
-                <td class="details-val"><?php echo htmlspecialchars($dob_formatted ?: ($candidate['phase_name'] ?? 'Phase 1')); ?></td>
+                <td class="details-val"><?php echo htmlspecialchars($dob_formatted ?: $phase_display); ?></td>
             </tr>
             <tr>
                 <td class="details-label">Exam Date &amp; Time</td>
@@ -358,9 +371,9 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
             </tr>
             <tr>
                 <td class="details-label">Exam Center / Venue</td>
-                <td class="details-val"><strong><?php echo htmlspecialchars($candidate['exam_center'] ?? ''); ?></strong></td>
+                <td class="details-val"><strong><?php echo htmlspecialchars($exam_center_display); ?></strong></td>
                 <td class="details-label">Exam Mode</td>
-                <td class="details-val"><?php echo htmlspecialchars(strtoupper($candidate['exam_mode'] ?? 'OFFLINE')); ?> EXAM</td>
+                <td class="details-val"><?php echo htmlspecialchars($titleCase($candidate['exam_mode'] ?? 'Offline') . ' Exam'); ?></td>
             </tr>
         </table>
 
