@@ -1101,6 +1101,7 @@ class Scholarshipexam_model extends MY_Model
             COALESCE(students.father_name, scholarship_exam_candidates.external_father_name, "Guardian") as father_name, 
             COALESCE(students.mother_name, scholarship_exam_candidates.external_mother_name, "") as mother_name, 
             COALESCE(students.admission_no, CONCAT("EXT-", scholarship_exam_candidates.id)) as admission_no, 
+            COALESCE(student_session.class_id, scholarship_exam_candidates.external_class_id) as resolved_class_id,
             COALESCE(classes.class, ext_classes.class, "N/A") as raw_class_name,
             COALESCE(classes.class, CONCAT(IF(ext_classes.class IS NULL, "", CONCAT("Class ", ext_classes.class, " - ")), "External (", IFNULL(scholarship_exam_candidates.external_school_name, "Public"), ")")) as class, 
             COALESCE(sections.section, "A") as section, 
@@ -1114,7 +1115,74 @@ class Scholarshipexam_model extends MY_Model
         $this->db->join('sections', 'sections.id = student_session.section_id', 'left');
         $this->db->join('scholarship_exam_schedules', 'scholarship_exam_schedules.id = scholarship_exam_candidates.schedule_id', 'left');
         $this->db->where('scholarship_exam_candidates.id', $candidate_id);
-        return $this->db->get()->row_array();
+        $row = $this->db->get()->row_array();
+        if ($row) {
+            $rows = array($row);
+            $this->attachFallbackScheduleData($rows);
+            return $rows[0];
+        }
+        return $row;
+    }
+
+    private function attachFallbackScheduleData(&$rows)
+    {
+        $exam_schedules_cache = array();
+        foreach ($rows as &$row) {
+            if (!empty($row['exam_date'])) {
+                continue;
+            }
+            $eid = intval($row['scholarship_exam_id'] ?? 0);
+            if ($eid <= 0) {
+                continue;
+            }
+            if (!isset($exam_schedules_cache[$eid])) {
+                $exam_schedules_cache[$eid] = $this->db
+                    ->where('scholarship_exam_id', $eid)
+                    ->order_by('id', 'ASC')
+                    ->get('scholarship_exam_schedules')
+                    ->result_array();
+            }
+            $scheds = $exam_schedules_cache[$eid];
+            if (empty($scheds)) {
+                continue;
+            }
+            $cid = (string) ($row['resolved_class_id'] ?? '');
+            $matched = null;
+            if ($cid !== '' && $cid !== '0') {
+                foreach ($scheds as $s) {
+                    $cids = !empty($s['class_ids']) ? array_map('trim', explode(',', $s['class_ids'])) : array((string) ($s['class_id'] ?? ''));
+                    if (in_array($cid, $cids, true) && !empty($s['exam_date'])) {
+                        $matched = $s;
+                        break;
+                    }
+                }
+            }
+            if (!$matched) {
+                foreach ($scheds as $s) {
+                    if (!empty($s['exam_date'])) {
+                        $matched = $s;
+                        break;
+                    }
+                }
+            }
+            if (!$matched) {
+                $matched = $scheds[0];
+            }
+            if ($matched) {
+                if (empty($row['exam_date']) && !empty($matched['exam_date'])) {
+                    $row['exam_date'] = $matched['exam_date'];
+                }
+                if (empty($row['duration_minutes']) && !empty($matched['duration_minutes'])) {
+                    $row['duration_minutes'] = $matched['duration_minutes'];
+                }
+                if (empty($row['phase_name']) && !empty($matched['phase_name'])) {
+                    $row['phase_name'] = $matched['phase_name'];
+                }
+                if (empty($row['admit_card_release_date']) && !empty($matched['admit_card_release_date'])) {
+                    $row['admit_card_release_date'] = $matched['admit_card_release_date'];
+                }
+            }
+        }
     }
 
     public function getBulkCandidateAdmitCardData($exam_id, $class_id = null, $candidate_type = null, $search = null, $candidate_ids = array())
@@ -1126,6 +1194,7 @@ class Scholarshipexam_model extends MY_Model
             COALESCE(students.father_name, scholarship_exam_candidates.external_father_name, "Guardian") as father_name, 
             COALESCE(students.mother_name, scholarship_exam_candidates.external_mother_name, "") as mother_name, 
             COALESCE(students.admission_no, CONCAT("EXT-", scholarship_exam_candidates.id)) as admission_no, 
+            COALESCE(student_session.class_id, scholarship_exam_candidates.external_class_id) as resolved_class_id,
             COALESCE(classes.class, ext_classes.class, "N/A") as raw_class_name,
             COALESCE(classes.class, CONCAT(IF(ext_classes.class IS NULL, "", CONCAT("Class ", ext_classes.class, " - ")), "External (", IFNULL(scholarship_exam_candidates.external_school_name, "Public"), ")")) as class, 
             COALESCE(sections.section, "A") as section, 
@@ -1175,7 +1244,11 @@ class Scholarshipexam_model extends MY_Model
         }
 
         $this->db->order_by('scholarship_exam_candidates.roll_no', 'ASC');
-        return $this->db->get()->result_array();
+        $rows = $this->db->get()->result_array();
+        if (!empty($rows)) {
+            $this->attachFallbackScheduleData($rows);
+        }
+        return $rows;
     }
 
     public function getDashboardStats()
