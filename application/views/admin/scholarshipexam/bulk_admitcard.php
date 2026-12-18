@@ -310,8 +310,9 @@ foreach ($candidates as $idx => $candidate) {
     <div class="cert-inner">
 
         <?php if (!empty($general_purpose_header)) { ?>
-            <div class="header-banner">
+            <div class="header-banner" style="margin-bottom: 10px;">
                 <img src="<?php echo base_url('uploads/print_headerfooter/general_purpose/' . $general_purpose_header); ?>" alt="<?php echo htmlspecialchars($school_name); ?>">
+                <div style="font-size: 13px; font-weight: bold; color: #222; margin-top: 4px;">Mob: 9783200821, 8696512821</div>
             </div>
         <?php } else { ?>
             <div class="header-fallback">
@@ -319,6 +320,7 @@ foreach ($candidates as $idx => $candidate) {
                 <?php if (!empty($sch_setting[0]['address'])) { ?>
                     <div style="font-size: 12px; color: #555; margin-top: 3px;"><?php echo htmlspecialchars($sch_setting[0]['address']); ?></div>
                 <?php } ?>
+                <div style="font-size: 13px; font-weight: bold; color: #222; margin-top: 4px;">Mob: 9783200821, 8696512821</div>
             </div>
         <?php } ?>
 
@@ -327,13 +329,10 @@ foreach ($candidates as $idx => $candidate) {
                 <td width="100"></td>
                 <td>
                     <div class="cert-title-container">
-                        <span class="cert-title">Official Admit Card / Hall Ticket</span>
+                        <span class="cert-title">Official Admit Card</span>
                     </div>
                     <div class="exam-subtitle">
                         <?php echo htmlspecialchars($exam_title_display); ?>
-                        <?php if (!empty($candidate['exam_code'])) { ?>
-                            (Code: <?php echo htmlspecialchars($candidate['exam_code']); ?>)
-                        <?php } ?>
                     </div>
                 </td>
                 <td width="105" align="right">
@@ -357,24 +356,21 @@ foreach ($candidates as $idx => $candidate) {
             <tr>
                 <td class="details-label">Father's Name</td>
                 <td class="details-val"><?php echo htmlspecialchars($father_display); ?></td>
-                <td class="details-label">Admission No</td>
-                <td class="details-val"><?php echo htmlspecialchars($candidate['admission_no'] ?? ''); ?></td>
-            </tr>
-            <tr>
                 <td class="details-label">Class</td>
                 <td class="details-val">
                     <?php
-                    $cls = $titleCase($candidate['raw_class_name'] ?? ($candidate['class'] ?? ''));
+                    $raw_cls = trim((string) ($candidate['raw_class_name'] ?? ($candidate['class'] ?? '')));
+                    $cls = (strcasecmp($raw_cls, 'N/A') === 0 || $raw_cls === '') ? 'N/A' : $titleCase($raw_cls);
                     $sec = $titleCase($candidate['section'] ?? '');
-                    if (!empty($candidate['is_external'])) {
-                        echo 'Class ' . htmlspecialchars($cls);
+                    if ($cls === 'N/A') {
+                        echo 'N/A';
+                    } elseif (!empty($candidate['is_external'])) {
+                        echo (stripos($cls, 'Class') === 0 ? '' : 'Class ') . htmlspecialchars($cls);
                     } else {
-                        echo 'Class ' . htmlspecialchars($cls) . ($sec !== '' ? ' (Section ' . htmlspecialchars($sec) . ')' : '');
+                        echo (stripos($cls, 'Class') === 0 ? '' : 'Class ') . htmlspecialchars($cls) . ($sec !== '' ? ' (Section ' . htmlspecialchars($sec) . ')' : '');
                     }
                     ?>
                 </td>
-                <td class="details-label"><?php echo $dob_formatted ? 'Date of Birth' : 'Exam Phase'; ?></td>
-                <td class="details-val"><?php echo htmlspecialchars($dob_formatted ?: $phase_display); ?></td>
             </tr>
             <tr>
                 <td class="details-label">Exam Date &amp; Time</td>
