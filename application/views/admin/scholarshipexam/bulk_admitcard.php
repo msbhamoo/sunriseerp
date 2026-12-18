@@ -322,11 +322,6 @@ foreach ($candidates as $idx => $candidate) {
                             (Code: <?php echo htmlspecialchars($candidate['exam_code']); ?>)
                         <?php } ?>
                     </div>
-                    <div class="cert-meta">
-                        <strong>Roll No:</strong> <?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?>
-                        &nbsp;&nbsp;|&nbsp;&nbsp;
-                        <strong>Admit Card No:</strong> <?php echo htmlspecialchars($candidate['admit_card_no'] ?? ''); ?>
-                    </div>
                 </td>
                 <td width="105" align="right">
                     <?php if (!empty($candidate['image'])) { ?>
@@ -353,13 +348,13 @@ foreach ($candidates as $idx => $candidate) {
                 <td class="details-val"><?php echo htmlspecialchars($candidate['admission_no'] ?? ''); ?></td>
             </tr>
             <tr>
-                <td class="details-label">Class &amp; Section</td>
+                <td class="details-label">Class</td>
                 <td class="details-val">
                     <?php
-                    $cls = $candidate['class'] ?? '';
+                    $cls = $candidate['raw_class_name'] ?? ($candidate['class'] ?? '');
                     $sec = $candidate['section'] ?? '';
                     if (!empty($candidate['is_external'])) {
-                        echo htmlspecialchars($cls);
+                        echo 'Class ' . htmlspecialchars($cls);
                     } else {
                         echo 'Class ' . htmlspecialchars($cls) . ($sec !== '' ? ' (Section ' . htmlspecialchars($sec) . ')' : '');
                     }
