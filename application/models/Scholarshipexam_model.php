@@ -1128,6 +1128,21 @@ class Scholarshipexam_model extends MY_Model
     {
         $exam_schedules_cache = array();
         foreach ($rows as &$row) {
+            // Resolve missing class name from external_school_name / class text, never leaving 'N/A'
+            $raw_cls = trim((string) ($row['raw_class_name'] ?? ''));
+            if ($raw_cls === '' || strcasecmp($raw_cls, 'N/A') === 0) {
+                $source_text = trim((string) ($row['external_school_name'] ?? '') . ' ' . (string) ($row['class'] ?? ''));
+                $extracted = '';
+                if ($source_text !== '') {
+                    if (preg_match('/\bclass\s*[:\-]?\s*([0-9]{1,2}(?:st|nd|rd|th)?(?:\s*-\s*[a-z]+)?|[ivx]+(?:\s*-\s*[a-z]+)?)/i', $source_text, $m)) {
+                        $extracted = trim($m[1]);
+                    } elseif (preg_match('/\(\s*([0-9]{1,2}(?:st|nd|rd|th)?)\s*\)/i', $source_text, $m)) {
+                        $extracted = trim($m[1]);
+                    }
+                }
+                $row['raw_class_name'] = $extracted;
+            }
+
             if (!empty($row['exam_date'])) {
                 continue;
             }

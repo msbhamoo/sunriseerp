@@ -347,10 +347,10 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
                 <td class="details-val">
                     <?php
                     $raw_cls = trim((string) ($candidate['raw_class_name'] ?? ($candidate['class'] ?? '')));
-                    $cls = (strcasecmp($raw_cls, 'N/A') === 0 || $raw_cls === '') ? 'N/A' : $titleCase($raw_cls);
+                    $cls = (strcasecmp($raw_cls, 'N/A') === 0 || $raw_cls === '') ? '' : $titleCase($raw_cls);
                     $sec = $titleCase($candidate['section'] ?? '');
-                    if ($cls === 'N/A') {
-                        echo 'N/A';
+                    if ($cls === '') {
+                        echo '';
                     } elseif (!empty($candidate['is_external'])) {
                         echo (stripos($cls, 'Class') === 0 ? '' : 'Class ') . htmlspecialchars($cls);
                     } else {
