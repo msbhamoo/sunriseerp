@@ -3,6 +3,156 @@
 $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
 ?>
 
+<style>
+    .search-student-wrapper {
+        position: relative;
+        z-index: 1050;
+    }
+    .custom-ajax-search-container {
+        width: 100%; 
+        min-width: 480px; 
+        max-width: 100vw;
+        position: absolute; 
+        z-index: 99999 !important; 
+        background: #ffffff; 
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08); 
+        display: none; 
+        max-height: 420px; 
+        overflow-y: auto;
+        border-radius: 10px;
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        top: calc(100% + 6px);
+        left: 0;
+    }
+    .custom-ajax-search-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        margin-bottom: 6px;
+        background-color: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 8px;
+        text-decoration: none !important;
+        color: #1e293b;
+        transition: all 0.15s ease-in-out;
+    }
+    .custom-ajax-search-item:nth-child(even) {
+        background-color: #f8fafc;
+    }
+    .custom-ajax-search-item:last-child {
+        margin-bottom: 0;
+    }
+    .custom-ajax-search-item:hover, .custom-ajax-search-item:focus {
+        background-color: var(--primary-theme-color, #4f46e5);
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        border-color: var(--primary-theme-color, #4f46e5);
+        outline: none;
+    }
+    .custom-ajax-search-item:hover .custom-ajax-search-name {
+        color: #ffffff !important;
+    }
+    .custom-ajax-search-item:hover .custom-ajax-search-meta {
+        color: #e0e7ff !important;
+    }
+    .custom-ajax-search-item:hover .custom-ajax-search-parents {
+        color: #ffffff !important;
+    }
+    .custom-ajax-search-item:hover .custom-ajax-search-icon {
+        color: #ffffff !important;
+    }
+    .custom-ajax-search-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 14px;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+        background: #fff;
+        flex-shrink: 0;
+    }
+    .custom-ajax-search-details {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+    }
+    .custom-ajax-search-col {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .custom-ajax-search-name {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 2px;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .custom-ajax-search-meta {
+        font-size: 12px;
+        color: #64748b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .custom-ajax-search-parents {
+        display: flex;
+        flex-direction: column;
+        font-size: 11px;
+        color: #475569;
+        font-weight: 600;
+        min-width: 140px;
+        flex-shrink: 0;
+    }
+    .parent-badge {
+        color: #fff !important;
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        margin-right: 6px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .badge-father {
+        background-color: #3b82f6 !important;
+    }
+    .badge-mother {
+        background-color: #ec4899 !important;
+    }
+    .custom-ajax-search-icon {
+        color: #94a3b8;
+        margin-left: 12px;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    /* Scrollbar styling for the container */
+    .custom-ajax-search-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-ajax-search-container::-webkit-scrollbar-track {
+        background: #f1f5f9; 
+        border-radius: 4px;
+    }
+    .custom-ajax-search-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1; 
+        border-radius: 4px;
+    }
+    .custom-ajax-search-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8; 
+    }
+</style>
 <div class="content-wrapper">
     <section class="content-header">
         <h1><i class="fa fa-money"></i> <?php echo $this->lang->line('fees_collection'); ?></h1>
@@ -477,153 +627,3 @@ $(document).ready(function() {
     </div>
 </div>
 
-<style>
-    .search-student-wrapper {
-        position: relative;
-        z-index: 1050;
-    }
-    .custom-ajax-search-container {
-        width: 100%; 
-        min-width: 480px; 
-        max-width: 100vw;
-        position: absolute; 
-        z-index: 99999 !important; 
-        background: #ffffff; 
-        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08); 
-        display: none; 
-        max-height: 420px; 
-        overflow-y: auto;
-        border-radius: 10px;
-        padding: 10px;
-        border: 1px solid #e2e8f0;
-        top: calc(100% + 6px);
-        left: 0;
-    }
-    .custom-ajax-search-item {
-        display: flex;
-        align-items: center;
-        padding: 10px 14px;
-        margin-bottom: 6px;
-        background-color: #ffffff;
-        border: 1px solid #f1f5f9;
-        border-radius: 8px;
-        text-decoration: none !important;
-        color: #1e293b;
-        transition: all 0.15s ease-in-out;
-    }
-    .custom-ajax-search-item:nth-child(even) {
-        background-color: #f8fafc;
-    }
-    .custom-ajax-search-item:last-child {
-        margin-bottom: 0;
-    }
-    .custom-ajax-search-item:hover, .custom-ajax-search-item:focus {
-        background-color: var(--primary-theme-color, #4f46e5);
-        color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-        border-color: var(--primary-theme-color, #4f46e5);
-        outline: none;
-    }
-    .custom-ajax-search-item:hover .custom-ajax-search-name {
-        color: #ffffff !important;
-    }
-    .custom-ajax-search-item:hover .custom-ajax-search-meta {
-        color: #e0e7ff !important;
-    }
-    .custom-ajax-search-item:hover .custom-ajax-search-parents {
-        color: #ffffff !important;
-    }
-    .custom-ajax-search-item:hover .custom-ajax-search-icon {
-        color: #ffffff !important;
-    }
-    .custom-ajax-search-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-right: 14px;
-        border: 2px solid #e2e8f0;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-        background: #fff;
-        flex-shrink: 0;
-    }
-    .custom-ajax-search-details {
-        flex: 1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        min-width: 0;
-        gap: 12px;
-    }
-    .custom-ajax-search-col {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-    .custom-ajax-search-name {
-        font-weight: 700;
-        font-size: 14px;
-        margin-bottom: 2px;
-        color: #0f172a;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .custom-ajax-search-meta {
-        font-size: 12px;
-        color: #64748b;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .custom-ajax-search-parents {
-        display: flex;
-        flex-direction: column;
-        font-size: 11px;
-        color: #475569;
-        font-weight: 600;
-        min-width: 140px;
-        flex-shrink: 0;
-    }
-    .parent-badge {
-        color: #fff !important;
-        border-radius: 50%;
-        width: 16px;
-        height: 16px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        margin-right: 6px;
-        font-weight: bold;
-        flex-shrink: 0;
-    }
-    .badge-father {
-        background-color: #3b82f6 !important;
-    }
-    .badge-mother {
-        background-color: #ec4899 !important;
-    }
-    .custom-ajax-search-icon {
-        color: #94a3b8;
-        margin-left: 12px;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-    /* Scrollbar styling for the container */
-    .custom-ajax-search-container::-webkit-scrollbar {
-        width: 6px;
-    }
-    .custom-ajax-search-container::-webkit-scrollbar-track {
-        background: #f1f5f9; 
-        border-radius: 4px;
-    }
-    .custom-ajax-search-container::-webkit-scrollbar-thumb {
-        background: #cbd5e1; 
-        border-radius: 4px;
-    }
-    .custom-ajax-search-container::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8; 
-    }
-</style>
