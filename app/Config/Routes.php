@@ -123,6 +123,14 @@ $routes->group('studentfee', ['namespace' => 'App\Controllers\Admin', 'filter' =
 // Permanent short link printed on the SSAT QR code; target is configurable in admin
 $routes->get('ssat', 'ScholarshipregisterController::go');
 
+// Official Meta WhatsApp Cloud API Webhook & Admin Hub
+$routes->match(['GET', 'POST'], 'whatsappwebhook', 'WhatsappwebhookController::index');
+$routes->group('admin/whatsapphub', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admin_auth'], static function ($routes) {
+    $routes->match(['GET', 'POST'], '/', 'WhatsapphubController::index');
+    $routes->match(['GET', 'POST'], '(:segment)', 'WhatsapphubController::$1');
+    $routes->match(['GET', 'POST'], '(:segment)/(:any)', 'WhatsapphubController::$1/$2');
+});
+
 // Load all explicit module routes generated from migrated controllers
 if (file_exists(APPPATH . 'Config/GeneratedRoutes.php')) {
     require APPPATH . 'Config/GeneratedRoutes.php';
