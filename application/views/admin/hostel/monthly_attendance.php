@@ -8,6 +8,7 @@
             <div class="col-md-12">
                 <div class="nav-tabs-custom theme-shadow">
                     <ul class="nav nav-tabs pull-right">
+                        <li><a href="<?php echo site_url('admin/hostelattendance/academic_year_report'); ?>">Academic Year Report</a></li>
                         <li class="active"><a href="#tab_monthly" data-toggle="tab">Monthly Report</a></li>
                         <li><a href="<?php echo site_url('admin/hostelattendance/index'); ?>">Daily Attendance</a></li>
                         <li class="pull-left header"><i class="fa fa-calendar-check-o"></i> Select Criteria</li>

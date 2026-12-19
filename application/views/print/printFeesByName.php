@@ -575,13 +575,20 @@ $copies = [
             <div class="qr-placeholder">
                 <!-- Simple placeholder for QR Code, you can replace with actual QR generation logic if needed -->
                 <?php
-                $CI =& get_instance();
-                $CI->load->library('QR_Code');
-                $invoice_id = $feeList->id;
-                $qr_url = base_url('welcome/download_receipt/' . $invoice_id . '/' . $sub_invoice_id . '/' . md5($invoice_id . $sub_invoice_id . 'receipt'));
-                $qr_base64 = $CI->qr_code->generateBase64($qr_url);
+                $qr_base64 = '';
+                try {
+                    $CI =& get_instance();
+                    $CI->load->library('QR_Code');
+                    $invoice_id = $feeList->id;
+                    $qr_url = base_url('welcome/download_receipt/' . $invoice_id . '/' . $sub_invoice_id . '/' . md5($invoice_id . $sub_invoice_id . 'receipt'));
+                    $qr_base64 = $CI->qr_code->generateBase64($qr_url);
+                } catch (\Throwable $e) {
+                    $qr_base64 = '';
+                }
                 ?>
+                <?php if (!empty($qr_base64)): ?>
                 <img src="<?php echo $qr_base64; ?>" alt="QR Code">
+                <?php endif; ?>
             </div>
             <div class="payment-mode-wrapper">
                 <div class="payment-mode">Payment Mode: <?php echo strtoupper($payment_mode); ?></div>

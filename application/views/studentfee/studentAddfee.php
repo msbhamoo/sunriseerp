@@ -1309,6 +1309,10 @@ echo $currency_symbol . amountFormat(($total_balance_amount - $alot_fee_discount
                         $(errorDiv).empty().append(value);
                     });
                 }
+            },
+            error: function (xhr, status, error) {
+                $this.button('reset');
+                alert('Error processing request. Please check if the fee was collected and refresh the page.');
             }
         });
     });
@@ -1320,6 +1324,12 @@ echo $currency_symbol . amountFormat(($total_balance_amount - $alot_fee_discount
     function Popup(data, winload = false)
     {
         var frameDoc=window.open('', 'Print-Window');
+        if (!frameDoc) {
+            if (winload) {
+                window.location.reload(true);
+            }
+            return false;
+        }
         frameDoc.document.open();
         //Create a new HTML document.
         frameDoc.document.write('<html>');
@@ -2060,9 +2070,25 @@ $("#myFeesModal").on('shown.bs.modal', function (e) {
         // Auto-sync the Payment Date when the main Date changes
         $(document).on('change', '#date', function() {
             var newDate = $(this).val();
-            $('#cheque_date').val(newDate);
-            if ($('#cheque_date').hasClass('hasDatepicker')) {
-                $('#cheque_date').datepicker('update', newDate);
+            if ($('#cheque_date').val() !== newDate) {
+                $('#cheque_date').val(newDate);
+                if ($('#cheque_date').hasClass('hasDatepicker')) {
+                    $('#cheque_date').datepicker('update', newDate);
+                }
+            }
+        });
+
+        // For Bank Transfer / UPI / Card, sync Payment Date back to main Date so voucher_date matches transfer date
+        $(document).on('change', '#cheque_date', function() {
+            var mode = $('input[name="payment_mode_fee"]:checked').val();
+            if (mode && mode !== 'Cash' && mode !== 'Cheque' && mode !== 'DD') {
+                var payDate = $(this).val();
+                if (payDate && $('#date').val() !== payDate) {
+                    $('#date').val(payDate);
+                    if ($('#date').hasClass('hasDatepicker')) {
+                        $('#date').datepicker('update', payDate);
+                    }
+                }
             }
         });
     });

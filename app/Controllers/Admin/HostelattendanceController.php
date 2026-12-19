@@ -26,6 +26,11 @@ class HostelattendanceController extends BaseController
         return $this->dispatchLegacy('Hostelattendance', 'monthly_report', func_get_args());
     }
 
+    public function academic_year_report()
+    {
+        return $this->dispatchLegacy('Hostelattendance', 'academic_year_report', func_get_args());
+    }
+
     protected function dispatchLegacy(string $controller, string $method, array $params)
     {
         // Set up compatibility environment

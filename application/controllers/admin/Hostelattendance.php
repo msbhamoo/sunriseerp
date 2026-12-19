@@ -160,4 +160,99 @@ class Hostelattendance extends Admin_Controller
         $this->load->view('admin/hostel/monthly_attendance', $data);
         $this->load->view('layout/footer', $data);
     }
+
+    public function academic_year_report()
+    {
+        if (!$this->rbac->hasPrivilege('hostel_attendance', 'can_view')) {
+            access_denied();
+        }
+
+        $this->session->set_userdata('top_menu', 'Hostel');
+        $this->session->set_userdata('sub_menu', 'hostelattendance/index');
+
+        $this->load->model('session_model');
+
+        $data['title'] = 'Hostel Academic Year Monthwise Report';
+        $data['hostellist'] = $this->hostel_model->get();
+        $data['sessionlist'] = $this->session_model->get();
+
+        $current_session_id = $this->setting_model->getCurrentSession();
+        $session_id = $this->input->post('session_id');
+        if (empty($session_id)) {
+            $session_id = $current_session_id;
+        }
+
+        $hostel_id = $this->input->post('hostel_id');
+        if (empty($hostel_id)) {
+            $hostel_id = 'all';
+        }
+
+        $roll_call_type = $this->input->post('roll_call_type');
+        if (empty($roll_call_type)) {
+            $roll_call_type = 'any';
+        }
+
+        $count_mode = $this->input->post('count_mode');
+        if (empty($count_mode)) {
+            $count_mode = 'present';
+        }
+
+        $session_row = $this->session_model->get($session_id);
+        $session_name = !empty($session_row['session']) ? $session_row['session'] : date('Y') . '-' . substr((string) (date('Y') + 1), -2);
+
+        $start_year = (int) date('Y');
+        if (preg_match('/(\d{4})/', $session_name, $matches)) {
+            $start_year = (int) $matches[1];
+        }
+
+        $start_month = (int) $this->setting_model->getStartMonth();
+        if ($start_month < 1 || $start_month > 12) {
+            $start_month = 4; // Default to April
+        }
+
+        $academic_months = array();
+        for ($i = 0; $i < 12; $i++) {
+            $m_num = (($start_month - 1 + $i) % 12) + 1;
+            $y_num = ($m_num >= $start_month) ? $start_year : ($start_year + 1);
+            $academic_months[] = array(
+                'month' => $m_num,
+                'year'  => $y_num,
+                'key'   => sprintf('%04d-%02d', $y_num, $m_num),
+                'label' => date('M', mktime(0, 0, 0, $m_num, 1, $y_num)),
+            );
+        }
+
+        $start_date = sprintf('%04d-%02d-01', $academic_months[0]['year'], $academic_months[0]['month']);
+        $last_month = $academic_months[11];
+        $end_date   = date('Y-m-t', mktime(0, 0, 0, $last_month['month'], 1, $last_month['year']));
+
+        $attendencetypes = $this->attendencetype_model->get();
+        $target_type_ids = array();
+        foreach ($attendencetypes as $at) {
+            $kv = strtoupper(trim($at['key_value']));
+            if ($count_mode === 'present' && $kv === 'P') {
+                $target_type_ids[] = (int) $at['id'];
+            } elseif ($count_mode === 'present_late' && in_array($kv, array('P', 'L'), true)) {
+                $target_type_ids[] = (int) $at['id'];
+            } elseif ($count_mode === 'all_marked' && !in_array($kv, array('A', 'H'), true)) {
+                $target_type_ids[] = (int) $at['id'];
+            }
+        }
+        if (empty($target_type_ids)) {
+            $target_type_ids = array(1);
+        }
+
+        $data['session_id']      = $session_id;
+        $data['session_name']    = $session_name;
+        $data['hostel_id']       = $hostel_id;
+        $data['roll_call_type']  = $roll_call_type;
+        $data['count_mode']      = $count_mode;
+        $data['academic_months'] = $academic_months;
+        $data['students']        = $this->hostelattendance_model->get_academic_year_students($session_id, $hostel_id);
+        $data['monthly_days']    = $this->hostelattendance_model->get_academic_year_days($start_date, $end_date, $hostel_id, $roll_call_type, $target_type_ids);
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/hostel/academic_year_report', $data);
+        $this->load->view('layout/footer', $data);
+    }
 }
