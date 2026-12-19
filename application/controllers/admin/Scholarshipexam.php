@@ -411,6 +411,72 @@ class Scholarshipexam extends Admin_Controller
         $this->load->view('admin/scholarshipexam/bulk_admitcard', $data);
     }
 
+    public function export_whatsapp_csv()
+    {
+        $exam_id = $this->input->get('exam_id') ?: $this->input->post('exam_id');
+        $class_id = $this->input->get('class_id') ?: $this->input->post('class_id');
+        $candidate_type = $this->input->get('candidate_type') ?: $this->input->post('candidate_type');
+        $search = $this->input->get('search') ?: $this->input->post('search');
+
+        $raw_ids = $this->input->get('candidate_ids') ?: $this->input->post('candidate_ids');
+        $candidate_ids = array();
+        if (!empty($raw_ids)) {
+            $parts = is_array($raw_ids) ? $raw_ids : explode(',', (string) $raw_ids);
+            $candidate_ids = array_values(array_filter(array_map('intval', $parts)));
+        }
+
+        if (empty($exam_id) && empty($candidate_ids)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-warning">Please select an exam or at least one candidate.</div>');
+            redirect('admin/scholarshipexam/candidates');
+            return;
+        }
+
+        $candidates = $this->scholarshipexam_model->getBulkCandidateAdmitCardData($exam_id, $class_id, $candidate_type, $search, $candidate_ids);
+        if (empty($candidates)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-warning">No candidates found to export.</div>');
+            redirect('admin/scholarshipexam/candidates' . ($exam_id ? '?exam_id=' . urlencode($exam_id) : ''));
+            return;
+        }
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="scholarship_whatsapp_admit_cards.csv"');
+
+        $out = fopen('php://output', 'w');
+        fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($out, array('Phone', 'Name', 'Roll No', 'Class', 'Exam Date & Time', 'Exam Center', 'Admit Card Link', 'Message'));
+
+        foreach ($candidates as $c) {
+            $raw_phone = !empty($c['external_mobile']) ? $c['external_mobile'] : (!empty($c['guardian_phone']) ? $c['guardian_phone'] : '');
+            $digits = preg_replace('/\D+/', '', (string) $raw_phone);
+            if (strlen($digits) === 10) {
+                $digits = '91' . $digits;
+            }
+            $name = ucwords(strtolower(trim(($c['firstname'] ?? '') . ' ' . ($c['lastname'] ?? ''))));
+            $roll_no = $c['roll_no'] ?? '';
+            $exam_title = ucwords(strtolower($c['exam_title'] ?? 'Scholarship Exam'));
+            $exam_center = ucwords(strtolower($c['exam_center'] ?? ''));
+            $exam_dt = !empty($c['exam_date']) ? date('d-M-Y (l) \a\t h:i A', strtotime($c['exam_date'])) : 'Schedule TBA';
+            $cls = trim((string) ($c['raw_class_name'] ?? ''));
+            if (strcasecmp($cls, 'N/A') === 0) {
+                $cls = '';
+            }
+            $admit_link = site_url('scholarshipregister/check_status?roll_no=' . urlencode($roll_no));
+
+            $msg = "Dear Parent/Student,\n"
+                . "Admit Card for *{$exam_title}* is ready.\n"
+                . "Name: {$name}\n"
+                . "Roll No: {$roll_no}\n"
+                . "Exam Date & Time: {$exam_dt}\n"
+                . ($exam_center !== '' ? "Center: {$exam_center}\n" : '')
+                . "Download Admit Card: {$admit_link}";
+
+            fputcsv($out, array($digits, $name, $roll_no, $cls, $exam_dt, $exam_center, $admit_link, $msg));
+        }
+
+        fclose($out);
+        exit;
+    }
+
     public function get_candidate_details($candidate_id)
     {
         $candidate = $this->scholarshipexam_model->getCandidateAdmitCardData($candidate_id);

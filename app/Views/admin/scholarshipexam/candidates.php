@@ -141,6 +141,9 @@
                     <span class="badge bg-aqua" style="margin-left: 8px;"><?php echo !empty($registered_candidates) ? count($registered_candidates) : 0; ?></span>
                 </h3>
                 <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportWhatsappCsv()" style="border-radius: 4px; margin-right: 4px; background-color: #16a34a; border-color: #15803d;" title="Export CSV with Phone, Admit Card Link & pre-filled WhatsApp Message">
+                        <i class="fa fa-whatsapp"></i> Export WhatsApp CSV
+                    </button>
                     <button type="button" class="btn btn-info btn-sm" onclick="openBulkAdmitCards(false)" style="border-radius: 4px; margin-right: 4px;" title="Print or preview admit cards for selected or filtered candidates">
                         <i class="fa fa-print"></i> Bulk Admit Cards
                     </button>
@@ -199,6 +202,21 @@
                                         <?php echo ($cand['payment_status'] == 'paid') ? '<span class="label label-success">Paid</span>' : '<span class="label label-default">Free</span>'; ?>
                                     </td>
                                     <td class="text-right">
+                                        <?php
+                                        $wa_raw_phone = !empty($cand['guardian_phone']) ? $cand['guardian_phone'] : (!empty($cand['external_mobile']) ? $cand['external_mobile'] : '');
+                                        $wa_digits = preg_replace('/\D+/', '', (string) $wa_raw_phone);
+                                        if (strlen($wa_digits) === 10) {
+                                            $wa_digits = '91' . $wa_digits;
+                                        }
+                                        $wa_name = ucwords(strtolower(trim(($cand['firstname'] ?? '') . ' ' . ($cand['lastname'] ?? ''))));
+                                        $wa_link = site_url('scholarshipregister/check_status?roll_no=' . urlencode($cand['roll_no']));
+                                        $wa_dt = !empty($cand['exam_date']) ? date('d-M-Y (l) \a\t h:i A', strtotime($cand['exam_date'])) : '';
+                                        $wa_text = "Dear Parent/Student,\nYour Admit Card is ready.\nName: {$wa_name}\nRoll No: {$cand['roll_no']}\n" . ($wa_dt ? "Exam Date & Time: {$wa_dt}\n" : '') . "Download Admit Card: {$wa_link}";
+                                        if ($wa_digits !== '') { ?>
+                                            <a href="https://wa.me/<?php echo htmlspecialchars($wa_digits); ?>?text=<?php echo rawurlencode($wa_text); ?>" target="_blank" class="btn btn-xs btn-success" style="border-radius: 4px; background-color: #16a34a; border-color: #15803d;" title="Send Admit Card Link on WhatsApp">
+                                                <i class="fa fa-whatsapp"></i> WhatsApp
+                                            </a>
+                                        <?php } ?>
                                         <button type="button" class="btn btn-xs btn-primary" title="View & Edit Candidate Profile" onclick="openProfileModal(<?php echo $cand['id']; ?>)" style="border-radius: 4px;">
                                             <i class="fa fa-user"></i> Profile
                                         </button>
@@ -484,7 +502,7 @@ $(document).on('change', '#selectAllAdmitCards', function() {
     $('.admit-check').prop('checked', this.checked);
 });
 
-function openBulkAdmitCards(downloadPdf) {
+function buildBulkCandidateParams() {
     var selectedIds = [];
     $('.admit-check:checked').each(function() {
         selectedIds.push($(this).val());
@@ -500,17 +518,29 @@ function openBulkAdmitCards(downloadPdf) {
         var search = <?php echo json_encode((string) ($selected_search ?? '')); ?>;
         if (!examId) {
             alert('Please select an exam or check at least one candidate.');
-            return;
+            return null;
         }
         params.push('exam_id=' + encodeURIComponent(examId));
         if (classId) params.push('class_id=' + encodeURIComponent(classId));
         if (candidateType) params.push('candidate_type=' + encodeURIComponent(candidateType));
         if (search) params.push('search=' + encodeURIComponent(search));
     }
+    return params;
+}
+
+function openBulkAdmitCards(downloadPdf) {
+    var params = buildBulkCandidateParams();
+    if (!params) return;
     if (downloadPdf) {
         params.push('download=1');
     }
     var url = '<?php echo site_url("admin/scholarshipexam/bulk_admitcards"); ?>?' + params.join('&');
     window.open(url, '_blank');
+}
+
+function exportWhatsappCsv() {
+    var params = buildBulkCandidateParams();
+    if (!params) return;
+    window.location.href = '<?php echo site_url("admin/scholarshipexam/export_whatsapp_csv"); ?>?' + params.join('&');
 }
 </script>
