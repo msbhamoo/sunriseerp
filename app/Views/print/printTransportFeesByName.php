@@ -547,14 +547,18 @@ $copies = [
                 <tr>
                     <td>1</td>
                     <?php
-                    if(!isset($feeList->fee_category) || $feeList->fee_category == "fees"){
-                        $particular = strtoupper(($feeList->is_system) ? $this->lang->line($feeList->type) : $feeList->type);
-                    } elseif($feeList->fee_category == "transport") {
-                        $particular = strtoupper("Bus Fee (" . $this->lang->line(strtolower($feeList->month)) . ")");
-                    } elseif($feeList->fee_category == "transport_yearly") {
+                    if (isset($feeList->fee_category) && $feeList->fee_category == "transport") {
+                        $particular = strtoupper("Bus Fee (" . ($this->lang->line(strtolower($feeList->month ?? '')) ?: ($feeList->month ?? '')) . ")");
+                    } elseif (isset($feeList->fee_category) && $feeList->fee_category == "transport_yearly") {
                         $particular = "BUS FEE";
+                    } elseif (!empty($feeList->student_transport_fee_id)) {
+                        $particular = strtoupper("Bus Fee (" . ($this->lang->line(strtolower($feeList->month ?? '')) ?: ($feeList->month ?? '')) . ")");
+                    } elseif (!empty($feeList->student_transport_yearly_fee_id)) {
+                        $particular = "BUS FEE";
+                    } elseif (isset($feeList->type)) {
+                        $particular = strtoupper(!empty($feeList->is_system) ? $this->lang->line($feeList->type) : $feeList->type);
                     } else {
-                        $particular = strtoupper(isset($feeList->type) ? $feeList->type : 'FEE DEPOSIT');
+                        $particular = 'BUS FEE';
                     }
                     ?>
                     <td><?php echo $particular; ?></td>
@@ -574,13 +578,20 @@ $copies = [
             <div class="qr-placeholder">
                 <!-- Simple placeholder for QR Code, you can replace with actual QR generation logic if needed -->
                 <?php
-                $CI =& get_instance();
-                $CI->load->library('QR_Code');
-                $invoice_id = $feeList->id;
-                $qr_url = base_url('welcome/download_receipt/' . $invoice_id . '/' . $sub_invoice_id . '/' . md5($invoice_id . $sub_invoice_id . 'receipt'));
-                $qr_base64 = $CI->qr_code->generateBase64($qr_url);
+                $qr_base64 = '';
+                try {
+                    $CI =& get_instance();
+                    $CI->load->library('QR_Code');
+                    $invoice_id = $feeList->id;
+                    $qr_url = base_url('welcome/download_receipt/' . $invoice_id . '/' . $sub_invoice_id . '/' . md5($invoice_id . $sub_invoice_id . 'receipt'));
+                    $qr_base64 = $CI->qr_code->generateBase64($qr_url);
+                } catch (\Throwable $e) {
+                    $qr_base64 = '';
+                }
                 ?>
+                <?php if (!empty($qr_base64)): ?>
                 <img src="<?php echo $qr_base64; ?>" alt="QR Code">
+                <?php endif; ?>
             </div>
             <div class="payment-mode-wrapper">
                 <div class="payment-mode">Payment Mode: <?php echo strtoupper($payment_mode); ?></div>
