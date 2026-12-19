@@ -323,22 +323,29 @@ class Scholarshipregister extends CI_Controller
 
     public function check_status()
     {
-        $search_term = trim($this->input->post('search_term') ?: $this->input->get('roll_no'));
+        $search_term = trim((string) ($this->input->post('search_term') ?: $this->input->get('roll_no')));
         $data['sch_setting'] = $this->scholarshipexam_model->getSchoolSetting();
+        $data['search_term'] = $search_term;
 
-        if ($search_term) {
-            $this->db->select('scholarship_exam_candidates.*, scholarship_exams.admit_card_status');
+        $this->load->model('setting_model');
+        $data['general_purpose_header'] = $this->setting_model->get_general_purpose_header();
+
+        if ($search_term !== '') {
+            $this->db->select('scholarship_exam_candidates.id, scholarship_exam_candidates.roll_no, scholarship_exams.admit_card_status');
             $this->db->from('scholarship_exam_candidates');
             $this->db->join('scholarship_exams', 'scholarship_exams.id = scholarship_exam_candidates.scholarship_exam_id', 'inner');
+            $this->db->join('students', 'students.id = scholarship_exam_candidates.student_id', 'left');
             $this->db->group_start();
             $this->db->where('scholarship_exam_candidates.roll_no', $search_term);
             $this->db->or_where('scholarship_exam_candidates.external_mobile', $search_term);
+            $this->db->or_where('students.guardian_phone', $search_term);
             $this->db->group_end();
-            $cand = $this->db->get()->row_array();
+            $this->db->order_by('scholarship_exam_candidates.id', 'ASC');
+            $matches = $this->db->get()->result_array();
 
-            if ($cand) {
-                $cand_data = $this->scholarshipexam_model->getCandidateAdmitCardData($cand['id']);
-                $data['candidate'] = $cand_data;
+            if (count($matches) === 1) {
+                $cand = $matches[0];
+                $data['candidate'] = $this->scholarshipexam_model->getCandidateAdmitCardData($cand['id']);
 
                 if ($cand['admit_card_status'] == 1) {
                     $this->load->view('admin/scholarshipexam/admitcard', $data);
@@ -346,6 +353,18 @@ class Scholarshipregister extends CI_Controller
                 } else {
                     $data['error'] = 'Admit Cards for this exam have not been released yet by the administration. Please check back later.';
                 }
+            } elseif (count($matches) > 1) {
+                $status_map = array();
+                $ids = array();
+                foreach ($matches as $m) {
+                    $ids[] = $m['id'];
+                    $status_map[$m['id']] = $m['admit_card_status'];
+                }
+                $details = $this->scholarshipexam_model->getBulkCandidateAdmitCardData(null, null, null, null, $ids);
+                foreach ($details as &$d) {
+                    $d['admit_card_status'] = isset($status_map[$d['id']]) ? $status_map[$d['id']] : 0;
+                }
+                $data['matching_candidates'] = $details;
             } else {
                 $data['error'] = 'No candidate registration found with Roll Number or Mobile: ' . htmlspecialchars($search_term);
             }

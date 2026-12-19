@@ -27,10 +27,43 @@
         </div>
     <?php } ?>
 
+    <?php if (!empty($matching_candidates)) { ?>
+        <div class="alert alert-info" style="border-radius: 8px; margin-bottom: 18px;">
+            <i class="fa fa-users"></i> <strong><?php echo count($matching_candidates); ?> candidates</strong> found for <strong><?php echo htmlspecialchars($search_term ?? ''); ?></strong>. Select a candidate below to view/print their Admit Card:
+        </div>
+        <div style="margin-bottom: 22px;">
+            <?php foreach ($matching_candidates as $mc) {
+                $mc_name = trim(($mc['firstname'] ?? '') . ' ' . ($mc['lastname'] ?? ''));
+            ?>
+                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 16px; color: #0f172a;"><?php echo htmlspecialchars($mc_name); ?></div>
+                        <div style="font-size: 13px; color: #475569;">
+                            Roll No: <strong style="color: #1d4ed8;"><?php echo htmlspecialchars($mc['roll_no']); ?></strong>
+                            <?php if (!empty($mc['raw_class_name'])) { ?>
+                                &bull; Class <?php echo htmlspecialchars($mc['raw_class_name']); ?>
+                            <?php } ?>
+                        </div>
+                        <div style="font-size: 12px; color: #64748b;"><?php echo htmlspecialchars($mc['exam_title'] ?? ''); ?></div>
+                    </div>
+                    <div>
+                        <?php if (!empty($mc['admit_card_status']) && $mc['admit_card_status'] == 1) { ?>
+                            <a href="<?php echo site_url('scholarshipregister/check_status?roll_no=' . urlencode($mc['roll_no'])); ?>" target="_blank" class="btn btn-primary btn-sm" style="border-radius: 6px; font-weight: 600;">
+                                <i class="fa fa-id-card"></i> View Admit Card
+                            </a>
+                        <?php } else { ?>
+                            <span class="label label-default">Not Released Yet</span>
+                        <?php } ?>
+                    </div>
+                </div>
+            <?php } ?>
+        </div>
+    <?php } ?>
+
     <form action="<?php echo site_url('scholarshipregister/check_status'); ?>" method="POST">
         <div class="form-group">
             <label>Enter Candidate Roll Number or Registered Mobile Number *</label>
-            <input type="text" name="search_term" class="form-control input-lg" placeholder="e.g. SCHOLAR-1001 or 9876543210" required>
+            <input type="text" name="search_term" class="form-control input-lg" value="<?php echo htmlspecialchars($search_term ?? ''); ?>" placeholder="e.g. SCHOLAR-1001 or 9876543210" required>
         </div>
 
         <div class="text-center" style="margin-top: 25px;">
