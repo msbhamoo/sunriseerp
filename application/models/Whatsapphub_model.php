@@ -544,19 +544,15 @@ class Whatsapphub_model extends MY_Model
     {
         $settings = $this->getSettings();
         $sumByCat = function ($cat) {
-            $r = $this->db->select_sum('estimated_cost')
-                ->where('direction', 'outbound')
-                ->where('status !=', 'failed')
-                ->where('message_category', $cat)
-                ->get('whatsapp_hub_messages')
-                ->row_array();
-            return floatval($r['estimated_cost'] ?? 0);
+            $r = $this->db->query(
+                "SELECT COALESCE(SUM(estimated_cost), 0) AS total_cost FROM whatsapp_hub_messages WHERE direction = 'outbound' AND status != 'failed' AND message_category = ?",
+                array($cat)
+            )->row_array();
+            return floatval($r['total_cost'] ?? 0);
         };
-        $totalRow = $this->db->select_sum('estimated_cost')
-            ->where('direction', 'outbound')
-            ->where('status !=', 'failed')
-            ->get('whatsapp_hub_messages')
-            ->row_array();
+        $totalRow = $this->db->query(
+            "SELECT COALESCE(SUM(estimated_cost), 0) AS total_cost FROM whatsapp_hub_messages WHERE direction = 'outbound' AND status != 'failed'"
+        )->row_array();
 
         return array(
             'templates_approved' => $this->db->where('status', 'APPROVED')->count_all_results('whatsapp_hub_templates'),
@@ -568,7 +564,7 @@ class Whatsapphub_model extends MY_Model
             'unread_inbox' => $this->db->where('direction', 'inbound')->where('is_read_by_admin', 0)->count_all_results('whatsapp_hub_messages'),
             'campaigns_total' => $this->db->count_all('whatsapp_hub_campaigns'),
             'currency_symbol' => $settings['currency_symbol'] ?? '₹',
-            'total_cost' => floatval($totalRow['estimated_cost'] ?? 0),
+            'total_cost' => floatval($totalRow['total_cost'] ?? 0),
             'cost_utility' => $sumByCat('UTILITY'),
             'cost_marketing' => $sumByCat('MARKETING'),
             'cost_authentication' => $sumByCat('AUTHENTICATION'),
