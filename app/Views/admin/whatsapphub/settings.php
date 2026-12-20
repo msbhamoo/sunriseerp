@@ -5,13 +5,13 @@
 
         <div class="row">
             <div class="col-md-7">
-                <div class="box box-success" style="border-radius: 10px;">
-                    <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-key"></i> Meta WhatsApp Cloud API Credentials</h3>
-                        <button type="button" class="btn btn-xs btn-info pull-right" onclick="testMetaConnection()"><i class="fa fa-plug"></i> Test Connection</button>
+                <div class="wa-card">
+                    <div class="wa-card-header">
+                        <h3 class="wa-card-title"><i class="fa fa-key text-success"></i> Meta WhatsApp Cloud API Credentials</h3>
+                        <button type="button" class="wa-btn-dark" onclick="testMetaConnection()"><i class="fa fa-plug"></i> Test Connection</button>
                     </div>
                     <form action="<?php echo site_url('admin/whatsapphub/settings'); ?>" method="POST">
-                        <div class="box-body">
+                        <div class="wa-card-body">
                             <div id="testResultBox" style="display: none; margin-bottom: 15px;"></div>
 
                             <div class="row">
@@ -33,7 +33,7 @@
                             <div class="form-group">
                                 <label>Permanent System User Access Token *</label>
                                 <textarea name="access_token" class="form-control" rows="3" placeholder="EAAG..." required><?php echo htmlspecialchars($settings['access_token'] ?? ''); ?></textarea>
-                                <small class="text-muted">Generate a Permanent Token from Meta Business Settings &rarr; System Users (with <code>whatsapp_business_messaging</code> &amp; <code>whatsapp_business_management</code> permissions).</small>
+                                <small class="text-muted">Generate a Permanent Token from Meta Business Settings &rarr; System Users (<code>whatsapp_business_messaging</code> &amp; <code>whatsapp_business_management</code>).</small>
                             </div>
 
                             <div class="row">
@@ -46,7 +46,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>Verified Business Name</label>
-                                        <input type="text" name="business_name" class="form-control" value="<?php echo htmlspecialchars($settings['business_name'] ?? ''); ?>" placeholder="Sunrise International Public School">
+                                        <input type="text" name="business_name" class="form-control" value="<?php echo htmlspecialchars($settings['business_name'] ?? ''); ?>" placeholder="Sunrise School">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -78,38 +78,47 @@
                                     <strong>Enable Official Meta WhatsApp Hub</strong>
                                 </label>
                             </div>
-                        </div>
-                        <div class="box-footer">
-                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Save Meta API Settings</button>
+
+                            <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+                                <button type="submit" class="wa-btn-primary" style="padding: 9px 18px; font-size: 13.5px;"><i class="fa fa-save"></i> Save Meta API Settings</button>
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
 
             <div class="col-md-5">
-                <div class="box box-info" style="border-radius: 10px;">
-                    <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-book"></i> Quick Setup Guide (Meta Cloud API)</h3>
+                <div class="wa-card">
+                    <div class="wa-card-header">
+                        <h3 class="wa-card-title"><i class="fa fa-book text-info"></i> Quick Setup Guide (Meta Cloud API)</h3>
                     </div>
-                    <div class="box-body" style="font-size: 13px; line-height: 1.6;">
-                        <ol style="padding-left: 18px;">
+                    <div class="wa-card-body" style="font-size: 13px; line-height: 1.65;">
+                        <ol style="padding-left: 18px; margin-bottom: 12px;">
                             <li>Go to <strong>developers.facebook.com</strong> &rarr; Create App &rarr; Select <strong>Business</strong> &rarr; Add <strong>WhatsApp</strong> product.</li>
-                            <li>Under <strong>WhatsApp &rarr; API Setup</strong>, add your school's phone number and copy the <strong>Phone Number ID</strong> and <strong>WhatsApp Business Account ID (WABA ID)</strong>.</li>
-                            <li>In <strong>Meta Business Settings &rarr; System Users</strong>, create an Admin System User, assign the app &amp; WhatsApp account, and generate a <strong>Permanent Access Token</strong>.</li>
-                            <li>Under <strong>WhatsApp &rarr; Configuration &rarr; Webhook</strong>, click <strong>Edit</strong> and enter:
-                                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin: 6px 0;">
-                                    <strong>Callback URL:</strong><br>
-                                    <code><?php echo htmlspecialchars($webhook_url); ?></code><br>
-                                    <strong>Verify Token:</strong><br>
-                                    <code><?php echo htmlspecialchars($settings['verify_token'] ?? ''); ?></code>
-                                </div>
-                            </li>
-                            <li>Click <strong>Manage</strong> on Webhook Fields and subscribe to <strong><code>messages</code></strong> (delivers incoming replies + sent/delivered/read ticks).</li>
+                            <li>Under <strong>WhatsApp &rarr; API Setup</strong>, add your school's phone number and copy the <strong>Phone Number ID</strong> and <strong>WABA ID</strong>.</li>
+                            <li>In <strong>Meta Business Settings &rarr; System Users</strong>, create an Admin System User and generate a <strong>Permanent Access Token</strong>.</li>
+                            <li>Under <strong>WhatsApp &rarr; Configuration &rarr; Webhook</strong>, paste:</li>
                         </ol>
+                        <div class="form-group">
+                            <label style="font-size: 12px;">Callback URL</label>
+                            <div class="wa-copy-row">
+                                <input type="text" readonly value="<?php echo htmlspecialchars($webhook_url); ?>" onclick="this.select()">
+                                <button type="button" class="wa-copy-btn" onclick="waCopyText(<?php echo htmlspecialchars(json_encode($webhook_url)); ?>, this)"><i class="fa fa-copy"></i> Copy</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 12px;">Verify Token</label>
+                            <div class="wa-copy-row">
+                                <input type="text" readonly value="<?php echo htmlspecialchars($settings['verify_token'] ?? ''); ?>" onclick="this.select()">
+                                <button type="button" class="wa-copy-btn" onclick="waCopyText(<?php echo htmlspecialchars(json_encode($settings['verify_token'] ?? '')); ?>, this)"><i class="fa fa-copy"></i> Copy</button>
+                            </div>
+                        </div>
+                        <p class="text-muted" style="font-size: 12px; margin-bottom: 0;">5. Subscribe to the <strong><code>messages</code></strong> webhook field to receive delivery receipts &amp; parent replies.</p>
                     </div>
                 </div>
             </div>
         </div>
+        </div><!-- /.wa-hub -->
     </section>
 </div>
 
