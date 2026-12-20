@@ -21,6 +21,9 @@
                                     <select id="audienceType" class="form-control" onchange="toggleAudienceOptions()">
                                         <option value="scholarship">Scholarship Exam Candidates</option>
                                         <option value="students">Active School Students / Parents</option>
+                                        <option value="fee_due">Fee Reminder / Assigned Fee Students</option>
+                                        <option value="enquiry">Admission Enquiries</option>
+                                        <option value="staff">All Staff / Teachers</option>
                                         <option value="custom">Custom Phone Numbers (Paste List)</option>
                                     </select>
                                 </div>
@@ -71,8 +74,9 @@
                                     foreach ($templates as $t) { ?>
                                         <option value="<?php echo $t['id']; ?>"
                                                 data-vars="<?php echo intval($t['variables_count']); ?>"
+                                                data-category="<?php echo htmlspecialchars($t['category'] ?? 'UTILITY'); ?>"
                                                 data-body="<?php echo htmlspecialchars($t['body_text']); ?>">
-                                            <?php echo htmlspecialchars($t['name']); ?> (<?php echo htmlspecialchars($t['language']); ?> &bull; <?php echo intval($t['variables_count']); ?> vars)
+                                            <?php echo htmlspecialchars($t['name']); ?> (<?php echo htmlspecialchars($t['category'] ?? 'UTILITY'); ?> &bull; <?php echo htmlspecialchars($t['language']); ?>)
                                         </option>
                                     <?php }
                                 } ?>
@@ -107,6 +111,8 @@
                             <small id="sendProgressText" class="text-muted"></small>
                         </div>
 
+                        <div id="costEstimateBanner" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 7px; padding: 8px 12px; margin-bottom: 12px; font-size: 12.5px; color: #166534;"></div>
+
                         <button type="button" class="btn btn-success btn-lg btn-block" id="launchCampaignBtn" onclick="launchCampaign()">
                             <i class="fa fa-paper-plane"></i> Send Official WhatsApp Broadcast
                         </button>
@@ -126,6 +132,7 @@
                                     <th>Title</th>
                                     <th>Sent / Total</th>
                                     <th>Delivered / Read</th>
+                                    <th>Cost</th>
                                     <th>Logs</th>
                                 </tr>
                             </thead>
@@ -142,6 +149,7 @@
                                                 <span class="label label-info"><?php echo intval($c['delivered_count']); ?> deliv</span>
                                                 <span class="label label-primary"><?php echo intval($c['read_count']); ?> read</span>
                                             </td>
+                                            <td><strong><?php echo htmlspecialchars($settings['currency_symbol'] ?? '₹'); ?><?php echo number_format(floatval($c['total_cost'] ?? 0), 2); ?></strong></td>
                                             <td>
                                                 <button type="button" class="btn btn-xs btn-default" onclick="viewCampaignLogs(<?php echo $c['id']; ?>)">View</button>
                                                 <a href="<?php echo site_url('admin/whatsapphub/export_campaign_logs/' . $c['id']); ?>" class="btn btn-xs btn-success" title="Export CSV Report"><i class="fa fa-download"></i></a>
@@ -149,7 +157,7 @@
                                         </tr>
                                     <?php }
                                 } else { ?>
-                                    <tr><td colspan="4" class="text-center text-muted" style="padding: 25px;">No campaigns yet.</td></tr>
+                                    <tr><td colspan="5" class="text-center text-muted" style="padding: 25px;">No campaigns yet.</td></tr>
                                 <?php } ?>
                             </tbody>
                         </table>
@@ -181,13 +189,36 @@
 <script>
 var loadedContacts = [];
 
+var hubRates = {
+    sym: <?php echo json_encode($settings['currency_symbol'] ?? '₹'); ?>,
+    UTILITY: <?php echo floatval($settings['rate_utility'] ?? 0.1150); ?>,
+    MARKETING: <?php echo floatval($settings['rate_marketing'] ?? 0.7800); ?>,
+    AUTHENTICATION: <?php echo floatval($settings['rate_authentication'] ?? 0.1150); ?>
+};
+
 function toggleAudienceOptions() {
     var t = $('#audienceType').val();
     $('#examSelectBox').toggle(t === 'scholarship');
-    $('#studentClassBox').toggle(t === 'students');
+    $('#studentClassBox').toggle(t === 'students' || t === 'fee_due');
     $('#customPhonesBox').toggle(t === 'custom');
     loadedContacts = [];
     $('#recipientCountBadge').text('0');
+    updateCostEstimate();
+}
+
+function updateCostEstimate() {
+    var opt = $('#templateSelect option:selected');
+    if (!opt.val() || loadedContacts.length === 0) {
+        $('#costEstimateBanner').hide();
+        return;
+    }
+    var cat = (opt.data('category') || 'UTILITY').toUpperCase();
+    var rate = hubRates[cat] !== undefined ? hubRates[cat] : hubRates.UTILITY;
+    var est = (loadedContacts.length * rate).toFixed(2);
+    $('#costEstimateBanner').show().html(
+        '<i class="fa fa-calculator"></i> <strong>Estimated Broadcast Cost:</strong> ' +
+        loadedContacts.length + ' recipients &times; ' + hubRates.sym + rate.toFixed(3) + ' (' + cat + ') = <strong>' + hubRates.sym + est + '</strong>'
+    );
 }
 
 function loadAudience() {
@@ -301,6 +332,7 @@ function updatePreview() {
     var text = formatPreview(body, buildParamsForContact(getSampleContact()));
     $('#templatePreviewBox').show();
     $('#templatePreviewInner').html('<strong style="color:#15803d; font-size:11px; display:block; margin-bottom:4px;">WHATSAPP SAMPLE PREVIEW</strong>' + $('<div>').text(text).html());
+    updateCostEstimate();
 }
 
 function sendTestMessage() {

@@ -87,10 +87,10 @@
             </div>
             <div class="wa-stat-card">
                 <div class="wa-stat-top">
-                    <span class="wa-stat-label">Templates</span>
-                    <span class="wa-stat-icon" style="background: #f3e8ff; color: #7c3aed;"><i class="fa fa-file-text-o"></i></span>
+                    <span class="wa-stat-label">Estimated Spend</span>
+                    <span class="wa-stat-icon" style="background: #f3e8ff; color: #7c3aed;"><i class="fa fa-inr"></i></span>
                 </div>
-                <div class="wa-stat-val"><?php echo intval($stats['templates_approved']); ?> <small style="font-size: 14px; color: #64748b; font-weight: 500;">/ <?php echo intval($stats['templates_total']); ?></small></div>
+                <div class="wa-stat-val"><?php echo htmlspecialchars($stats['currency_symbol'] ?? '₹'); ?><?php echo number_format(floatval($stats['total_cost'] ?? 0), 2); ?></div>
             </div>
         </div>
 
@@ -112,7 +112,7 @@
                                         <th>Sent</th>
                                         <th>Delivered</th>
                                         <th>Read</th>
-                                        <th>Failed</th>
+                                        <th>Cost</th>
                                         <th>Date</th>
                                     </tr>
                                 </thead>
@@ -126,7 +126,7 @@
                                                 <td><?php echo intval($c['sent_count']); ?> / <?php echo intval($c['total_count']); ?></td>
                                                 <td class="text-info"><strong><?php echo intval($c['delivered_count']); ?></strong></td>
                                                 <td class="text-primary"><strong><?php echo intval($c['read_count']); ?></strong></td>
-                                                <td class="text-danger"><?php echo intval($c['failed_count']); ?></td>
+                                                <td><strong><?php echo htmlspecialchars($stats['currency_symbol'] ?? '₹'); ?><?php echo number_format(floatval($c['total_cost'] ?? 0), 2); ?></strong></td>
                                                 <td><small class="text-muted"><?php echo date('d M, H:i', strtotime($c['created_at'])); ?></small></td>
                                             </tr>
                                         <?php }
@@ -146,6 +146,31 @@
             </div>
 
             <div class="col-md-4">
+                <div class="wa-card">
+                    <div class="wa-card-header">
+                        <h3 class="wa-card-title"><i class="fa fa-pie-chart text-purple"></i> Cost Breakdown by Category</h3>
+                    </div>
+                    <div class="wa-card-body" style="padding: 12px 18px;">
+                        <?php $sym = htmlspecialchars($stats['currency_symbol'] ?? '₹'); ?>
+                        <div style="display:flex; justify-content:space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9;">
+                            <span>Utility <small class="text-muted">(Fees, Exams, Holidays)</small></span>
+                            <strong><?php echo $sym . number_format(floatval($stats['cost_utility'] ?? 0), 2); ?></strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9;">
+                            <span>Marketing <small class="text-muted">(Admissions, Events)</small></span>
+                            <strong><?php echo $sym . number_format(floatval($stats['cost_marketing'] ?? 0), 2); ?></strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9;">
+                            <span>Authentication <small class="text-muted">(OTP / PIN)</small></span>
+                            <strong><?php echo $sym . number_format(floatval($stats['cost_authentication'] ?? 0), 2); ?></strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding: 6px 0;">
+                            <span>Service Replies <small class="text-muted">(24h Inbox Window)</small></span>
+                            <strong class="text-success">Free (<?php echo $sym . number_format(floatval($stats['cost_service'] ?? 0), 2); ?>)</strong>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="wa-card">
                     <div class="wa-card-header">
                         <h3 class="wa-card-title"><i class="fa fa-link text-primary"></i> Meta Webhook Endpoint</h3>

@@ -29,10 +29,28 @@ class Whatsapphub_model extends MY_Model
                   `app_secret` VARCHAR(255) DEFAULT '',
                   `verify_token` VARCHAR(120) DEFAULT '',
                   `api_version` VARCHAR(20) DEFAULT 'v21.0',
+                  `currency_symbol` VARCHAR(10) DEFAULT '₹',
+                  `rate_utility` DECIMAL(8,4) DEFAULT 0.1150,
+                  `rate_marketing` DECIMAL(8,4) DEFAULT 0.7800,
+                  `rate_authentication` DECIMAL(8,4) DEFAULT 0.1150,
+                  `rate_service` DECIMAL(8,4) DEFAULT 0.0000,
                   `is_active` TINYINT(1) DEFAULT 0,
                   `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
+        } else {
+            $settingCols = array(
+                'currency_symbol' => "VARCHAR(10) DEFAULT '₹'",
+                'rate_utility' => "DECIMAL(8,4) DEFAULT 0.1150",
+                'rate_marketing' => "DECIMAL(8,4) DEFAULT 0.7800",
+                'rate_authentication' => "DECIMAL(8,4) DEFAULT 0.1150",
+                'rate_service' => "DECIMAL(8,4) DEFAULT 0.0000",
+            );
+            foreach ($settingCols as $col => $def) {
+                if (!$this->db->field_exists($col, 'whatsapp_hub_settings')) {
+                    $this->db->query("ALTER TABLE `whatsapp_hub_settings` ADD `{$col}` {$def};");
+                }
+            }
         }
 
         if (!$this->db->table_exists('whatsapp_hub_templates')) {
@@ -64,17 +82,26 @@ class Whatsapphub_model extends MY_Model
                   `title` VARCHAR(255) NOT NULL,
                   `template_name` VARCHAR(150) NOT NULL,
                   `template_language` VARCHAR(30) DEFAULT 'en',
+                  `template_category` VARCHAR(30) DEFAULT 'UTILITY',
                   `audience_type` VARCHAR(50) DEFAULT 'scholarship',
                   `total_count` INT DEFAULT 0,
                   `sent_count` INT DEFAULT 0,
                   `delivered_count` INT DEFAULT 0,
                   `read_count` INT DEFAULT 0,
                   `failed_count` INT DEFAULT 0,
+                  `total_cost` DECIMAL(10,4) DEFAULT 0.0000,
                   `status` VARCHAR(30) DEFAULT 'completed',
                   `created_by` INT DEFAULT NULL,
                   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
+        } else {
+            if (!$this->db->field_exists('template_category', 'whatsapp_hub_campaigns')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_campaigns` ADD `template_category` VARCHAR(30) DEFAULT 'UTILITY';");
+            }
+            if (!$this->db->field_exists('total_cost', 'whatsapp_hub_campaigns')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_campaigns` ADD `total_cost` DECIMAL(10,4) DEFAULT 0.0000;");
+            }
         }
 
         if (!$this->db->table_exists('whatsapp_hub_messages')) {
@@ -87,10 +114,12 @@ class Whatsapphub_model extends MY_Model
                   `contact_name` VARCHAR(150) DEFAULT '',
                   `direction` ENUM('outbound', 'inbound') DEFAULT 'outbound',
                   `message_type` VARCHAR(30) DEFAULT 'template',
+                  `message_category` VARCHAR(30) DEFAULT 'UTILITY',
                   `template_name` VARCHAR(150) DEFAULT NULL,
                   `body_text` TEXT,
                   `media_url` VARCHAR(500) DEFAULT NULL,
                   `status` VARCHAR(30) DEFAULT 'sent',
+                  `estimated_cost` DECIMAL(10,4) DEFAULT 0.0000,
                   `error_message` TEXT,
                   `is_read_by_admin` TINYINT(1) DEFAULT 1,
                   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -100,6 +129,13 @@ class Whatsapphub_model extends MY_Model
                   INDEX `idx_campaign_id` (`campaign_id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
+        } else {
+            if (!$this->db->field_exists('message_category', 'whatsapp_hub_messages')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_messages` ADD `message_category` VARCHAR(30) DEFAULT 'UTILITY';");
+            }
+            if (!$this->db->field_exists('estimated_cost', 'whatsapp_hub_messages')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_messages` ADD `estimated_cost` DECIMAL(10,4) DEFAULT 0.0000;");
+            }
         }
 
         // Seed initial settings row (inheriting existing Meta config if present)
@@ -390,7 +426,25 @@ class Whatsapphub_model extends MY_Model
         return $res;
     }
 
-    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null)
+    public function getCategoryRate($category, $settings = null)
+    {
+        if (!$settings) {
+            $settings = $this->getSettings();
+        }
+        $cat = strtoupper(trim((string) $category));
+        if ($cat === 'MARKETING') {
+            return floatval($settings['rate_marketing'] ?? 0.7800);
+        }
+        if ($cat === 'AUTHENTICATION') {
+            return floatval($settings['rate_authentication'] ?? 0.1150);
+        }
+        if ($cat === 'SERVICE') {
+            return floatval($settings['rate_service'] ?? 0.0000);
+        }
+        return floatval($settings['rate_utility'] ?? 0.1150);
+    }
+
+    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null, $category = 'UTILITY')
     {
         $settings = $this->getSettings();
         $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
@@ -424,6 +478,8 @@ class Whatsapphub_model extends MY_Model
 
         $res = $this->graphRequest('POST', $phoneId . '/messages', $payload, $settings);
         $wamid = $res['data']['messages'][0]['id'] ?? null;
+        $cat = strtoupper(trim((string) $category)) ?: 'UTILITY';
+        $cost = $res['ok'] ? $this->getCategoryRate($cat, $settings) : 0.0000;
 
         $this->db->insert('whatsapp_hub_messages', array(
             'campaign_id' => $campaignId,
@@ -432,13 +488,16 @@ class Whatsapphub_model extends MY_Model
             'contact_name' => $contactName,
             'direction' => 'outbound',
             'message_type' => 'template',
+            'message_category' => $cat,
             'template_name' => $templateName,
             'body_text' => $previewText ?: ('[Template: ' . $templateName . ']'),
             'status' => $res['ok'] ? 'sent' : 'failed',
+            'estimated_cost' => $cost,
             'error_message' => $res['ok'] ? null : $res['error'],
             'is_read_by_admin' => 1,
         ));
 
+        $res['cost'] = $cost;
         return $res;
     }
 
@@ -462,6 +521,7 @@ class Whatsapphub_model extends MY_Model
 
         $res = $this->graphRequest('POST', $phoneId . '/messages', $payload, $settings);
         $wamid = $res['data']['messages'][0]['id'] ?? null;
+        $cost = $res['ok'] ? $this->getCategoryRate('SERVICE', $settings) : 0.0000;
 
         $this->db->insert('whatsapp_hub_messages', array(
             'wa_message_id' => $wamid,
@@ -469,8 +529,10 @@ class Whatsapphub_model extends MY_Model
             'contact_name' => $contactName,
             'direction' => 'outbound',
             'message_type' => 'text',
+            'message_category' => 'SERVICE',
             'body_text' => $text,
             'status' => $res['ok'] ? 'sent' : 'failed',
+            'estimated_cost' => $cost,
             'error_message' => $res['ok'] ? null : $res['error'],
             'is_read_by_admin' => 1,
         ));
@@ -480,6 +542,22 @@ class Whatsapphub_model extends MY_Model
 
     public function getDashboardStats()
     {
+        $settings = $this->getSettings();
+        $sumByCat = function ($cat) {
+            $r = $this->db->select_sum('estimated_cost')
+                ->where('direction', 'outbound')
+                ->where('status !=', 'failed')
+                ->where('message_category', $cat)
+                ->get('whatsapp_hub_messages')
+                ->row_array();
+            return floatval($r['estimated_cost'] ?? 0);
+        };
+        $totalRow = $this->db->select_sum('estimated_cost')
+            ->where('direction', 'outbound')
+            ->where('status !=', 'failed')
+            ->get('whatsapp_hub_messages')
+            ->row_array();
+
         return array(
             'templates_approved' => $this->db->where('status', 'APPROVED')->count_all_results('whatsapp_hub_templates'),
             'templates_total' => $this->db->count_all('whatsapp_hub_templates'),
@@ -489,6 +567,12 @@ class Whatsapphub_model extends MY_Model
             'messages_failed' => $this->db->where('direction', 'outbound')->where('status', 'failed')->count_all_results('whatsapp_hub_messages'),
             'unread_inbox' => $this->db->where('direction', 'inbound')->where('is_read_by_admin', 0)->count_all_results('whatsapp_hub_messages'),
             'campaigns_total' => $this->db->count_all('whatsapp_hub_campaigns'),
+            'currency_symbol' => $settings['currency_symbol'] ?? '₹',
+            'total_cost' => floatval($totalRow['estimated_cost'] ?? 0),
+            'cost_utility' => $sumByCat('UTILITY'),
+            'cost_marketing' => $sumByCat('MARKETING'),
+            'cost_authentication' => $sumByCat('AUTHENTICATION'),
+            'cost_service' => $sumByCat('SERVICE'),
         );
     }
 
@@ -497,12 +581,13 @@ class Whatsapphub_model extends MY_Model
         return $this->db->order_by('id', 'DESC')->limit(50)->get('whatsapp_hub_campaigns')->result_array();
     }
 
-    public function createCampaign($title, $templateName, $templateLanguage, $audienceType, $totalCount, $createdBy = null)
+    public function createCampaign($title, $templateName, $templateLanguage, $audienceType, $totalCount, $createdBy = null, $templateCategory = 'UTILITY')
     {
         $this->db->insert('whatsapp_hub_campaigns', array(
             'title' => $title,
             'template_name' => $templateName,
             'template_language' => $templateLanguage,
+            'template_category' => strtoupper($templateCategory ?: 'UTILITY'),
             'audience_type' => $audienceType,
             'total_count' => intval($totalCount),
             'status' => 'sending',
@@ -511,7 +596,7 @@ class Whatsapphub_model extends MY_Model
         return $this->db->insert_id();
     }
 
-    public function updateCampaignCounters($campaignId, $sentDelta, $failedDelta, $markComplete = false)
+    public function updateCampaignCounters($campaignId, $sentDelta, $failedDelta, $markComplete = false, $costDelta = 0.0)
     {
         if (!$campaignId) {
             return;
@@ -523,6 +608,7 @@ class Whatsapphub_model extends MY_Model
         $update = array(
             'sent_count' => intval($row['sent_count']) + intval($sentDelta),
             'failed_count' => intval($row['failed_count']) + intval($failedDelta),
+            'total_cost' => floatval($row['total_cost'] ?? 0) + floatval($costDelta),
         );
         if ($markComplete) {
             $update['status'] = 'completed';

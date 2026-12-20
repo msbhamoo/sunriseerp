@@ -2,6 +2,24 @@
     <section class="content">
         <?php $active_tab = 'templates'; include(__DIR__ . '/_nav.php'); ?>
 
+        <div class="wa-card">
+            <div class="wa-card-header">
+                <h3 class="wa-card-title"><i class="fa fa-magic text-success"></i> School Template Library (1-Click Submit to Meta)</h3>
+                <small class="text-muted">Click any preset to pre-fill &amp; submit to Meta for approval</small>
+            </div>
+            <div class="wa-card-body" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('fee_reminder')"><i class="fa fa-inr text-danger"></i> Fee Due Reminder</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('fee_receipt')"><i class="fa fa-check-circle text-success"></i> Fee Receipt</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('admit_card')"><i class="fa fa-id-card text-primary"></i> Exam Admit Card</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('exam_result')"><i class="fa fa-trophy text-warning"></i> Exam Result</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('admission_open')"><i class="fa fa-graduation-cap text-info"></i> Admission Open</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('holiday_notice')"><i class="fa fa-sun-o text-warning"></i> Holiday / Vacation</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('ptm_invite')"><i class="fa fa-users text-primary"></i> PTM Invitation</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('absentee_alert')"><i class="fa fa-bell text-danger"></i> Absentee Alert</button>
+                <button type="button" class="btn btn-default btn-sm" onclick="useSchoolPreset('general_notice')"><i class="fa fa-bullhorn text-success"></i> General Circular</button>
+            </div>
+        </div>
+
         <div class="box box-success" style="border-radius: 10px;">
             <div class="box-header with-border">
                 <h3 class="box-title"><i class="fa fa-file-text-o"></i> Meta WhatsApp Message Templates</h3>
@@ -151,6 +169,66 @@
 </div>
 
 <script>
+var schoolPresets = {
+    fee_reminder: {
+        name: 'school_fee_reminder', category: 'UTILITY', header: 'Fee Payment Reminder',
+        body: 'Dear Parent,\nThis is a gentle reminder regarding the pending school fee for {{1}} (Class: {{2}}). Please pay on or before {{3}}.\nPay Online / View Details: {{4}}',
+        footer: 'Sunrise International Public School'
+    },
+    fee_receipt: {
+        name: 'school_fee_receipt', category: 'UTILITY', header: 'Fee Payment Received',
+        body: 'Dear Parent,\nThank you! We have received fee payment of {{1}} for {{2}} (Receipt No: {{3}}) on {{4}}.',
+        footer: 'Sunrise International Public School'
+    },
+    admit_card: {
+        name: 'exam_admit_card_alert', category: 'UTILITY', header: 'Official Exam Admit Card',
+        body: 'Dear Parent/Student,\nAdmit Card for {{1}} is ready.\nName: {{2}}\nRoll No: {{3}}\nExam Date: {{4}}\nDownload Admit Card: {{5}}',
+        footer: 'Helpline: 9783200821, 8696512821'
+    },
+    exam_result: {
+        name: 'exam_result_published', category: 'UTILITY', header: 'Exam Result Declared',
+        body: 'Dear Parent,\nThe result for {{1}} has been published for {{2}} (Roll No: {{3}}).\nCheck Result: {{4}}',
+        footer: 'Sunrise International Public School'
+    },
+    admission_open: {
+        name: 'school_admission_open', category: 'MARKETING', header: 'Admissions Open 2026-27',
+        body: 'Dear Parent,\nAdmissions are now open at {{1}} for Nursery to Class XII. Apply online or visit our campus.\nApply Here: {{2}}',
+        footer: 'Call: 9783200821, 8696512821'
+    },
+    holiday_notice: {
+        name: 'school_holiday_notice', category: 'UTILITY', header: 'Holiday / Vacation Notice',
+        body: 'Dear Parent,\nPlease note that the school will remain closed from {{1}} to {{2}} on account of {{3}}. Regular classes will resume on {{4}}.',
+        footer: 'Sunrise International Public School'
+    },
+    ptm_invite: {
+        name: 'school_ptm_invitation', category: 'UTILITY', header: 'Parent-Teacher Meeting',
+        body: 'Dear Parent,\nYou are invited to the Parent-Teacher Meeting for {{1}} on {{2}} between {{3}} at {{4}}. Your presence is important.',
+        footer: 'Sunrise International Public School'
+    },
+    absentee_alert: {
+        name: 'student_absentee_alert', category: 'UTILITY', header: 'Attendance Alert',
+        body: 'Dear Parent,\nYour ward {{1}} (Class: {{2}}) is marked absent today ({{3}}). Please contact the school office if uninformed.',
+        footer: 'Sunrise International Public School'
+    },
+    general_notice: {
+        name: 'school_general_notice', category: 'UTILITY', header: 'Important School Notice',
+        body: 'Dear Parent,\n{{1}}\nFor details, please contact the school office or visit {{2}}.',
+        footer: 'Sunrise International Public School'
+    }
+};
+
+function useSchoolPreset(key) {
+    var p = schoolPresets[key];
+    if (!p) return;
+    $('#createTemplateForm [name="name"]').val(p.name);
+    $('#createTemplateForm [name="category"]').val(p.category);
+    $('#tplHeaderInput').val(p.header);
+    $('#tplBodyInput').val(p.body);
+    $('#tplFooterInput').val(p.footer);
+    updateTplModalPreview();
+    $('#createTemplateModal').modal('show');
+}
+
 function filterTemplates() {
     var q = ($('#tplSearch').val() || '').toLowerCase();
     var st = $('#tplStatusFilter').val();

@@ -79,6 +79,41 @@
                                 </label>
                             </div>
 
+                            <hr style="margin: 16px 0;">
+                            <h5 style="font-weight: 700; margin-bottom: 10px;"><i class="fa fa-inr text-success"></i> Meta Per-Message Pricing (For Cost Tracking)</h5>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Currency</label>
+                                        <input type="text" name="currency_symbol" class="form-control input-sm" value="<?php echo htmlspecialchars($settings['currency_symbol'] ?? '₹'); ?>">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Utility</label>
+                                        <input type="number" step="0.0001" name="rate_utility" class="form-control input-sm" value="<?php echo htmlspecialchars($settings['rate_utility'] ?? '0.1150'); ?>">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Marketing</label>
+                                        <input type="number" step="0.0001" name="rate_marketing" class="form-control input-sm" value="<?php echo htmlspecialchars($settings['rate_marketing'] ?? '0.7800'); ?>">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Auth</label>
+                                        <input type="number" step="0.0001" name="rate_authentication" class="form-control input-sm" value="<?php echo htmlspecialchars($settings['rate_authentication'] ?? '0.1150'); ?>">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Service (24h)</label>
+                                        <input type="number" step="0.0001" name="rate_service" class="form-control input-sm" value="<?php echo htmlspecialchars($settings['rate_service'] ?? '0.0000'); ?>">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
                                 <button type="submit" class="wa-btn-primary" style="padding: 9px 18px; font-size: 13.5px;"><i class="fa fa-save"></i> Save Meta API Settings</button>
                             </div>

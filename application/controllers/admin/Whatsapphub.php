@@ -44,6 +44,11 @@ class Whatsapphub extends Admin_Controller
                 'app_secret' => trim((string) $this->input->post('app_secret')),
                 'verify_token' => trim((string) $this->input->post('verify_token')),
                 'api_version' => trim((string) $this->input->post('api_version')) ?: 'v21.0',
+                'currency_symbol' => trim((string) $this->input->post('currency_symbol')) ?: '₹',
+                'rate_utility' => floatval($this->input->post('rate_utility')),
+                'rate_marketing' => floatval($this->input->post('rate_marketing')),
+                'rate_authentication' => floatval($this->input->post('rate_authentication')),
+                'rate_service' => floatval($this->input->post('rate_service')),
                 'is_active' => $this->input->post('is_active') ? 1 : 0,
             );
             $this->whatsapphub_model->saveSettings($save);
@@ -192,6 +197,73 @@ class Whatsapphub extends Admin_Controller
                     'admit_link' => '',
                 );
             }
+        } elseif ($type === 'fee_due') {
+            $class_id = intval($this->input->post('student_class_id') ?: $this->input->get('student_class_id'));
+            $this->db->select('students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, COUNT(student_fees_master.id) as fee_groups');
+            $this->db->from('student_session');
+            $this->db->join('students', 'students.id = student_session.student_id', 'inner');
+            $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
+            $this->db->join('student_fees_master', 'student_fees_master.student_session_id = student_session.id', 'inner');
+            $this->db->where('students.is_active', 'yes');
+            if ($class_id > 0) {
+                $this->db->where('student_session.class_id', $class_id);
+            }
+            $this->db->group_by('student_session.id');
+            $rows = $this->db->get()->result_array();
+            foreach ($rows as $r) {
+                $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : ($r['mobileno'] ?? ''));
+                if ($phone === '') {
+                    continue;
+                }
+                $contacts[] = array(
+                    'phone' => $phone,
+                    'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
+                    'roll_no' => $r['admission_no'] ?? '',
+                    'class_name' => $r['class'] ?? '',
+                    'exam_title' => 'School Fee Reminder',
+                    'exam_date' => date('d-M-Y'),
+                    'exam_center' => '',
+                    'admit_link' => site_url('user/user/getfees'),
+                );
+            }
+        } elseif ($type === 'enquiry') {
+            if ($this->db->table_exists('enquiry')) {
+                $rows = $this->db->order_by('id', 'DESC')->limit(500)->get('enquiry')->result_array();
+                foreach ($rows as $r) {
+                    $phone = $this->whatsapphub_model->normalizePhone($r['contact'] ?? '');
+                    if ($phone === '') {
+                        continue;
+                    }
+                    $contacts[] = array(
+                        'phone' => $phone,
+                        'name' => ucwords(strtolower(trim((string) ($r['name'] ?? '')))),
+                        'roll_no' => '',
+                        'class_name' => '',
+                        'exam_title' => 'Admission Enquiry',
+                        'exam_date' => '',
+                        'exam_center' => '',
+                        'admit_link' => site_url('onlineadmission'),
+                    );
+                }
+            }
+        } elseif ($type === 'staff') {
+            $rows = $this->db->where('is_active', 1)->get('staff')->result_array();
+            foreach ($rows as $r) {
+                $phone = $this->whatsapphub_model->normalizePhone($r['contact_no'] ?? '');
+                if ($phone === '') {
+                    continue;
+                }
+                $contacts[] = array(
+                    'phone' => $phone,
+                    'name' => ucwords(strtolower(trim(($r['name'] ?? '') . ' ' . ($r['surname'] ?? '')))),
+                    'roll_no' => $r['employee_id'] ?? '',
+                    'class_name' => '',
+                    'exam_title' => 'Staff Notice',
+                    'exam_date' => date('d-M-Y'),
+                    'exam_center' => '',
+                    'admit_link' => '',
+                );
+            }
         }
 
         header('Content-Type: application/json');
@@ -211,7 +283,7 @@ class Whatsapphub extends Admin_Controller
             return;
         }
         $staffId = $this->customlib->getStaffID();
-        $cid = $this->whatsapphub_model->createCampaign($title ?: ($tpl['name'] . ' - ' . date('d M H:i')), $tpl['name'], $tpl['language'], $audienceType, $totalCount, $staffId);
+        $cid = $this->whatsapphub_model->createCampaign($title ?: ($tpl['name'] . ' - ' . date('d M H:i')), $tpl['name'], $tpl['language'], $audienceType, $totalCount, $staffId, $tpl['category'] ?? 'UTILITY');
         header('Content-Type: application/json');
         echo json_encode(array('ok' => true, 'campaign_id' => $cid, 'template' => $tpl));
     }
@@ -231,6 +303,7 @@ class Whatsapphub extends Admin_Controller
 
         $sent = 0;
         $failed = 0;
+        $cost = 0.0;
         $errors = array();
 
         foreach ($items as $item) {
@@ -246,19 +319,21 @@ class Whatsapphub extends Admin_Controller
                 $tpl['language'],
                 $params,
                 $preview,
-                $campaignId
+                $campaignId,
+                $tpl['category'] ?? 'UTILITY'
             );
             if ($res['ok']) {
                 $sent++;
+                $cost += floatval($res['cost'] ?? 0);
             } else {
                 $failed++;
                 $errors[] = $phone . ': ' . ($res['error'] ?? 'Failed');
             }
         }
 
-        $this->whatsapphub_model->updateCampaignCounters($campaignId, $sent, $failed, $markComplete);
+        $this->whatsapphub_model->updateCampaignCounters($campaignId, $sent, $failed, $markComplete, $cost);
         header('Content-Type: application/json');
-        echo json_encode(array('ok' => true, 'sent' => $sent, 'failed' => $failed, 'errors' => $errors));
+        echo json_encode(array('ok' => true, 'sent' => $sent, 'failed' => $failed, 'cost' => $cost, 'errors' => $errors));
     }
 
     public function campaign_logs($campaign_id)
