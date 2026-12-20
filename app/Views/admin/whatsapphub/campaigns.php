@@ -87,7 +87,18 @@
                             <div id="variableRows"></div>
                         </div>
 
-                        <div id="templatePreviewBox" style="display: none; background: #ecfdf5; border-left: 4px solid #16a34a; padding: 10px 14px; border-radius: 4px; margin-bottom: 14px; white-space: pre-wrap; font-size: 13px;"></div>
+                        <div id="templatePreviewBox" style="display: none; background: #efeae2; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                            <div style="background: #fff; border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: pre-wrap; font-size: 13px;" id="templatePreviewInner"></div>
+                        </div>
+
+                        <div class="row" style="margin-bottom: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-left: 0; margin-right: 0;">
+                            <div class="col-xs-7" style="padding-left: 0;">
+                                <input type="text" id="testPhoneInput" class="form-control input-sm" placeholder="Test WhatsApp number (e.g. 9876543210)">
+                            </div>
+                            <div class="col-xs-5" style="padding-right: 0;">
+                                <button type="button" class="btn btn-default btn-sm btn-block" id="testSendBtn" onclick="sendTestMessage()"><i class="fa fa-flask"></i> Send Test Message</button>
+                            </div>
+                        </div>
 
                         <div id="sendProgressBox" style="display: none; margin-bottom: 14px;">
                             <div class="progress" style="margin-bottom: 6px;">
@@ -133,6 +144,7 @@
                                             </td>
                                             <td>
                                                 <button type="button" class="btn btn-xs btn-default" onclick="viewCampaignLogs(<?php echo $c['id']; ?>)">View</button>
+                                                <a href="<?php echo site_url('admin/whatsapphub/export_campaign_logs/' . $c['id']); ?>" class="btn btn-xs btn-success" title="Export CSV Report"><i class="fa fa-download"></i></a>
                                             </td>
                                         </tr>
                                     <?php }
@@ -273,18 +285,48 @@ function formatPreview(body, params) {
     return out;
 }
 
+function getSampleContact() {
+    return loadedContacts.length > 0 ? loadedContacts[0] : {
+        name: 'Hardika', roll_no: 'SSAT-1019', exam_title: 'SSAT 2026', exam_date: '20-Dec-2026 11:00 AM',
+        exam_center: 'Main Campus', admit_link: 'https://sunriseschool.in/scholarshipregister/check_status?roll_no=SSAT-1019', class_name: 'Class 7th'
+    };
+}
+
 function updatePreview() {
     var body = $('#templateSelect option:selected').data('body') || '';
     if (!body) {
         $('#templatePreviewBox').hide();
         return;
     }
-    var sample = loadedContacts.length > 0 ? loadedContacts[0] : {
-        name: 'Hardika', roll_no: 'SSAT-1019', exam_title: 'SSAT 2026', exam_date: '20-Dec-2026 11:00 AM',
-        exam_center: 'Main Campus', admit_link: 'https://sunriseschool.in/scholarshipregister/check_status?roll_no=SSAT-1019', class_name: 'Class 7th'
-    };
-    var text = formatPreview(body, buildParamsForContact(sample));
-    $('#templatePreviewBox').show().html('<strong>Sample Preview:</strong>\n' + $('<div>').text(text).html());
+    var text = formatPreview(body, buildParamsForContact(getSampleContact()));
+    $('#templatePreviewBox').show();
+    $('#templatePreviewInner').html('<strong style="color:#15803d; font-size:11px; display:block; margin-bottom:4px;">WHATSAPP SAMPLE PREVIEW</strong>' + $('<div>').text(text).html());
+}
+
+function sendTestMessage() {
+    var tplId = $('#templateSelect').val();
+    var phone = $.trim($('#testPhoneInput').val());
+    if (!tplId || !phone) {
+        alert('Select a template and enter a test phone number.');
+        return;
+    }
+    var body = $('#templateSelect option:selected').data('body') || '';
+    var params = buildParamsForContact(getSampleContact());
+    var preview = formatPreview(body, params);
+    $('#testSendBtn').prop('disabled', true).text('Sending...');
+    $.post('<?php echo site_url("admin/whatsapphub/send_test_template"); ?>', {
+        template_id: tplId,
+        phone: phone,
+        params: JSON.stringify(params),
+        preview: preview
+    }, function(res) {
+        $('#testSendBtn').prop('disabled', false).html('<i class="fa fa-flask"></i> Send Test Message');
+        if (res.ok) {
+            alert('Test message sent! Check WhatsApp on ' + phone);
+        } else {
+            alert('Test failed: ' + (res.error || 'Unknown error'));
+        }
+    }, 'json');
 }
 
 function launchCampaign() {

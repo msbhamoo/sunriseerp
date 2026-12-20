@@ -3,34 +3,38 @@
         <?php $active_tab = 'inbox'; include(__DIR__ . '/_nav.php'); ?>
 
         <div class="box box-success" style="border-radius: 10px; overflow: hidden;">
-            <div class="row" style="margin: 0; min-height: 540px;">
+            <div class="row" style="margin: 0; min-height: 560px;">
                 <!-- Left: Conversations List -->
                 <div class="col-md-4" style="border-right: 1px solid #e2e8f0; padding: 0; background: #f8fafc;">
-                    <div style="padding: 12px; border-bottom: 1px solid #e2e8f0; background: #fff;">
+                    <div style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #fff; display: flex; gap: 6px;">
                         <input type="text" id="inboxSearch" class="form-control input-sm" placeholder="Search phone or name..." onkeyup="loadConversations()">
+                        <button type="button" class="btn btn-success btn-sm" onclick="openNewChatModal()" title="Start New WhatsApp Chat"><i class="fa fa-plus"></i> New</button>
                     </div>
-                    <div id="conversationList" style="max-height: 490px; overflow-y: auto;">
+                    <div id="conversationList" style="max-height: 510px; overflow-y: auto;">
                         <div class="text-center text-muted" style="padding: 30px;">Loading conversations...</div>
                     </div>
                 </div>
 
                 <!-- Right: Active Chat Thread -->
-                <div class="col-md-8" style="padding: 0; display: flex; flex-direction: column; height: 540px; background: #efeae2;">
+                <div class="col-md-8" style="padding: 0; display: flex; flex-direction: column; height: 560px; background: #efeae2;">
                     <div id="chatHeader" style="padding: 12px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <strong id="chatContactName">Select a conversation</strong>
                             <small id="chatContactPhone" class="text-muted" style="margin-left: 6px;"></small>
                         </div>
-                        <span id="chatWindowBadge" class="label label-default" style="display: none;"></span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span id="chatWindowBadge" class="label label-default" style="display: none;"></span>
+                            <button type="button" id="openTplReplyBtn" class="btn btn-xs btn-success" style="display: none;" onclick="openInboxTemplateModal()"><i class="fa fa-file-text-o"></i> Send Template</button>
+                        </div>
                     </div>
 
                     <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 16px;">
-                        <div class="text-center text-muted" style="margin-top: 120px;">Choose a contact on the left to view WhatsApp chat history.</div>
+                        <div class="text-center text-muted" style="margin-top: 130px;">Choose a contact on the left or click <strong>+ New</strong> to start a chat.</div>
                     </div>
 
                     <div style="padding: 10px 14px; background: #f0f2f5; border-top: 1px solid #e2e8f0;">
                         <form id="replyForm" style="display: flex; gap: 8px;">
-                            <input type="text" id="replyInput" class="form-control" placeholder="Type a reply (allowed within 24h of parent's last message)..." disabled>
+                            <input type="text" id="replyInput" class="form-control" placeholder="Type a reply (within 24h window) or click Send Template..." disabled>
                             <button type="submit" id="replySendBtn" class="btn btn-success" disabled><i class="fa fa-send"></i> Send</button>
                         </form>
                     </div>
@@ -38,6 +42,57 @@
             </div>
         </div>
     </section>
+</div>
+
+<!-- Send Template / New Chat Modal -->
+<div class="modal fade" id="inboxTemplateModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="border-radius: 10px;">
+            <div class="modal-header" style="background: #16a34a; color: #fff;">
+                <button type="button" class="close" data-dismiss="modal" style="color: #fff;">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-whatsapp"></i> Send Official Template Message</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="newChatContactFields">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="text" id="tplTargetPhone" class="form-control" placeholder="e.g. 9876543210">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Contact Name</label>
+                            <input type="text" id="tplTargetName" class="form-control" placeholder="Optional">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Approved Template *</label>
+                    <select id="inboxTplSelect" class="form-control" onchange="renderInboxTplVars()">
+                        <option value="">-- Choose Approved Template --</option>
+                        <?php if (!empty($templates)) {
+                            foreach ($templates as $t) { ?>
+                                <option value="<?php echo $t['id']; ?>" data-vars="<?php echo intval($t['variables_count']); ?>" data-body="<?php echo htmlspecialchars($t['body_text']); ?>">
+                                    <?php echo htmlspecialchars($t['name']); ?> (<?php echo htmlspecialchars($t['language']); ?>)
+                                </option>
+                            <?php }
+                        } ?>
+                    </select>
+                </div>
+
+                <div id="inboxTplVarsBox"></div>
+                <div id="inboxTplPreview" style="display: none; background: #efeae2; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                    <div id="inboxTplPreviewInner" style="background: #fff; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; font-size: 13px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="sendInboxTplBtn" onclick="submitInboxTemplate()"><i class="fa fa-paper-plane"></i> Send Template</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -80,6 +135,7 @@ function openChat(phone, name, windowOpen) {
         .removeClass('label-success label-warning')
         .addClass(windowOpen ? 'label-success' : 'label-warning')
         .text(windowOpen ? '24h Reply Window Open' : '24h Window Closed (Use Template)');
+    $('#openTplReplyBtn').show();
     $('#replyInput, #replySendBtn').prop('disabled', false);
     loadConversations();
     loadMessages(phone, true);
@@ -94,7 +150,7 @@ function loadMessages(phone, scrollBottom) {
             if (isOut) {
                 if (m.status === 'read') tick = ' <span style="color:#2563eb;">&#10003;&#10003;</span>';
                 else if (m.status === 'delivered') tick = ' <span style="color:#64748b;">&#10003;&#10003;</span>';
-                else if (m.status === 'failed') tick = ' <span style="color:#dc2626;">! Failed</span>';
+                else if (m.status === 'failed') tick = ' <span style="color:#dc2626;" title="' + $('<div>').text(m.error_message || '').html() + '">! Failed</span>';
                 else tick = ' <span style="color:#64748b;">&#10003;</span>';
             }
             html += '<div style="display:flex; justify-content:' + (isOut ? 'flex-end' : 'flex-start') + '; margin-bottom: 10px;">' +
@@ -125,8 +181,78 @@ $('#replyForm').on('submit', function(e) {
             $('#replyInput').val('');
             loadMessages(activePhone, true);
         } else {
-            alert('Send failed: ' + (res.error || '24h window may be closed; send a template from Broadcasts.'));
+            alert('Send failed: ' + (res.error || '24h window may be closed; click Send Template instead.'));
         }
     }, 'json');
 });
+
+function openNewChatModal() {
+    $('#tplTargetPhone').val('');
+    $('#tplTargetName').val('');
+    $('#inboxTplSelect').val('');
+    $('#inboxTplVarsBox').empty();
+    $('#inboxTplPreview').hide();
+    $('#inboxTemplateModal').modal('show');
+}
+
+function openInboxTemplateModal() {
+    $('#tplTargetPhone').val(activePhone);
+    $('#tplTargetName').val(activeName);
+    $('#inboxTplSelect').val('');
+    $('#inboxTplVarsBox').empty();
+    $('#inboxTplPreview').hide();
+    $('#inboxTemplateModal').modal('show');
+}
+
+function renderInboxTplVars() {
+    var opt = $('#inboxTplSelect option:selected');
+    var count = parseInt(opt.data('vars') || 0, 10);
+    var html = '';
+    for (var i = 1; i <= count; i++) {
+        html += '<div class="form-group"><label>Variable {{' + i + '}}</label><input type="text" class="form-control input-sm inbox-tpl-var" data-idx="' + i + '" onkeyup="updateInboxTplPreview()"></div>';
+    }
+    $('#inboxTplVarsBox').html(html);
+    updateInboxTplPreview();
+}
+
+function updateInboxTplPreview() {
+    var body = $('#inboxTplSelect option:selected').data('body') || '';
+    if (!body) { $('#inboxTplPreview').hide(); return; }
+    var out = body;
+    $('.inbox-tpl-var').each(function(idx) {
+        out = out.split('{{' + (idx + 1) + '}}').join($(this).val() || ('{{' + (idx + 1) + '}}'));
+    });
+    $('#inboxTplPreview').show();
+    $('#inboxTplPreviewInner').text(out);
+}
+
+function submitInboxTemplate() {
+    var phone = $.trim($('#tplTargetPhone').val());
+    var name = $.trim($('#tplTargetName').val());
+    var tplId = $('#inboxTplSelect').val();
+    if (!phone || !tplId) {
+        alert('Phone and template are required.');
+        return;
+    }
+    var params = [];
+    $('.inbox-tpl-var').each(function() { params.push($(this).val() || ''); });
+    var preview = $('#inboxTplPreviewInner').text();
+
+    $('#sendInboxTplBtn').prop('disabled', true);
+    $.post('<?php echo site_url("admin/whatsapphub/send_template_inbox"); ?>', {
+        phone: phone,
+        name: name,
+        template_id: tplId,
+        params: JSON.stringify(params),
+        preview: preview
+    }, function(res) {
+        $('#sendInboxTplBtn').prop('disabled', false);
+        if (res.ok) {
+            $('#inboxTemplateModal').modal('hide');
+            openChat(phone.replace(/\D+/g, '').replace(/^(\d{10})$/, '91$1'), name, false);
+        } else {
+            alert('Failed: ' + (res.error || 'Unknown error'));
+        }
+    }, 'json');
+}
 </script>

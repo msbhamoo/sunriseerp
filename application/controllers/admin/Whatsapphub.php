@@ -112,6 +112,14 @@ class Whatsapphub extends Admin_Controller
         echo json_encode($res);
     }
 
+    public function delete_template()
+    {
+        $name = trim((string) $this->input->post('name'));
+        $res = $this->whatsapphub_model->deleteMetaTemplate($name);
+        header('Content-Type: application/json');
+        echo json_encode($res);
+    }
+
     public function campaigns()
     {
         $this->session->set_userdata('top_menu', 'communicate');
@@ -260,6 +268,54 @@ class Whatsapphub extends Admin_Controller
         echo json_encode(array('ok' => true, 'logs' => $logs));
     }
 
+    public function export_campaign_logs($campaign_id)
+    {
+        $cid = intval($campaign_id);
+        $logs = $this->db->where('campaign_id', $cid)->order_by('id', 'ASC')->get('whatsapp_hub_messages')->result_array();
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="campaign_' . $cid . '_report.csv"');
+        $out = fopen('php://output', 'w');
+        fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($out, array('Name', 'Phone', 'Template', 'Status', 'Error', 'Sent At', 'Updated At'));
+        foreach ($logs as $l) {
+            fputcsv($out, array(
+                $l['contact_name'] ?? '',
+                $l['contact_phone'] ?? '',
+                $l['template_name'] ?? '',
+                $l['status'] ?? '',
+                $l['error_message'] ?? '',
+                $l['created_at'] ?? '',
+                $l['updated_at'] ?? '',
+            ));
+        }
+        fclose($out);
+        exit;
+    }
+
+    public function send_test_template()
+    {
+        $tplId = intval($this->input->post('template_id'));
+        $phone = trim((string) $this->input->post('phone'));
+        $params = json_decode((string) $this->input->post('params'), true);
+        $preview = trim((string) $this->input->post('preview'));
+
+        $tpl = $this->whatsapphub_model->getTemplateById($tplId);
+        if (!$tpl || $phone === '') {
+            echo json_encode(array('ok' => false, 'error' => 'Template and test phone number are required.'));
+            return;
+        }
+        $res = $this->whatsapphub_model->sendTemplateMessage(
+            $phone,
+            'Test Recipient',
+            $tpl['name'],
+            $tpl['language'],
+            is_array($params) ? $params : array(),
+            $preview
+        );
+        header('Content-Type: application/json');
+        echo json_encode($res);
+    }
+
     public function inbox()
     {
         $this->session->set_userdata('top_menu', 'communicate');
@@ -299,6 +355,31 @@ class Whatsapphub extends Admin_Controller
             return;
         }
         $res = $this->whatsapphub_model->sendTextMessage($phone, $name, $text);
+        header('Content-Type: application/json');
+        echo json_encode($res);
+    }
+
+    public function send_template_inbox()
+    {
+        $phone = trim((string) $this->input->post('phone'));
+        $name = trim((string) $this->input->post('name'));
+        $tplId = intval($this->input->post('template_id'));
+        $params = json_decode((string) $this->input->post('params'), true);
+        $preview = trim((string) $this->input->post('preview'));
+
+        $tpl = $this->whatsapphub_model->getTemplateById($tplId);
+        if (!$tpl || $phone === '') {
+            echo json_encode(array('ok' => false, 'error' => 'Phone number and approved template are required.'));
+            return;
+        }
+        $res = $this->whatsapphub_model->sendTemplateMessage(
+            $phone,
+            $name,
+            $tpl['name'],
+            $tpl['language'],
+            is_array($params) ? $params : array(),
+            $preview
+        );
         header('Content-Type: application/json');
         echo json_encode($res);
     }

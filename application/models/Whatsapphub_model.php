@@ -375,6 +375,21 @@ class Whatsapphub_model extends MY_Model
         return $res;
     }
 
+    public function deleteMetaTemplate($name)
+    {
+        $settings = $this->getSettings();
+        $wabaId = trim((string) ($settings['waba_id'] ?? ''));
+        $cleanName = trim((string) $name);
+        if ($wabaId === '' || $cleanName === '') {
+            return array('ok' => false, 'error' => 'WABA ID and template name are required.');
+        }
+        $res = $this->graphRequest('DELETE', $wabaId . '/message_templates?name=' . urlencode($cleanName), null, $settings);
+        if ($res['ok']) {
+            $this->db->where('name', $cleanName)->delete('whatsapp_hub_templates');
+        }
+        return $res;
+    }
+
     public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null)
     {
         $settings = $this->getSettings();

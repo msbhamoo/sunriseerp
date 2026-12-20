@@ -36,6 +36,11 @@ class WhatsapphubController extends BaseController
         return $this->dispatchLegacy('Whatsapphub', 'create_template', func_get_args());
     }
 
+    public function delete_template()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'delete_template', func_get_args());
+    }
+
     public function campaigns()
     {
         return $this->dispatchLegacy('Whatsapphub', 'campaigns', func_get_args());
@@ -61,6 +66,16 @@ class WhatsapphubController extends BaseController
         return $this->dispatchLegacy('Whatsapphub', 'campaign_logs', func_get_args());
     }
 
+    public function export_campaign_logs($campaign_id)
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'export_campaign_logs', func_get_args());
+    }
+
+    public function send_test_template()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'send_test_template', func_get_args());
+    }
+
     public function inbox()
     {
         return $this->dispatchLegacy('Whatsapphub', 'inbox', func_get_args());
@@ -79,6 +94,11 @@ class WhatsapphubController extends BaseController
     public function send_reply()
     {
         return $this->dispatchLegacy('Whatsapphub', 'send_reply', func_get_args());
+    }
+
+    public function send_template_inbox()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'send_template_inbox', func_get_args());
     }
 
     protected function dispatchLegacy(string $controller, string $method, array $params)
