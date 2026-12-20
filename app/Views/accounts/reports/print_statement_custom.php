@@ -306,10 +306,11 @@
             <table class="receipt-table">
                 <thead>
                     <tr>
-                        <th width="10%">DATE</th>
-                        <th width="12%">VCH NO</th>
-                        <th width="10%">TYPE</th>
-                        <th width="38%">PARTICULARS</th>
+                        <th width="9%">DATE</th>
+                        <th width="11%">VCH NO</th>
+                        <th width="8%">TYPE</th>
+                        <th width="28%">PARTICULARS</th>
+                        <th width="14%">REMARK</th>
                         <th width="10%" class="text-right">DEBIT</th>
                         <th width="10%" class="text-right">CREDIT</th>
                         <th width="10%" class="text-right">BALANCE</th>
@@ -326,6 +327,7 @@
                         <td></td>
                         <td></td>
                         <td><b>OPENING BALANCE</b></td>
+                        <td></td>
                         <td class="text-right"><?php echo ($balance > 0) ? $currency_symbol . amountFormat(abs($balance)) : ''; ?></td>
                         <td class="text-right"><?php echo ($balance < 0) ? $currency_symbol . amountFormat(abs($balance)) : ''; ?></td>
                         <td class="text-right"><?php echo $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr'); ?></td>
@@ -350,6 +352,7 @@
                             <br><span style="font-size: 9px; color: #6b7280;"><?php echo $final_narration; ?></span>
                             <?php } ?>
                         </td>
+                        <td><?php echo !empty($row['remark']) ? htmlspecialchars($row['remark']) : ''; ?></td>
                         <td class="text-right"><?php echo ($dr > 0) ? $currency_symbol . amountFormat($dr) : ''; ?></td>
                         <td class="text-right"><?php echo ($cr > 0) ? $currency_symbol . amountFormat($cr) : ''; ?></td>
                         <td class="text-right"><?php echo $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr'); ?></td>
@@ -362,7 +365,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th colspan="4" class="text-right" style="background-color: transparent; color: #1f2937;">CLOSING BALANCE:</th>
+                        <th colspan="5" class="text-right" style="background-color: transparent; color: #1f2937;">CLOSING BALANCE:</th>
                         <th class="text-right" style="background-color: transparent; color: #1f2937;"><?php echo isset($total_dr) ? $currency_symbol . amountFormat($total_dr) : ''; ?></th>
                         <th class="text-right" style="background-color: transparent; color: #1f2937;"><?php echo isset($total_cr) ? $currency_symbol . amountFormat($total_cr) : ''; ?></th>
                         <th class="text-right" style="background-color: transparent; color: #1f2937;"><?php echo isset($balance) ? $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr') : ''; ?></th>

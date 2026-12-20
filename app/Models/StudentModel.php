@@ -228,22 +228,35 @@ class StudentModel extends BaseModel
     }
 
     /**
-     * Disable student record with reason.
+     * Disable student record with reason, or update student record with legacy data array.
+     * Supports both CI4 signature: disableStudent(int $id, string $reason = '', string $note = '')
+     * and legacy CI3 signature: disableStudent($id, array $data).
      */
-    public function disableStudent(int $id, string $reason = '', string $note = ''): bool
+    public function disableStudent(int $id, string|array $reason = '', string $note = ''): bool
     {
         $this->db->transStart();
 
-        $data = [
-            'is_active'  => 'no',
-            'dis_reason' => $reason,
-            'dis_note'   => $note,
-            'disable_at' => date('Y-m-d'),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ];
+        if (is_array($reason)) {
+            $data = $reason;
+            if (!isset($data['updated_at'])) {
+                $data['updated_at'] = date('Y-m-d H:i:s');
+            }
+            $action  = (isset($data['is_active']) && $data['is_active'] === 'yes') ? 'Enable' : 'Disable';
+            $message = ($action === 'Enable') ? "Student Enabled on ID {$id}" : "Student Disabled on ID {$id}";
+        } else {
+            $data = [
+                'is_active'  => 'no',
+                'dis_reason' => $reason,
+                'dis_note'   => $note,
+                'disable_at' => date('Y-m-d'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            $action  = 'Disable';
+            $message = "Student Disabled on ID {$id}";
+        }
 
         $this->db->table('students')->where('id', $id)->update($data);
-        $this->logAudit("Student Disabled on ID {$id}", $id, 'Disable');
+        $this->logAudit($message, $id, $action);
 
         $this->db->transComplete();
 

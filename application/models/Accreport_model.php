@@ -99,7 +99,7 @@ class Accreport_model extends MY_Model
         // 2. Get Transactions for the period
         $opposite_ledger_sql = "(SELECT GROUP_CONCAT(l2.name SEPARATOR ', ') FROM acc_voucher_items vi2 JOIN acc_ledgers l2 ON l2.id = vi2.ledger_id WHERE vi2.voucher_id = v.id AND vi2.ledger_id != vi.ledger_id)";
 
-        $this->db->select('v.voucher_date, v.voucher_no, v.voucher_type, v.narration as voucher_narration, vi.debit_amount, vi.credit_amount, vi.narration, ' . $opposite_ledger_sql . ' as opposite_ledger_name', FALSE);
+        $this->db->select('v.voucher_date, v.voucher_no, v.voucher_type, v.narration as voucher_narration, v.reference_module, v.reference_id, vi.debit_amount, vi.credit_amount, vi.narration, ' . $opposite_ledger_sql . ' as opposite_ledger_name', FALSE);
         $this->db->from('acc_vouchers v');
         $this->db->join('acc_voucher_items vi', 'vi.voucher_id = v.id');
         $this->db->where('vi.ledger_id', $ledger_id);
@@ -111,10 +111,72 @@ class Accreport_model extends MY_Model
         $this->db->order_by('v.id', 'asc');
         $transactions = $this->db->get()->result_array();
 
+        $this->attachTransactionRemarks($transactions);
+
         return array(
             'opening_balance' => $opening_bal,
             'transactions' => $transactions
         );
+    }
+
+    /**
+     * Populate each statement transaction with its fee collection note/description
+     * (from student_fees_deposite.amount_detail or a `| Note: ...` suffix in narration).
+     */
+    private function attachTransactionRemarks(array &$transactions)
+    {
+        if (empty($transactions)) {
+            return;
+        }
+
+        $deposit_ids = array();
+        foreach ($transactions as $row) {
+            if (in_array($row['reference_module'], array('fee_collection', 'fee_discount'), true)
+                && !empty($row['reference_id'])
+                && preg_match('/^(\d+)_(\d+)(?:_disc)?$/', $row['reference_id'], $m)) {
+                $deposit_ids[(int) $m[1]] = true;
+            }
+        }
+
+        $deposit_notes = array();
+        if (!empty($deposit_ids) && $this->db->table_exists('student_fees_deposite')) {
+            $rows = $this->db->select('id, amount_detail')
+                ->from('student_fees_deposite')
+                ->where_in('id', array_keys($deposit_ids))
+                ->get()
+                ->result_array();
+
+            foreach ($rows as $dep) {
+                $details = json_decode($dep['amount_detail'], true);
+                if (is_array($details)) {
+                    $deposit_notes[(int) $dep['id']] = $details;
+                }
+            }
+        }
+
+        foreach ($transactions as &$row) {
+            $remark = '';
+
+            if (in_array($row['reference_module'], array('fee_collection', 'fee_discount'), true)
+                && !empty($row['reference_id'])
+                && preg_match('/^(\d+)_(\d+)(?:_disc)?$/', $row['reference_id'], $m)) {
+                $dep_id = (int) $m[1];
+                $inv_no = $m[2];
+                if (isset($deposit_notes[$dep_id][$inv_no]['description'])) {
+                    $remark = trim((string) $deposit_notes[$dep_id][$inv_no]['description']);
+                }
+            }
+
+            if ($remark === '') {
+                $source_narration = !empty($row['voucher_narration']) ? $row['voucher_narration'] : (!empty($row['narration']) ? $row['narration'] : '');
+                if ($source_narration !== '' && preg_match('/\|\s*Note:\s*(.+)$/i', $source_narration, $note_match)) {
+                    $remark = trim($note_match[1]);
+                }
+            }
+
+            $row['remark'] = $remark;
+        }
+        unset($row);
     }
     
     public function getOutstandingReport($type)

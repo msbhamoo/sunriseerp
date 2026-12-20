@@ -72,6 +72,7 @@
                                     <th><?php echo $this->lang->line('vch_no'); ?></th>
                                     <th><?php echo $this->lang->line('vch_type'); ?></th>
                                     <th><?php echo $this->lang->line('particulars'); ?></th>
+                                    <th><?php echo $this->lang->line('remark') ?: 'Remark'; ?></th>
                                     <th class="text-right"><?php echo $this->lang->line('debit'); ?></th>
                                     <th class="text-right"><?php echo $this->lang->line('credit'); ?></th>
                                     <th class="text-right"><?php echo $this->lang->line('balance'); ?></th>
@@ -87,6 +88,7 @@
                                     <td></td>
                                     <td></td>
                                     <td><b><?php echo $this->lang->line('opening_balance'); ?></b></td>
+                                    <td></td>
                                     <td class="text-right"><?php echo ($balance > 0) ? $currency_symbol . amountFormat(abs($balance)) : ''; ?></td>
                                     <td class="text-right"><?php echo ($balance < 0) ? $currency_symbol . amountFormat(abs($balance)) : ''; ?></td>
                                     <td class="text-right"><?php echo $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr'); ?></td>
@@ -108,6 +110,7 @@
                                             <td><?php echo $row['voucher_no']; ?></td>
                                             <td><?php echo ucfirst($row['voucher_type']); ?></td>
                                             <td><b><?php echo $row['opposite_ledger_name'] ? $row['opposite_ledger_name'] : 'System'; ?></b><br><small><?php echo !empty($row['narration']) ? $row['narration'] : (isset($row['voucher_narration']) ? $row['voucher_narration'] : ''); ?></small></td>
+                                            <td><?php echo !empty($row['remark']) ? htmlspecialchars($row['remark']) : ''; ?></td>
                                             <td class="text-right"><?php echo ($dr > 0) ? $currency_symbol . amountFormat($dr) : ''; ?></td>
                                             <td class="text-right"><?php echo ($cr > 0) ? $currency_symbol . amountFormat($cr) : ''; ?></td>
                                             <td class="text-right"><?php echo $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr'); ?></td>
@@ -119,7 +122,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th colspan="4" class="text-right"><?php echo $this->lang->line('closing_balance'); ?>:</th>
+                                    <th colspan="5" class="text-right"><?php echo $this->lang->line('closing_balance'); ?>:</th>
                                     <th class="text-right"><?php echo $currency_symbol . amountFormat($total_dr); ?></th>
                                     <th class="text-right"><?php echo $currency_symbol . amountFormat($total_cr); ?></th>
                                     <th class="text-right"><?php echo $currency_symbol . amountFormat(abs($balance)) . ' ' . ($balance >= 0 ? 'Dr' : 'Cr'); ?></th>
