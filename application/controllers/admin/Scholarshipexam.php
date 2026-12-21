@@ -443,7 +443,7 @@ class Scholarshipexam extends Admin_Controller
 
         $out = fopen('php://output', 'w');
         fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($out, array('Phone', 'Name', 'Roll No', 'Class', 'Exam Date & Time', 'Exam Center', 'Admit Card Link', 'Message'));
+        fputcsv($out, array('Phone', 'Name', 'Father Name', 'Roll No', 'Class', 'Exam Date & Time', 'Exam Center', 'Admit Card Link', 'Message'));
 
         foreach ($candidates as $c) {
             $raw_phone = !empty($c['external_mobile']) ? $c['external_mobile'] : (!empty($c['guardian_phone']) ? $c['guardian_phone'] : '');
@@ -452,6 +452,12 @@ class Scholarshipexam extends Admin_Controller
                 $digits = '91' . $digits;
             }
             $name = ucwords(strtolower(trim(($c['firstname'] ?? '') . ' ' . ($c['lastname'] ?? ''))));
+            $father_name = trim((string) ($c['father_name'] ?? ''));
+            if (strcasecmp($father_name, 'Guardian') === 0) {
+                $father_name = '';
+            } else {
+                $father_name = ucwords(strtolower($father_name));
+            }
             $roll_no = $c['roll_no'] ?? '';
             $exam_title = ucwords(strtolower($c['exam_title'] ?? 'Scholarship Exam'));
             $exam_center = ucwords(strtolower($c['exam_center'] ?? ''));
@@ -470,7 +476,7 @@ class Scholarshipexam extends Admin_Controller
                 . ($exam_center !== '' ? "Center: {$exam_center}\n" : '')
                 . "Download Admit Card: {$admit_link}";
 
-            fputcsv($out, array($digits, $name, $roll_no, $cls, $exam_dt, $exam_center, $admit_link, $msg));
+            fputcsv($out, array($digits, $name, $father_name, $roll_no, $cls, $exam_dt, $exam_center, $admit_link, $msg));
         }
 
         fclose($out);
@@ -481,6 +487,45 @@ class Scholarshipexam extends Admin_Controller
     {
         $candidate = $this->scholarshipexam_model->getCandidateAdmitCardData($candidate_id);
         echo json_encode($candidate);
+    }
+
+    public function mark_attendance()
+    {
+        header('Content-Type: application/json');
+        if (!$this->rbac->hasPrivilege('scholarship_exam', 'can_edit')) {
+            echo json_encode(array('status' => 'fail', 'message' => 'Access denied.'));
+            return;
+        }
+
+        $raw_ids = $this->input->post('candidate_ids');
+        if (empty($raw_ids)) {
+            $single_id = $this->input->post('candidate_id');
+            $raw_ids = $single_id ? array($single_id) : array();
+        }
+        $parts = is_array($raw_ids) ? $raw_ids : explode(',', (string) $raw_ids);
+        $candidate_ids = array_values(array_unique(array_filter(array_map('intval', $parts))));
+
+        $attendance_status = trim((string) $this->input->post('attendance_status'));
+        if ($attendance_status === '') {
+            $attendance_status = 'present';
+        }
+
+        if (empty($candidate_ids) || !in_array($attendance_status, array('present', 'absent', 'pending'), true)) {
+            echo json_encode(array('status' => 'fail', 'message' => 'Invalid candidate selection or attendance status.'));
+            return;
+        }
+
+        $ok = $this->scholarshipexam_model->updateCandidatesAttendance($candidate_ids, $attendance_status);
+        if ($ok) {
+            echo json_encode(array(
+                'status' => 'success',
+                'attendance_status' => $attendance_status,
+                'updated_ids' => $candidate_ids,
+                'message' => count($candidate_ids) . ' candidate(s) marked as ' . ucfirst($attendance_status) . '.'
+            ));
+        } else {
+            echo json_encode(array('status' => 'fail', 'message' => 'Failed to update attendance.'));
+        }
     }
 
     public function reset_candidate_pin()

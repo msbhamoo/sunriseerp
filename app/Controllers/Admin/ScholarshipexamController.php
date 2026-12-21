@@ -111,6 +111,11 @@ class ScholarshipexamController extends BaseController
         return $this->dispatchLegacy('Scholarshipexam', 'get_candidate_details', func_get_args());
     }
 
+    public function mark_attendance()
+    {
+        return $this->dispatchLegacy('Scholarshipexam', 'mark_attendance', func_get_args());
+    }
+
     public function reset_candidate_pin()
     {
         return $this->dispatchLegacy('Scholarshipexam', 'reset_candidate_pin', func_get_args());

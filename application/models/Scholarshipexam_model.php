@@ -889,6 +889,7 @@ class Scholarshipexam_model extends MY_Model
             COALESCE(students.lastname, "") as lastname, 
             students.image, COALESCE(students.gender, scholarship_exam_candidates.external_gender) as gender, COALESCE(students.dob, scholarship_exam_candidates.external_dob) as dob, 
             COALESCE(students.guardian_name, NULLIF(scholarship_exam_candidates.external_father_name, ""), "Guardian") as guardian_name, 
+            COALESCE(NULLIF(students.father_name, ""), NULLIF(scholarship_exam_candidates.external_father_name, ""), NULLIF(students.guardian_name, ""), "") as father_name, 
             COALESCE(students.guardian_phone, scholarship_exam_candidates.external_mobile) as guardian_phone, 
             COALESCE(students.admission_no, CONCAT("EXT-", scholarship_exam_candidates.id)) as admission_no, 
             COALESCE(classes.class, CONCAT(IF(ext_classes.class IS NULL, "", CONCAT("Class ", ext_classes.class, " - ")), "External (", IFNULL(scholarship_exam_candidates.external_school_name, "Public"), ")")) as class, 
@@ -942,6 +943,19 @@ class Scholarshipexam_model extends MY_Model
 
         $this->db->order_by('scholarship_exam_candidates.id', 'ASC');
         return $this->db->get()->result_array();
+    }
+
+    public function updateCandidatesAttendance($candidate_ids, $attendance_status = 'present')
+    {
+        if (!in_array($attendance_status, array('present', 'absent', 'pending'), true)) {
+            return false;
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $candidate_ids))));
+        if (empty($ids)) {
+            return false;
+        }
+        $this->db->where_in('id', $ids);
+        return $this->db->update('scholarship_exam_candidates', array('attendance_status' => $attendance_status));
     }
 
     /* ================= Question Bank & Paper Creation Methods ================= */
