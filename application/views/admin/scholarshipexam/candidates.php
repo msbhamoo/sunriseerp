@@ -134,34 +134,106 @@
             </div>
         <?php } ?>
 
-        <div class="box box-info" style="border-radius: 10px;">
+        <style>
+            #scholarshipCandidatesBox .box-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 14px 18px;
+            }
+            #scholarshipCandidatesBox .box-header .box-title {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+            }
+            .candidate-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 10px 14px;
+                margin-bottom: 14px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+            }
+            .candidate-toolbar-group {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+            }
+            .candidate-toolbar .btn {
+                border-radius: 5px;
+                font-weight: 500;
+            }
+            #registeredCandidatesTable th,
+            #registeredCandidatesTable td {
+                vertical-align: middle !important;
+                font-size: 13px;
+            }
+            #registeredCandidatesTable .nowrap-cell {
+                white-space: nowrap;
+            }
+            #registeredCandidatesTable .pin-wrap {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                white-space: nowrap;
+            }
+            #registeredCandidatesTable .action-btns {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                white-space: nowrap;
+            }
+            #registeredCandidatesTable .action-btns .btn {
+                border-radius: 4px;
+                padding: 3px 7px;
+            }
+        </style>
+
+        <div id="scholarshipCandidatesBox" class="box box-info" style="border-radius: 10px;">
             <div class="box-header with-border">
                 <h3 class="box-title">
-                    <i class="fa fa-id-card-o"></i> Registered Candidates Roster, Profile & PIN Management
+                    <i class="fa fa-id-card-o"></i> Registered Candidates Roster
                     <span class="badge bg-aqua" style="margin-left: 8px;"><?php echo !empty($registered_candidates) ? count($registered_candidates) : 0; ?></span>
                 </h3>
-                <div class="box-tools pull-right">
-                    <button type="button" class="btn btn-success btn-sm" onclick="markSelectedPresent()" style="border-radius: 4px; margin-right: 4px;" title="Mark selected candidates as Present for the exam">
-                        <i class="fa fa-check-square-o"></i> Mark Selected Present
-                    </button>
-                    <button type="button" class="btn btn-success btn-sm" onclick="exportWhatsappCsv()" style="border-radius: 4px; margin-right: 4px; background-color: #16a34a; border-color: #15803d;" title="Export CSV with Phone, Admit Card Link & pre-filled WhatsApp Message">
-                        <i class="fa fa-whatsapp"></i> Export WhatsApp CSV
-                    </button>
-                    <button type="button" class="btn btn-info btn-sm" onclick="openBulkAdmitCards(false)" style="border-radius: 4px; margin-right: 4px;" title="Print or preview admit cards for selected or filtered candidates">
-                        <i class="fa fa-print"></i> Bulk Admit Cards
-                    </button>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openBulkAdmitCards(true)" style="border-radius: 4px; margin-right: 4px;" title="Download bulk admit cards as PDF">
-                        <i class="fa fa-download"></i> Download Admit Cards PDF
-                    </button>
-                    <button type="button" class="btn btn-success btn-sm" onclick="exportCandidatesRoster('excel')" style="border-radius: 4px; margin-right: 4px;">
-                        <i class="fa fa-file-excel-o"></i> Export Excel
-                    </button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="exportCandidatesRoster('pdf')" style="border-radius: 4px;">
-                        <i class="fa fa-file-pdf-o"></i> Export PDF
-                    </button>
-                </div>
+                <span class="text-muted" style="font-size: 12px;">Select checkboxes for bulk actions, or use row actions directly</span>
             </div>
-            <div class="box-body table-responsive">
+            <div class="box-body">
+                <div class="candidate-toolbar">
+                    <div class="candidate-toolbar-group">
+                        <button type="button" class="btn btn-success btn-sm" onclick="markSelectedAttendance('present')" title="Mark selected candidates as Present for the exam">
+                            <i class="fa fa-check"></i> Mark Present <span class="selected-count-badge"></span>
+                        </button>
+                        <button type="button" class="btn btn-default btn-sm" onclick="markSelectedAttendance('absent')" title="Mark selected candidates as Absent">
+                            <i class="fa fa-times text-danger"></i> Mark Absent
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm" onclick="openBulkAdmitCards(false)" title="Print or preview admit cards for selected or filtered candidates">
+                            <i class="fa fa-print"></i> Bulk Admit Cards
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openBulkAdmitCards(true)" title="Download bulk admit cards as PDF">
+                            <i class="fa fa-download"></i> Admit Cards PDF
+                        </button>
+                    </div>
+                    <div class="candidate-toolbar-group">
+                        <button type="button" class="btn btn-success btn-sm" onclick="exportWhatsappCsv()" style="background-color: #16a34a; border-color: #15803d;" title="Export CSV with Phone, Father Name, Admit Card Link & WhatsApp Message">
+                            <i class="fa fa-whatsapp"></i> WhatsApp CSV
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" onclick="exportCandidatesRoster('excel')" title="Export table to Excel">
+                            <i class="fa fa-file-excel-o"></i> Excel
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="exportCandidatesRoster('pdf')" title="Export table to PDF">
+                            <i class="fa fa-file-pdf-o"></i> PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
                 <table id="registeredCandidatesTable" class="table table-striped table-bordered table-hover example" data-export-title="Registered Scholarship Candidates">
                     <thead>
                         <tr style="background: #f8fafc;">
@@ -183,45 +255,48 @@
                             foreach ($registered_candidates as $cand) { ?>
                                 <tr>
                                     <td class="text-center"><input type="checkbox" class="admit-check" value="<?php echo $cand['id']; ?>"></td>
-                                    <td><strong class="text-primary"><?php echo htmlspecialchars($cand['roll_no']); ?></strong></td>
-                                    <td>
-                                        <span class="label label-warning" style="font-size: 13px; font-weight: bold; letter-spacing: 2px;">
-                                            <?php echo !empty($cand['password_pin']) ? htmlspecialchars($cand['password_pin']) : 'N/A'; ?>
+                                    <td class="nowrap-cell"><strong class="text-primary"><?php echo htmlspecialchars($cand['roll_no']); ?></strong></td>
+                                    <td class="nowrap-cell">
+                                        <span class="pin-wrap">
+                                            <span class="label label-warning" style="font-size: 12px; font-weight: bold; letter-spacing: 1px;">
+                                                <?php echo !empty($cand['password_pin']) ? htmlspecialchars($cand['password_pin']) : 'N/A'; ?>
+                                            </span>
+                                            <button type="button" class="btn btn-xs btn-default" title="Reset PIN" onclick="openResetPinModal(<?php echo $cand['id']; ?>, '<?php echo htmlspecialchars($cand['roll_no']); ?>', '<?php echo htmlspecialchars($cand['firstname']); ?>')" style="border-radius: 3px; padding: 2px 5px;">
+                                                <i class="fa fa-key text-warning"></i>
+                                            </button>
                                         </span>
-                                        <button type="button" class="btn btn-xs btn-default" title="Reset PIN" onclick="openResetPinModal(<?php echo $cand['id']; ?>, '<?php echo htmlspecialchars($cand['roll_no']); ?>', '<?php echo htmlspecialchars($cand['firstname']); ?>')" style="margin-left: 4px; border-radius: 3px;">
-                                            <i class="fa fa-key text-warning"></i> Reset
-                                        </button>
                                     </td>
                                     <td>
                                         <strong><?php echo htmlspecialchars($cand['firstname'] . ' ' . $cand['lastname']); ?></strong>
                                         <?php if (isset($cand['is_external']) && $cand['is_external'] == 1) { ?>
-                                            <span class="label label-warning" style="font-size: 10px; margin-left: 4px;">EXTERNAL</span>
+                                            <span class="label label-warning" style="font-size: 10px; margin-left: 4px;">EXT</span>
                                         <?php } else { ?>
-                                            <span class="label label-info" style="font-size: 10px; margin-left: 4px;">INTERNAL</span>
+                                            <span class="label label-info" style="font-size: 10px; margin-left: 4px;">INT</span>
                                         <?php } ?>
                                     </td>
                                     <td><?php echo htmlspecialchars(!empty($cand['father_name']) ? $cand['father_name'] : '-'); ?></td>
                                     <td><?php echo htmlspecialchars($cand['class']); ?></td>
-                                    <td><small><i class="fa fa-phone"></i> <?php echo htmlspecialchars(!empty($cand['guardian_phone']) ? $cand['guardian_phone'] : (!empty($cand['external_mobile']) ? $cand['external_mobile'] : '-')); ?></small></td>
-                                    <td><small><?php echo date('d M Y', strtotime($cand['registration_date'])); ?></small></td>
-                                    <td>
+                                    <td class="nowrap-cell"><small><i class="fa fa-phone text-muted"></i> <?php echo htmlspecialchars(!empty($cand['guardian_phone']) ? $cand['guardian_phone'] : (!empty($cand['external_mobile']) ? $cand['external_mobile'] : '-')); ?></small></td>
+                                    <td class="nowrap-cell"><small><?php echo date('d M Y', strtotime($cand['registration_date'])); ?></small></td>
+                                    <td class="nowrap-cell">
                                         <?php echo ($cand['payment_status'] == 'paid') ? '<span class="label label-success">Paid</span>' : '<span class="label label-default">Free</span>'; ?>
                                     </td>
                                     <?php
                                     $att = !empty($cand['attendance_status']) ? $cand['attendance_status'] : 'pending';
                                     $att_label_class = ($att === 'present') ? 'label-success' : (($att === 'absent') ? 'label-danger' : 'label-default');
                                     ?>
-                                    <td id="att-cell-<?php echo $cand['id']; ?>">
+                                    <td id="att-cell-<?php echo $cand['id']; ?>" class="nowrap-cell">
                                         <span class="label <?php echo $att_label_class; ?>"><?php echo ucfirst($att); ?></span>
                                     </td>
-                                    <td class="text-right">
+                                    <td class="text-right nowrap-cell">
+                                        <div class="action-btns">
                                         <?php if ($att !== 'present') { ?>
-                                            <button type="button" class="btn btn-xs btn-success btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'present')" style="border-radius: 4px;" title="Mark Present for Exam">
-                                                <i class="fa fa-check"></i> Mark Present
+                                            <button type="button" class="btn btn-xs btn-success btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'present')" title="Mark Present for Exam">
+                                                <i class="fa fa-check"></i> Present
                                             </button>
                                         <?php } else { ?>
-                                            <button type="button" class="btn btn-xs btn-default btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'absent')" style="border-radius: 4px;" title="Mark Absent">
-                                                <i class="fa fa-times text-danger"></i> Mark Absent
+                                            <button type="button" class="btn btn-xs btn-default btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'absent')" title="Mark Absent">
+                                                <i class="fa fa-times text-danger"></i> Absent
                                             </button>
                                         <?php } ?>
                                         <?php
@@ -235,22 +310,24 @@
                                         $wa_dt = !empty($cand['exam_date']) ? date('d-M-Y (l) \a\t h:i A', strtotime($cand['exam_date'])) : '';
                                         $wa_text = "Dear Parent/Student,\nYour Admit Card is ready.\nName: {$wa_name}\nRoll No: {$cand['roll_no']}\n" . ($wa_dt ? "Exam Date & Time: {$wa_dt}\n" : '') . "Download Admit Card: {$wa_link}";
                                         if ($wa_digits !== '') { ?>
-                                            <a href="https://wa.me/<?php echo htmlspecialchars($wa_digits); ?>?text=<?php echo rawurlencode($wa_text); ?>" target="_blank" class="btn btn-xs btn-success" style="border-radius: 4px; background-color: #16a34a; border-color: #15803d;" title="Send Admit Card Link on WhatsApp">
-                                                <i class="fa fa-whatsapp"></i> WhatsApp
+                                            <a href="https://wa.me/<?php echo htmlspecialchars($wa_digits); ?>?text=<?php echo rawurlencode($wa_text); ?>" target="_blank" class="btn btn-xs btn-success" style="background-color: #16a34a; border-color: #15803d;" title="Send Admit Card Link on WhatsApp">
+                                                <i class="fa fa-whatsapp"></i>
                                             </a>
                                         <?php } ?>
-                                        <button type="button" class="btn btn-xs btn-primary" title="View & Edit Candidate Profile" onclick="openProfileModal(<?php echo $cand['id']; ?>)" style="border-radius: 4px;">
-                                            <i class="fa fa-user"></i> Profile
+                                        <button type="button" class="btn btn-xs btn-primary" title="View & Edit Candidate Profile" onclick="openProfileModal(<?php echo $cand['id']; ?>)">
+                                            <i class="fa fa-user"></i>
                                         </button>
-                                        <a href="<?php echo site_url('admin/scholarshipexam/admitcard/' . $cand['id']); ?>" target="_blank" class="btn btn-xs btn-info" style="border-radius: 4px;" title="Print Admit Card">
-                                            <i class="fa fa-print"></i> Admit Card
+                                        <a href="<?php echo site_url('admin/scholarshipexam/admitcard/' . $cand['id']); ?>" target="_blank" class="btn btn-xs btn-info" title="Print Admit Card">
+                                            <i class="fa fa-print"></i>
                                         </a>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php }
                         } ?>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </section>
@@ -522,7 +599,17 @@ function openProfileModal(candidateId) {
 
 $(document).on('change', '#selectAllAdmitCards', function() {
     $('.admit-check').prop('checked', this.checked);
+    updateSelectedCountBadge();
 });
+
+$(document).on('change', '.admit-check', function() {
+    updateSelectedCountBadge();
+});
+
+function updateSelectedCountBadge() {
+    var cnt = $('.admit-check:checked').length;
+    $('.selected-count-badge').text(cnt > 0 ? '(' + cnt + ')' : '');
+}
 
 function buildBulkCandidateParams() {
     var selectedIds = [];
@@ -566,16 +653,16 @@ function exportWhatsappCsv() {
     window.location.href = '<?php echo site_url("admin/scholarshipexam/export_whatsapp_csv"); ?>?' + params.join('&');
 }
 
-function markSelectedPresent() {
+function markSelectedAttendance(status) {
     var selectedIds = [];
     $('.admit-check:checked').each(function() {
         selectedIds.push($(this).val());
     });
     if (selectedIds.length === 0) {
-        alert('Please select at least one candidate to mark present.');
+        alert('Please select at least one candidate.');
         return;
     }
-    markCandidateAttendance(selectedIds, 'present');
+    markCandidateAttendance(selectedIds, status || 'present');
 }
 
 function markCandidateAttendance(candidateIds, status) {
@@ -609,12 +696,12 @@ function markCandidateAttendance(candidateIds, status) {
                             $btn.removeClass('btn-success').addClass('btn-default')
                                 .attr('title', 'Mark Absent')
                                 .attr('onclick', 'markCandidateAttendance([' + id + '], \'absent\')')
-                                .html('<i class="fa fa-times text-danger"></i> Mark Absent');
+                                .html('<i class="fa fa-times text-danger"></i> Absent');
                         } else {
                             $btn.removeClass('btn-default').addClass('btn-success')
                                 .attr('title', 'Mark Present for Exam')
                                 .attr('onclick', 'markCandidateAttendance([' + id + '], \'present\')')
-                                .html('<i class="fa fa-check"></i> Mark Present');
+                                .html('<i class="fa fa-check"></i> Present');
                         }
                     }
                 });
