@@ -133,6 +133,7 @@
         <a href="<?php echo site_url('admin/whatsapphub/inbox'); ?>" class="wa-tab <?php echo $active_tab === 'inbox' ? 'active' : ''; ?>"><i class="fa fa-comments"></i> Team Inbox</a>
         <a href="<?php echo site_url('admin/whatsapphub/campaigns'); ?>" class="wa-tab <?php echo $active_tab === 'campaigns' ? 'active' : ''; ?>"><i class="fa fa-bullhorn"></i> Broadcasts</a>
         <a href="<?php echo site_url('admin/whatsapphub/templates'); ?>" class="wa-tab <?php echo $active_tab === 'templates' ? 'active' : ''; ?>"><i class="fa fa-file-text-o"></i> Templates</a>
+        <a href="<?php echo site_url('admin/whatsapphub/automations'); ?>" class="wa-tab <?php echo $active_tab === 'automations' ? 'active' : ''; ?>"><i class="fa fa-bolt"></i> Auto-Bot</a>
         <a href="<?php echo site_url('admin/whatsapphub/settings'); ?>" class="wa-tab <?php echo $active_tab === 'settings' ? 'active' : ''; ?>"><i class="fa fa-cog"></i> Meta API Setup</a>
     </div>
 </div>

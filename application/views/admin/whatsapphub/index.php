@@ -98,6 +98,49 @@
             <div class="col-md-8">
                 <div class="wa-card">
                     <div class="wa-card-header">
+                        <h3 class="wa-card-title"><i class="fa fa-bar-chart text-success"></i> 7-Day Message Activity</h3>
+                        <?php
+                        $sentTotal = max(1, intval($stats['messages_sent']));
+                        $delivPct = round((intval($stats['messages_delivered']) / $sentTotal) * 100);
+                        $readPct = round((intval($stats['messages_read']) / $sentTotal) * 100);
+                        ?>
+                        <div style="font-size: 12px; color: #475569;">
+                            Delivery Rate: <strong class="text-info"><?php echo intval($stats['messages_sent']) > 0 ? $delivPct . '%' : '0%'; ?></strong>
+                            &nbsp;|&nbsp;
+                            Read Rate: <strong class="text-primary"><?php echo intval($stats['messages_sent']) > 0 ? $readPct . '%' : '0%'; ?></strong>
+                        </div>
+                    </div>
+                    <div class="wa-card-body">
+                        <?php
+                        $maxBar = 1;
+                        foreach (($daily ?? array()) as $d) {
+                            $m = max($d['sent'], $d['inbound']);
+                            if ($m > $maxBar) $maxBar = $m;
+                        }
+                        ?>
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 130px; padding-top: 10px;">
+                            <?php foreach (($daily ?? array()) as $d) {
+                                $hSent = round(($d['sent'] / $maxBar) * 90);
+                                $hIn = round(($d['inbound'] / $maxBar) * 90);
+                            ?>
+                                <div style="text-align: center;">
+                                    <div style="display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 95px;">
+                                        <div title="Sent: <?php echo $d['sent']; ?>" style="width: 14px; height: <?php echo max(4, $hSent); ?>px; background: #16a34a; border-radius: 4px 4px 0 0;"></div>
+                                        <div title="Replies: <?php echo $d['inbound']; ?>" style="width: 14px; height: <?php echo max(4, $hIn); ?>px; background: #3b82f6; border-radius: 4px 4px 0 0;"></div>
+                                    </div>
+                                    <div style="font-size: 11px; color: #64748b; margin-top: 6px;"><?php echo htmlspecialchars($d['label']); ?></div>
+                                </div>
+                            <?php } ?>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 11.5px; color: #64748b; display: flex; gap: 16px;">
+                            <span><span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;"></span> Outbound Sent</span>
+                            <span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;"></span> Inbound Replies</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wa-card">
+                    <div class="wa-card-header">
                         <h3 class="wa-card-title"><i class="fa fa-bullhorn text-success"></i> Recent Broadcast Campaigns</h3>
                         <a href="<?php echo site_url('admin/whatsapphub/campaigns'); ?>" class="wa-btn-primary"><i class="fa fa-plus"></i> New Broadcast</a>
                     </div>

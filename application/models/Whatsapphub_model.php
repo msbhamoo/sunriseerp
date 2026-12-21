@@ -129,6 +129,40 @@ class Whatsapphub_model extends MY_Model
                   INDEX `idx_campaign_id` (`campaign_id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
+        }
+
+        if (!$this->db->table_exists('whatsapp_hub_automations')) {
+            $this->db->query("
+                CREATE TABLE IF NOT EXISTS `whatsapp_hub_automations` (
+                  `id` INT AUTO_INCREMENT PRIMARY KEY,
+                  `keyword` VARCHAR(120) NOT NULL,
+                  `match_type` ENUM('exact', 'contains') DEFAULT 'contains',
+                  `reply_text` TEXT NOT NULL,
+                  `is_active` TINYINT(1) DEFAULT 1,
+                  `hit_count` INT DEFAULT 0,
+                  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            ");
+            $this->db->insert_batch('whatsapp_hub_automations', array(
+                array(
+                    'keyword' => 'admit card',
+                    'match_type' => 'contains',
+                    'reply_text' => "Download your Admit Card here:\nhttps://sunriseschool.in/scholarshipregister/check_status\n(Enter your Roll Number or Registered Mobile Number)",
+                    'is_active' => 0,
+                ),
+                array(
+                    'keyword' => 'fees',
+                    'match_type' => 'contains',
+                    'reply_text' => "You can view & pay school fees online via the Student Portal:\nhttps://sunriseschool.in/site/userlogin\nFor fee help, call: 9783200821, 8696512821",
+                    'is_active' => 0,
+                ),
+                array(
+                    'keyword' => 'admission',
+                    'match_type' => 'contains',
+                    'reply_text' => "Admissions are open at Sunrise International Public School! Apply online:\nhttps://sunriseschool.in/onlineadmission\nHelpline: 9783200821, 8696512821",
+                    'is_active' => 0,
+                ),
+            ));
         } else {
             if (!$this->db->field_exists('message_category', 'whatsapp_hub_messages')) {
                 $this->db->query("ALTER TABLE `whatsapp_hub_messages` ADD `message_category` VARCHAR(30) DEFAULT 'UTILITY';");
@@ -641,6 +675,76 @@ class Whatsapphub_model extends MY_Model
         return $rows;
     }
 
+    public function getAutomations()
+    {
+        return $this->db->order_by('id', 'DESC')->get('whatsapp_hub_automations')->result_array();
+    }
+
+    public function saveAutomation($keyword, $matchType, $replyText, $id = 0)
+    {
+        $row = array(
+            'keyword' => trim((string) $keyword),
+            'match_type' => ($matchType === 'exact') ? 'exact' : 'contains',
+            'reply_text' => trim((string) $replyText),
+        );
+        if ($id > 0) {
+            return $this->db->where('id', intval($id))->update('whatsapp_hub_automations', $row);
+        }
+        $row['is_active'] = 1;
+        return $this->db->insert('whatsapp_hub_automations', $row);
+    }
+
+    public function toggleAutomation($id)
+    {
+        $row = $this->db->where('id', intval($id))->get('whatsapp_hub_automations')->row_array();
+        if (!$row) {
+            return false;
+        }
+        $newState = $row['is_active'] ? 0 : 1;
+        return $this->db->where('id', intval($id))->update('whatsapp_hub_automations', array('is_active' => $newState));
+    }
+
+    public function deleteAutomation($id)
+    {
+        return $this->db->where('id', intval($id))->delete('whatsapp_hub_automations');
+    }
+
+    public function getDailyAnalytics($days = 7)
+    {
+        $days = max(1, min(30, intval($days)));
+        $start = date('Y-m-d 00:00:00', strtotime('-' . ($days - 1) . ' days'));
+        $rows = $this->db->query(
+            "SELECT DATE(created_at) as dt,
+                    SUM(CASE WHEN direction='outbound' AND status != 'failed' THEN 1 ELSE 0 END) as sent_cnt,
+                    SUM(CASE WHEN direction='outbound' AND status IN ('delivered','read') THEN 1 ELSE 0 END) as deliv_cnt,
+                    SUM(CASE WHEN direction='outbound' AND status='read' THEN 1 ELSE 0 END) as read_cnt,
+                    SUM(CASE WHEN direction='inbound' THEN 1 ELSE 0 END) as in_cnt
+             FROM whatsapp_hub_messages
+             WHERE created_at >= ?
+             GROUP BY DATE(created_at)
+             ORDER BY dt ASC",
+            array($start)
+        )->result_array();
+
+        $map = array();
+        foreach ($rows as $r) {
+            $map[$r['dt']] = $r;
+        }
+        $out = array();
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $d = date('Y-m-d', strtotime("-{$i} days"));
+            $out[] = array(
+                'date' => $d,
+                'label' => date('d M', strtotime($d)),
+                'sent' => intval($map[$d]['sent_cnt'] ?? 0),
+                'delivered' => intval($map[$d]['deliv_cnt'] ?? 0),
+                'read' => intval($map[$d]['read_cnt'] ?? 0),
+                'inbound' => intval($map[$d]['in_cnt'] ?? 0),
+            );
+        }
+        return $out;
+    }
+
     public function getConversationMessages($phone)
     {
         $norm = $this->normalizePhone($phone);
@@ -696,6 +800,26 @@ class Whatsapphub_model extends MY_Model
                             'status' => 'received',
                             'is_read_by_admin' => 0,
                         ));
+
+                        // Auto-Reply Keyword Bot
+                        if ($from !== '' && trim($body) !== '') {
+                            $rules = $this->db->where('is_active', 1)->get('whatsapp_hub_automations')->result_array();
+                            $lowerBody = strtolower(trim($body));
+                            foreach ($rules as $rule) {
+                                $kw = strtolower(trim((string) $rule['keyword']));
+                                if ($kw === '') {
+                                    continue;
+                                }
+                                $matched = ($rule['match_type'] === 'exact')
+                                    ? ($lowerBody === $kw)
+                                    : (strpos($lowerBody, $kw) !== false);
+                                if ($matched) {
+                                    $this->sendTextMessage($from, $contactsMap[$from] ?? '', $rule['reply_text']);
+                                    $this->db->set('hit_count', 'hit_count + 1', false)->where('id', $rule['id'])->update('whatsapp_hub_automations');
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
 

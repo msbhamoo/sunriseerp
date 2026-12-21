@@ -101,6 +101,26 @@ class WhatsapphubController extends BaseController
         return $this->dispatchLegacy('Whatsapphub', 'send_template_inbox', func_get_args());
     }
 
+    public function automations()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'automations', func_get_args());
+    }
+
+    public function save_automation()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'save_automation', func_get_args());
+    }
+
+    public function toggle_automation($id)
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'toggle_automation', func_get_args());
+    }
+
+    public function delete_automation($id)
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'delete_automation', func_get_args());
+    }
+
     protected function dispatchLegacy(string $controller, string $method, array $params)
     {
         $_SERVER['CI4_LEGACY_CONTROLLER'] = $controller;

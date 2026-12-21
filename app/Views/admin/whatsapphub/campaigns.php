@@ -56,7 +56,13 @@
                         </div>
 
                         <div id="customPhonesBox" style="display: none; margin-bottom: 12px;">
-                            <label>Paste Phone Numbers (one per line, optional comma-separated name: <code>9876543210, Rahul</code>)</label>
+                            <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <label class="btn btn-default btn-xs" style="margin: 0; cursor: pointer;">
+                                    <i class="fa fa-upload"></i> Upload CSV File
+                                    <input type="file" id="csvFileInput" accept=".csv,.txt" style="display: none;" onchange="handleCsvUpload(this)">
+                                </label>
+                                <small class="text-muted">Or paste below (one per line: <code>9876543210, Rahul</code>)</small>
+                            </div>
                             <textarea id="customPhonesText" class="form-control" rows="4" placeholder="9876543210, Rahul&#10;9123456789, Priya"></textarea>
                         </div>
 
@@ -195,6 +201,28 @@ var hubRates = {
     MARKETING: <?php echo floatval($settings['rate_marketing'] ?? 0.7800); ?>,
     AUTHENTICATION: <?php echo floatval($settings['rate_authentication'] ?? 0.1150); ?>
 };
+
+function handleCsvUpload(input) {
+    if (!input.files || !input.files[0]) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var lines = String(e.target.result || '').split(/\r?\n/);
+        var cleaned = [];
+        $.each(lines, function(idx, line) {
+            line = $.trim(line);
+            if (!line) return;
+            var cols = line.split(',');
+            var digits = (cols[0] || '').replace(/\D+/g, '');
+            if (idx === 0 && !digits) return; // skip header row
+            if (digits) {
+                cleaned.push(digits + (cols[1] ? ', ' + $.trim(cols[1].replace(/^"|"$/g, '')) : ''));
+            }
+        });
+        $('#customPhonesText').val(cleaned.join('\n'));
+        loadAudience();
+    };
+    reader.readAsText(input.files[0]);
+}
 
 function toggleAudienceOptions() {
     var t = $('#audienceType').val();

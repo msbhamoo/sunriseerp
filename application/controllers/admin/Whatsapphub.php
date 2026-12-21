@@ -22,6 +22,7 @@ class Whatsapphub extends Admin_Controller
         $data['settings'] = $this->whatsapphub_model->getSettings();
         $data['stats'] = $this->whatsapphub_model->getDashboardStats();
         $data['campaigns'] = $this->whatsapphub_model->getCampaigns();
+        $data['daily'] = $this->whatsapphub_model->getDailyAnalytics(7);
         $data['webhook_url'] = site_url('whatsappwebhook');
 
         $this->load->view('layout/header', $data);
@@ -457,5 +458,48 @@ class Whatsapphub extends Admin_Controller
         );
         header('Content-Type: application/json');
         echo json_encode($res);
+    }
+
+    public function automations()
+    {
+        $this->session->set_userdata('top_menu', 'communicate');
+        $this->session->set_userdata('sub_menu', 'whatsapp_hub');
+
+        $data['settings'] = $this->whatsapphub_model->getSettings();
+        $data['rules'] = $this->whatsapphub_model->getAutomations();
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/whatsapphub/automations', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function save_automation()
+    {
+        $id = intval($this->input->post('id'));
+        $keyword = trim((string) $this->input->post('keyword'));
+        $matchType = trim((string) $this->input->post('match_type'));
+        $replyText = trim((string) $this->input->post('reply_text'));
+
+        if ($keyword === '' || $replyText === '') {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger">Keyword and Reply Text are required.</div>');
+            redirect('admin/whatsapphub/automations');
+            return;
+        }
+        $this->whatsapphub_model->saveAutomation($keyword, $matchType, $replyText, $id);
+        $this->session->set_flashdata('msg', '<div class="alert alert-success">Auto-reply rule saved!</div>');
+        redirect('admin/whatsapphub/automations');
+    }
+
+    public function toggle_automation($id)
+    {
+        $this->whatsapphub_model->toggleAutomation($id);
+        redirect('admin/whatsapphub/automations');
+    }
+
+    public function delete_automation($id)
+    {
+        $this->whatsapphub_model->deleteAutomation($id);
+        $this->session->set_flashdata('msg', '<div class="alert alert-success">Auto-reply rule deleted.</div>');
+        redirect('admin/whatsapphub/automations');
     }
 }

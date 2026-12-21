@@ -6,9 +6,15 @@
             <div class="row" style="margin: 0; min-height: 560px;">
                 <!-- Left: Conversations List -->
                 <div class="col-md-4" style="border-right: 1px solid #e2e8f0; padding: 0; background: #f8fafc;">
-                    <div style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #fff; display: flex; gap: 6px;">
-                        <input type="text" id="inboxSearch" class="form-control input-sm" placeholder="Search phone or name..." onkeyup="loadConversations()">
-                        <button type="button" class="btn btn-success btn-sm" onclick="openNewChatModal()" title="Start New WhatsApp Chat"><i class="fa fa-plus"></i> New</button>
+                    <div style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #fff;">
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                            <input type="text" id="inboxSearch" class="form-control input-sm" placeholder="Search phone or name..." onkeyup="loadConversations()">
+                            <button type="button" class="btn btn-success btn-sm" onclick="openNewChatModal()" title="Start New WhatsApp Chat"><i class="fa fa-plus"></i> New</button>
+                        </div>
+                        <div class="btn-group btn-group-xs">
+                            <button type="button" class="btn btn-success" id="filterAllBtn" onclick="setInboxFilter('all')">All Chats</button>
+                            <button type="button" class="btn btn-default" id="filterUnreadBtn" onclick="setInboxFilter('unread')">Unread Only</button>
+                        </div>
                     </div>
                     <div id="conversationList" style="max-height: 510px; overflow-y: auto;">
                         <div class="text-center text-muted" style="padding: 30px;">Loading conversations...</div>
@@ -32,7 +38,13 @@
                         <div class="text-center text-muted" style="margin-top: 130px;">Choose a contact on the left or click <strong>+ New</strong> to start a chat.</div>
                     </div>
 
-                    <div style="padding: 10px 14px; background: #f0f2f5; border-top: 1px solid #e2e8f0;">
+                    <div style="padding: 8px 14px 10px 14px; background: #f0f2f5; border-top: 1px solid #e2e8f0;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px;">
+                            <button type="button" class="btn btn-xs btn-default" onclick="insertQuickReply('Download your Admit Card here: https://sunriseschool.in/scholarshipregister/check_status')">Admit Card Link</button>
+                            <button type="button" class="btn btn-xs btn-default" onclick="insertQuickReply('School office timing is 8:00 AM to 2:00 PM. Helpline: 9783200821, 8696512821')">Office Timing</button>
+                            <button type="button" class="btn btn-xs btn-default" onclick="insertQuickReply('Please carry a printed Admit Card and valid School/Photo ID 30 minutes before exam time.')">Exam Instructions</button>
+                            <button type="button" class="btn btn-xs btn-default" onclick="insertQuickReply('Thank you for contacting Sunrise International Public School!')">Thank You</button>
+                        </div>
                         <form id="replyForm" style="display: flex; gap: 8px;">
                             <input type="text" id="replyInput" class="form-control" placeholder="Type a reply (within 24h window) or click Send Template..." disabled>
                             <button type="submit" id="replySendBtn" class="btn btn-success" disabled><i class="fa fa-send"></i> Send</button>
@@ -98,6 +110,19 @@
 <script>
 var activePhone = '';
 var activeName = '';
+var inboxFilter = 'all';
+
+function setInboxFilter(mode) {
+    inboxFilter = mode;
+    $('#filterAllBtn').toggleClass('btn-success', mode === 'all').toggleClass('btn-default', mode !== 'all');
+    $('#filterUnreadBtn').toggleClass('btn-success', mode === 'unread').toggleClass('btn-default', mode !== 'unread');
+    loadConversations();
+}
+
+function insertQuickReply(text) {
+    if ($('#replyInput').prop('disabled')) return;
+    $('#replyInput').val(text).focus();
+}
 
 $(document).ready(function() {
     loadConversations();
@@ -111,8 +136,9 @@ function loadConversations() {
     $.getJSON('<?php echo site_url("admin/whatsapphub/fetch_conversations"); ?>', { search: $('#inboxSearch').val() }, function(res) {
         var html = '';
         $.each(res.conversations || [], function(_, c) {
-            var isActive = (c.contact_phone === activePhone);
             var unread = parseInt(c.unread_count || 0, 10);
+            if (inboxFilter === 'unread' && unread === 0) return;
+            var isActive = (c.contact_phone === activePhone);
             html += '<div onclick="openChat(\'' + c.contact_phone + '\', \'' + (c.contact_name || '').replace(/'/g, '') + '\', ' + (c.window_open ? 'true' : 'false') + ')" ' +
                 'style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0; cursor: pointer; background: ' + (isActive ? '#dcfce7' : '#fff') + ';">' +
                 '<div style="display:flex; justify-content:space-between;">' +
