@@ -191,6 +191,11 @@ class ScholarshipexamModel extends BaseModel
         return $this->callLegacyModel('Scholarshipexam_model', 'deleteMaterial', func_get_args());
     }
 
+    public function updateCandidatesAttendance($candidate_ids, $attendance_status = 'present')
+    {
+        return $this->callLegacyModel('Scholarshipexam_model', 'updateCandidatesAttendance', func_get_args());
+    }
+
     /**
      * Compatibility Bridge: Delegates execution to the legacy model instance
      * maintaining full compatibility with query builder and CI3 environment.

@@ -141,6 +141,9 @@
                     <span class="badge bg-aqua" style="margin-left: 8px;"><?php echo !empty($registered_candidates) ? count($registered_candidates) : 0; ?></span>
                 </h3>
                 <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-success btn-sm" onclick="markSelectedPresent()" style="border-radius: 4px; margin-right: 4px;" title="Mark selected candidates as Present for the exam">
+                        <i class="fa fa-check-square-o"></i> Mark Selected Present
+                    </button>
                     <button type="button" class="btn btn-success btn-sm" onclick="exportWhatsappCsv()" style="border-radius: 4px; margin-right: 4px; background-color: #16a34a; border-color: #15803d;" title="Export CSV with Phone, Admit Card Link & pre-filled WhatsApp Message">
                         <i class="fa fa-whatsapp"></i> Export WhatsApp CSV
                     </button>
@@ -166,10 +169,12 @@
                             <th>Roll Number</th>
                             <th>Password PIN</th>
                             <th>Student Name & Type</th>
+                            <th>Father Name</th>
                             <th>Class / School</th>
                             <th>Mobile / Contact</th>
                             <th>Registration Date</th>
-                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Attendance</th>
                             <th class="text-right noExport">Actions</th>
                         </tr>
                     </thead>
@@ -195,13 +200,30 @@
                                             <span class="label label-info" style="font-size: 10px; margin-left: 4px;">INTERNAL</span>
                                         <?php } ?>
                                     </td>
+                                    <td><?php echo htmlspecialchars(!empty($cand['father_name']) ? $cand['father_name'] : '-'); ?></td>
                                     <td><?php echo htmlspecialchars($cand['class']); ?></td>
                                     <td><small><i class="fa fa-phone"></i> <?php echo htmlspecialchars(!empty($cand['guardian_phone']) ? $cand['guardian_phone'] : (!empty($cand['external_mobile']) ? $cand['external_mobile'] : '-')); ?></small></td>
                                     <td><small><?php echo date('d M Y', strtotime($cand['registration_date'])); ?></small></td>
                                     <td>
                                         <?php echo ($cand['payment_status'] == 'paid') ? '<span class="label label-success">Paid</span>' : '<span class="label label-default">Free</span>'; ?>
                                     </td>
+                                    <?php
+                                    $att = !empty($cand['attendance_status']) ? $cand['attendance_status'] : 'pending';
+                                    $att_label_class = ($att === 'present') ? 'label-success' : (($att === 'absent') ? 'label-danger' : 'label-default');
+                                    ?>
+                                    <td id="att-cell-<?php echo $cand['id']; ?>">
+                                        <span class="label <?php echo $att_label_class; ?>"><?php echo ucfirst($att); ?></span>
+                                    </td>
                                     <td class="text-right">
+                                        <?php if ($att !== 'present') { ?>
+                                            <button type="button" class="btn btn-xs btn-success btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'present')" style="border-radius: 4px;" title="Mark Present for Exam">
+                                                <i class="fa fa-check"></i> Mark Present
+                                            </button>
+                                        <?php } else { ?>
+                                            <button type="button" class="btn btn-xs btn-default btn-mark-att" data-id="<?php echo $cand['id']; ?>" onclick="markCandidateAttendance([<?php echo $cand['id']; ?>], 'absent')" style="border-radius: 4px;" title="Mark Absent">
+                                                <i class="fa fa-times text-danger"></i> Mark Absent
+                                            </button>
+                                        <?php } ?>
                                         <?php
                                         $wa_raw_phone = !empty($cand['guardian_phone']) ? $cand['guardian_phone'] : (!empty($cand['external_mobile']) ? $cand['external_mobile'] : '');
                                         $wa_digits = preg_replace('/\D+/', '', (string) $wa_raw_phone);
@@ -542,5 +564,71 @@ function exportWhatsappCsv() {
     var params = buildBulkCandidateParams();
     if (!params) return;
     window.location.href = '<?php echo site_url("admin/scholarshipexam/export_whatsapp_csv"); ?>?' + params.join('&');
+}
+
+function markSelectedPresent() {
+    var selectedIds = [];
+    $('.admit-check:checked').each(function() {
+        selectedIds.push($(this).val());
+    });
+    if (selectedIds.length === 0) {
+        alert('Please select at least one candidate to mark present.');
+        return;
+    }
+    markCandidateAttendance(selectedIds, 'present');
+}
+
+function markCandidateAttendance(candidateIds, status) {
+    $.ajax({
+        url: '<?php echo site_url("admin/scholarshipexam/mark_attendance"); ?>',
+        type: 'POST',
+        data: {
+            candidate_ids: candidateIds,
+            attendance_status: status
+        },
+        dataType: 'json',
+        success: function(res) {
+            if (res && res.status === 'success') {
+                var dt = ($.fn.DataTable && $.fn.DataTable.isDataTable('#registeredCandidatesTable'))
+                    ? $('#registeredCandidatesTable').DataTable()
+                    : null;
+
+                var labelClass = (status === 'present') ? 'label-success' : ((status === 'absent') ? 'label-danger' : 'label-default');
+                var labelText = status.charAt(0).toUpperCase() + status.slice(1);
+
+                $.each(res.updated_ids || candidateIds, function(_, id) {
+                    var $cell = $('#att-cell-' + id);
+                    $cell.html('<span class="label ' + labelClass + '">' + labelText + '</span>');
+                    if (dt && $cell.length) {
+                        dt.cell($cell[0]).invalidate('dom');
+                    }
+
+                    var $btn = $('.btn-mark-att[data-id="' + id + '"]');
+                    if ($btn.length) {
+                        if (status === 'present') {
+                            $btn.removeClass('btn-success').addClass('btn-default')
+                                .attr('title', 'Mark Absent')
+                                .attr('onclick', 'markCandidateAttendance([' + id + '], \'absent\')')
+                                .html('<i class="fa fa-times text-danger"></i> Mark Absent');
+                        } else {
+                            $btn.removeClass('btn-default').addClass('btn-success')
+                                .attr('title', 'Mark Present for Exam')
+                                .attr('onclick', 'markCandidateAttendance([' + id + '], \'present\')')
+                                .html('<i class="fa fa-check"></i> Mark Present');
+                        }
+                    }
+                });
+
+                if (typeof successMsg === 'function') {
+                    successMsg(res.message);
+                }
+            } else {
+                alert((res && res.message) ? res.message : 'Failed to update attendance.');
+            }
+        },
+        error: function() {
+            alert('Failed to update attendance. Please try again.');
+        }
+    });
 }
 </script>
