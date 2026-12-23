@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Scholarship Exam Registration'; ?></title>
     <meta name="description" content="Online registration for <?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Sunrise Scholarship Exam'; ?>.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Scholarship Exam Registration'; ?>">
+    <meta property="og:description" content="Apply online for <?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Sunrise Scholarship Exam'; ?> (<?php echo isset($selected_exam['exam_code']) ? htmlspecialchars($selected_exam['exam_code']) : 'SSAT-2026'; ?>).">
 
     <link rel="stylesheet" href="<?php echo base_url('backend/bootstrap/css/bootstrap.min.css'); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -163,6 +166,46 @@
             padding: 7px 14px;
             border-radius: 8px;
             white-space: nowrap;
+        }
+        .reg-timer-wrap {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            padding: 10px 14px;
+            text-align: center;
+        }
+        .reg-timer-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #FDE68A;
+            margin-bottom: 6px;
+        }
+        .reg-timer-grid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .reg-timer-box {
+            background: rgba(15, 23, 42, 0.45);
+            border-radius: 7px;
+            padding: 5px 9px;
+            min-width: 46px;
+        }
+        .reg-timer-box strong {
+            display: block;
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #FFFFFF;
+        }
+        .reg-timer-box span {
+            display: block;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
         }
 
         /* Cards */
@@ -370,17 +413,60 @@
 <?php
     $exam_title = !empty($selected_exam['title']) ? $selected_exam['title'] : 'Sunrise Scholarship & Admission Test';
     $exam_code  = !empty($selected_exam['exam_code']) ? $selected_exam['exam_code'] : 'SSAT-2026';
+    $exam_category = !empty($selected_exam['exam_category']) ? $selected_exam['exam_category'] : 'Scholarship / Olympiad';
+    $exam_mode_label = (!empty($selected_exam['exam_mode']) && $selected_exam['exam_mode'] === 'online') ? 'Online (CBT)' : 'Offline (OMR)';
     $exam_center = !empty($selected_exam['exam_center']) ? $selected_exam['exam_center'] : 'Main School Campus & Designated District Centers';
+    $exam_instructions = !empty($selected_exam['instructions']) ? $selected_exam['instructions'] : '';
     $is_paid = !empty($selected_exam['is_paid']) && $selected_exam['is_paid'] == 1;
     $fee_label = $is_paid ? ('Fee: Rs. ' . number_format((float)$selected_exam['registration_fee'], 0)) : 'Free Registration';
 
-    $exam_date_label = '20 December 2026 (Sunday), 11:00 AM - 1:00 PM';
+    $exam_date_label = 'TBA';
+    $reg_start_label = '';
+    $reg_close_label = '';
+    $admit_release_label = '';
+    $result_date_label = '';
+    $duration_label = '';
+    $marks_label = '';
+    $eligible_classes_label = 'Classes 5th to 11th (All Boards)';
+    $countdown_target_iso = '';
+
     if (!empty($selected_exam['schedules'])) {
+        $all_class_names = array();
         foreach ($selected_exam['schedules'] as $sc) {
-            if (!empty($sc['exam_date']) && strtotime($sc['exam_date'])) {
-                $exam_date_label = date('d M Y (l), h:i A', strtotime($sc['exam_date']));
-                break;
+            if (!empty($sc['class_names_str'])) {
+                $all_class_names[] = $sc['class_names_str'];
             }
+            if ($exam_date_label === 'TBA' && !empty($sc['exam_date']) && strtotime($sc['exam_date'])) {
+                $exam_date_label = date('d M Y (l), h:i A', strtotime($sc['exam_date']));
+            }
+            if ($reg_start_label === '' && !empty($sc['registration_start_date']) && strtotime($sc['registration_start_date'])) {
+                $reg_start_label = date('d M Y', strtotime($sc['registration_start_date']));
+            }
+            if ($reg_close_label === '' && !empty($sc['registration_close_date']) && strtotime($sc['registration_close_date'])) {
+                $reg_close_label = date('d M Y', strtotime($sc['registration_close_date']));
+                $countdown_target_iso = date('Y-m-d', strtotime($sc['registration_close_date'])) . 'T23:59:59';
+            }
+            if ($admit_release_label === '' && !empty($sc['admit_card_release_date']) && strtotime($sc['admit_card_release_date'])) {
+                $admit_release_label = date('d M Y', strtotime($sc['admit_card_release_date']));
+            }
+            if ($result_date_label === '' && !empty($sc['result_date']) && strtotime($sc['result_date'])) {
+                $result_date_label = date('d M Y', strtotime($sc['result_date']));
+            }
+            if ($duration_label === '' && !empty($sc['duration_minutes'])) {
+                $duration_label = intval($sc['duration_minutes']) . ' Minutes';
+            }
+            if ($marks_label === '' && !empty($sc['total_marks'])) {
+                $marks_label = number_format((float)$sc['total_marks'], 0) . ' Marks';
+                if (!empty($sc['passing_marks'])) {
+                    $marks_label .= ' (Pass: ' . number_format((float)$sc['passing_marks'], 0) . ')';
+                }
+            }
+        }
+        if (!empty($all_class_names)) {
+            $eligible_classes_label = 'Classes ' . implode(', ', array_unique($all_class_names));
+        }
+        if ($countdown_target_iso === '' && !empty($selected_exam['schedules'][0]['exam_date']) && strtotime($selected_exam['schedules'][0]['exam_date'])) {
+            $countdown_target_iso = date('Y-m-d\TH:i:s', strtotime($selected_exam['schedules'][0]['exam_date']));
         }
     }
     $school_display_name = !empty($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'Sunrise International Public School';
@@ -412,13 +498,25 @@
         <!-- Compact Exam Banner -->
         <div class="exam-banner">
             <div>
-                <span class="exam-banner-tag"><?php echo htmlspecialchars($exam_code); ?> &bull; Online Application</span>
+                <span class="exam-banner-tag"><?php echo htmlspecialchars($exam_code); ?> &bull; <?php echo htmlspecialchars($exam_category); ?></span>
                 <h1><?php echo htmlspecialchars($exam_title); ?></h1>
-                <p><i class="fa fa-calendar"></i> <?php echo htmlspecialchars($exam_date_label); ?> &nbsp;&bull;&nbsp; Eligible: Classes 5th to 11th</p>
+                <p><i class="fa fa-calendar"></i> <?php echo htmlspecialchars($exam_date_label); ?> &nbsp;&bull;&nbsp; <?php echo htmlspecialchars($exam_mode_label); ?> &nbsp;&bull;&nbsp; <?php echo htmlspecialchars($fee_label); ?></p>
             </div>
-            <div class="exam-fee-pill">
-                <i class="fa fa-check-circle"></i> <?php echo htmlspecialchars($fee_label); ?>
-            </div>
+            <?php if ($countdown_target_iso !== '' && empty($registration_closed)) { ?>
+                <div class="reg-timer-wrap" id="regTimerBox">
+                    <div class="reg-timer-label"><i class="fa fa-clock-o"></i> Registration Ends In<?php echo $reg_close_label ? ' (' . htmlspecialchars($reg_close_label) . ')' : ''; ?></div>
+                    <div class="reg-timer-grid">
+                        <div class="reg-timer-box"><strong id="rt_days">00</strong><span>Days</span></div>
+                        <div class="reg-timer-box"><strong id="rt_hours">00</strong><span>Hrs</span></div>
+                        <div class="reg-timer-box"><strong id="rt_mins">00</strong><span>Min</span></div>
+                        <div class="reg-timer-box"><strong id="rt_secs">00</strong><span>Sec</span></div>
+                    </div>
+                </div>
+            <?php } else { ?>
+                <div class="exam-fee-pill">
+                    <i class="fa fa-check-circle"></i> <?php echo htmlspecialchars($fee_label); ?>
+                </div>
+            <?php } ?>
         </div>
 
         <div class="row">
@@ -587,33 +685,65 @@
                     <h3 class="card-title" style="font-size: 16px; margin-bottom: 14px;">Exam Information</h3>
                     <ul class="info-list">
                         <li>
+                            <div class="info-icon"><i class="fa fa-tag"></i></div>
+                            <div>
+                                <div class="info-meta">Exam Code &amp; Mode</div>
+                                <div class="info-val"><?php echo htmlspecialchars($exam_code); ?> &bull; <?php echo htmlspecialchars($exam_mode_label); ?> &bull; <?php echo htmlspecialchars($fee_label); ?></div>
+                            </div>
+                        </li>
+                        <li>
                             <div class="info-icon"><i class="fa fa-calendar"></i></div>
                             <div>
                                 <div class="info-meta">Exam Date &amp; Time</div>
-                                <div class="info-val"><?php echo htmlspecialchars($exam_date_label); ?></div>
+                                <div class="info-val"><?php echo htmlspecialchars($exam_date_label); ?><?php echo $duration_label ? ' (' . htmlspecialchars($duration_label) . ')' : ''; ?></div>
                             </div>
                         </li>
                         <li>
                             <div class="info-icon"><i class="fa fa-graduation-cap"></i></div>
                             <div>
                                 <div class="info-meta">Eligibility</div>
-                                <div class="info-val">Students in Classes 5th to 11th (All Boards)</div>
+                                <div class="info-val"><?php echo htmlspecialchars($eligible_classes_label); ?></div>
                             </div>
                         </li>
+                        <?php if ($marks_label !== '') { ?>
+                        <li>
+                            <div class="info-icon"><i class="fa fa-check-square-o"></i></div>
+                            <div>
+                                <div class="info-meta">Total Marks</div>
+                                <div class="info-val"><?php echo htmlspecialchars($marks_label); ?></div>
+                            </div>
+                        </li>
+                        <?php } ?>
+                        <?php if ($reg_start_label !== '' || $reg_close_label !== '' || $admit_release_label !== '' || $result_date_label !== '') { ?>
+                        <li>
+                            <div class="info-icon"><i class="fa fa-clock-o"></i></div>
+                            <div>
+                                <div class="info-meta">Important Dates</div>
+                                <div class="info-val" style="font-size: 13px; line-height: 1.55;">
+                                    <?php if ($reg_start_label !== '') { ?>Reg. Opens: <?php echo htmlspecialchars($reg_start_label); ?><br><?php } ?>
+                                    <?php if ($reg_close_label !== '') { ?>Reg. Closes: <span style="color: #DC2626;"><?php echo htmlspecialchars($reg_close_label); ?></span><br><?php } ?>
+                                    <?php if ($admit_release_label !== '') { ?>Admit Card: <?php echo htmlspecialchars($admit_release_label); ?><br><?php } ?>
+                                    <?php if ($result_date_label !== '') { ?>Result Date: <?php echo htmlspecialchars($result_date_label); ?><?php } ?>
+                                </div>
+                            </div>
+                        </li>
+                        <?php } ?>
                         <li>
                             <div class="info-icon"><i class="fa fa-map-marker"></i></div>
                             <div>
-                                <div class="info-meta">Exam Mode &amp; Centers</div>
+                                <div class="info-meta">Exam Center / Venue</div>
                                 <div class="info-val"><?php echo htmlspecialchars($exam_center); ?></div>
                             </div>
                         </li>
+                        <?php if ($exam_instructions !== '') { ?>
                         <li>
-                            <div class="info-icon"><i class="fa fa-trophy"></i></div>
+                            <div class="info-icon"><i class="fa fa-info-circle"></i></div>
                             <div>
-                                <div class="info-meta">Scholarship &amp; Prizes</div>
-                                <div class="info-val">Up to 100% Fee Concession + Cash Awards &amp; Certificates</div>
+                                <div class="info-meta">Instructions</div>
+                                <div class="info-val" style="font-size: 13px; font-weight: 500;"><?php echo htmlspecialchars($exam_instructions); ?></div>
                             </div>
                         </li>
+                        <?php } ?>
                     </ul>
 
                     <?php if (!empty($selected_exam['id'])) { ?>
@@ -691,6 +821,27 @@
             });
         }
     });
+    var targetIso = '<?php echo htmlspecialchars($countdown_target_iso); ?>';
+    if (targetIso) {
+        var targetTs = new Date(targetIso).getTime();
+        function tickRegTimer() {
+            var diff = targetTs - Date.now();
+            if (isNaN(diff) || diff <= 0) {
+                $('#regTimerBox').html('<div class="reg-timer-label" style="margin:0;color:#FCA5A5;"><i class="fa fa-exclamation-circle"></i> Registration Deadline Reached</div>');
+                return;
+            }
+            var d = Math.floor(diff / 86400000);
+            var h = Math.floor((diff % 86400000) / 3600000);
+            var m = Math.floor((diff % 3600000) / 60000);
+            var s = Math.floor((diff % 60000) / 1000);
+            $('#rt_days').text(String(d).padStart(2, '0'));
+            $('#rt_hours').text(String(h).padStart(2, '0'));
+            $('#rt_mins').text(String(m).padStart(2, '0'));
+            $('#rt_secs').text(String(s).padStart(2, '0'));
+        }
+        tickRegTimer();
+        setInterval(tickRegTimer, 1000);
+    }
 })();
 </script>
 </body>
