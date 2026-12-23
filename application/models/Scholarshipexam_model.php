@@ -112,6 +112,10 @@ class Scholarshipexam_model extends MY_Model
                     $this->db->query("ALTER TABLE `scholarship_exam_schedules` ADD `{$col}` {$def};");
                 }
             }
+            $exam_date_col = $this->db->query("SHOW COLUMNS FROM `scholarship_exam_schedules` LIKE 'exam_date'")->row_array();
+            if ($exam_date_col && isset($exam_date_col['Null']) && strtoupper($exam_date_col['Null']) === 'NO') {
+                $this->db->query("ALTER TABLE `scholarship_exam_schedules` MODIFY `exam_date` DATETIME DEFAULT NULL;");
+            }
         } else {
             $this->db->query("
                 CREATE TABLE IF NOT EXISTS `scholarship_exam_schedules` (
@@ -745,6 +749,8 @@ class Scholarshipexam_model extends MY_Model
     public function addExam($data, $schedules = array())
     {
         $this->last_db_error = '';
+        $prev_debug = $this->db->db_debug;
+        $this->db->db_debug = false;
         $this->db->trans_start();
 
         $exam_id = isset($data['id']) && $data['id'] > 0 ? intval($data['id']) : 0;
@@ -786,15 +792,31 @@ class Scholarshipexam_model extends MY_Model
         }
 
         $this->db->trans_complete();
-        if ($this->db->trans_status() === false || $exam_id <= 0) {
+        $trans_ok = $this->db->trans_status();
+        if ($trans_ok === false || $exam_id <= 0) {
             if (empty($this->last_db_error)) {
                 $err = $this->db->error();
                 $this->last_db_error = !empty($err['message']) ? $err['message'] : 'Database transaction failed';
             }
+            $this->db->db_debug = $prev_debug;
             log_message('error', 'Scholarshipexam_model::addExam failed: ' . $this->last_db_error);
             return false;
         }
+        $this->db->db_debug = $prev_debug;
         return $exam_id;
+    }
+
+    public function releaseExamCodeForClone($exam_code)
+    {
+        $existing = $this->db->get_where('scholarship_exams', array('exam_code' => $exam_code))->row_array();
+        if (!$existing) {
+            return true;
+        }
+        $archived_code = $exam_code . '-OLD-' . $existing['id'];
+        if ($this->db->get_where('scholarship_exams', array('exam_code' => $archived_code))->row_array()) {
+            $archived_code .= '-' . time();
+        }
+        return $this->db->where('id', $existing['id'])->update('scholarship_exams', array('exam_code' => $archived_code));
     }
 
     public function deleteExam($id)

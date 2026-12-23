@@ -96,9 +96,22 @@ class Scholarshipexam extends Admin_Controller
             if ($id) {
                 $data['id'] = intval($id);
                 unset($data['status']);
-            } elseif ($clone_from_id > 0 && $keep_same_url) {
-                // Make the newly cloned exam the sole active exam so existing public URLs show it
-                $this->scholarshipexam_model->deactivateAllExams();
+            } elseif ($clone_from_id > 0) {
+                if ($keep_same_url) {
+                    // Make the newly cloned exam the sole active exam and free up the exam_code if reused
+                    $this->scholarshipexam_model->deactivateAllExams();
+                    $this->scholarshipexam_model->releaseExamCodeForClone($data['exam_code']);
+                } else {
+                    $dup = $this->db->get_where('scholarship_exams', array('exam_code' => $data['exam_code']))->row_array();
+                    if ($dup) {
+                        echo json_encode(array(
+                            'status' => 'fail',
+                            'error' => array('exam_code' => 'Exam Code "' . $data['exam_code'] . '" already exists.'),
+                            'message' => 'Exam Code "' . $data['exam_code'] . '" already exists. Please enter a new Exam Code or check "Keep existing public URL".'
+                        ));
+                        return;
+                    }
+                }
             }
 
             $phase_names = $this->input->post('phase_name');
