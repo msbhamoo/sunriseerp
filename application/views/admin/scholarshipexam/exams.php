@@ -224,9 +224,38 @@
                     <hr>
                     <h4><i class="fa fa-calendar"></i> Phased Class Schedules & Multi-Phase Dates</h4>
                     <p class="text-muted small">Specify phase dates, registration start/close, admit card release, exam date, result, and award ceremony date per Class.</p>
+                    <style>
+                        #examModal .select2-container--default .select2-selection--multiple {
+                            min-height: 34px;
+                            border: 1px solid #d2d6de;
+                            border-radius: 4px;
+                        }
+                        #examModal .select2-container--default .select2-selection--multiple .select2-selection__choice {
+                            background-color: #3b82f6 !important;
+                            border: 1px solid #2563eb !important;
+                            color: #ffffff !important;
+                            padding: 2px 8px !important;
+                            margin-top: 4px !important;
+                            font-size: 12px !important;
+                            font-weight: 600 !important;
+                            border-radius: 4px !important;
+                        }
+                        #examModal .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+                            color: #ffffff !important;
+                            margin-right: 5px !important;
+                        }
+                        #examModal .select2-container--default .select2-selection--multiple .select2-search__field {
+                            color: #1e293b !important;
+                        }
+                    </style>
 
                     <div id="scheduleContainer">
-                        <div class="schedule-row panel panel-default" style="padding: 12px; margin-bottom: 10px;">
+                        <div class="schedule-row panel panel-default" style="padding: 12px; margin-bottom: 10px; position: relative;">
+                            <div class="text-right" style="margin-bottom: 6px;">
+                                <button type="button" class="btn btn-xs btn-danger btn-remove-schedule" onclick="removeScheduleRow(this)" title="Remove this phase">
+                                    <i class="fa fa-times"></i> Remove Phase
+                                </button>
+                            </div>
                             <div class="row">
                                 <div class="col-md-3">
                                     <label>Phase Name</label>
@@ -304,7 +333,9 @@ var cleanScheduleRowHtml = '';
 $(document).ready(function() {
     cleanScheduleRowHtml = $('#scheduleContainer .schedule-row:first')[0].outerHTML;
     $('.select2').select2({
-        placeholder: "Select Classes"
+        placeholder: "Select Classes",
+        width: '100%',
+        dropdownParent: $('#examModal')
     });
 });
 
@@ -351,10 +382,13 @@ function resetScheduleRows(schedules) {
 
         $('#scheduleContainer').append(row);
         selectElem.select2({
-            placeholder: "Select Classes"
+            placeholder: "Select Classes",
+            width: '100%',
+            dropdownParent: $('#examModal')
         }).trigger('change');
         scheduleRowCounter++;
     });
+    reindexScheduleRows();
 }
 
 function openAddExamModal() {
@@ -445,9 +479,31 @@ function addScheduleRow() {
     selectElem.val(null);
     $('#scheduleContainer').append(newRow);
     selectElem.select2({
-        placeholder: "Select Classes"
+        placeholder: "Select Classes",
+        width: '100%',
+        dropdownParent: $('#examModal')
     });
     scheduleRowCounter++;
+    reindexScheduleRows();
+}
+
+function removeScheduleRow(btn) {
+    var rows = $('#scheduleContainer .schedule-row');
+    if (rows.length <= 1) {
+        alert('At least one schedule phase is required.');
+        return;
+    }
+    $(btn).closest('.schedule-row').remove();
+    reindexScheduleRows();
+}
+
+function reindexScheduleRows() {
+    var rows = $('#scheduleContainer .schedule-row');
+    rows.each(function(idx) {
+        $(this).find('select.class-select').attr('name', 'class_ids[' + idx + '][]');
+    });
+    scheduleRowCounter = rows.length;
+    rows.find('.btn-remove-schedule').toggle(rows.length > 1);
 }
 
 $('#examForm').on('submit', function(e) {
