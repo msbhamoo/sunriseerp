@@ -74,6 +74,10 @@ class Scholarshipexam extends Admin_Controller
             $array = array('status' => 'fail', 'error' => $msg, 'message' => '');
         } else {
             $id = $this->input->post('id');
+            $clone_from_id = intval($this->input->post('clone_from_id'));
+            $keep_same_url = $this->input->post('keep_same_url') ? true : false;
+            $clone_questions = $this->input->post('clone_questions') ? true : false;
+
             $data = array(
                 'title' => $this->input->post('title'),
                 'exam_code' => $this->input->post('exam_code'),
@@ -92,6 +96,9 @@ class Scholarshipexam extends Admin_Controller
             if ($id) {
                 $data['id'] = intval($id);
                 unset($data['status']);
+            } elseif ($clone_from_id > 0 && $keep_same_url) {
+                // Make the newly cloned exam the sole active exam so existing public URLs show it
+                $this->scholarshipexam_model->deactivateAllExams();
             }
 
             $phase_names = $this->input->post('phase_name');
@@ -142,6 +149,14 @@ class Scholarshipexam extends Admin_Controller
 
             $res = $this->scholarshipexam_model->addExam($data, $schedules);
             if ($res) {
+                if (!$id && $clone_from_id > 0) {
+                    if ($clone_questions) {
+                        $this->scholarshipexam_model->cloneExamQuestions($clone_from_id, $res);
+                    }
+                    if ($keep_same_url) {
+                        $this->scholarshipexam_model->saveSetting('public_link_target', 'scholarshipregister/apply/' . $data['exam_code']);
+                    }
+                }
                 $array = array('status' => 'success', 'error' => '', 'message' => $this->lang->line('success_message') ?: 'Exam saved successfully.');
             } else {
                 $db_err = !empty($this->scholarshipexam_model->last_db_error) ? $this->scholarshipexam_model->last_db_error : 'Database error';
@@ -334,6 +349,230 @@ class Scholarshipexam extends Admin_Controller
             }
         }
         redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+    }
+
+    public function download_import_sample()
+    {
+        if (!$this->rbac->hasPrivilege('scholarship_exam', 'can_add')) {
+            access_denied();
+        }
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="offline_scholarship_import_sample.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, array('S N', 'ROLL NO.', 'STUDENT NAME', 'FATHERS NAME', 'CONTECT NO', 'CLASS', 'VILLAGE', 'SCHOOL NAME'));
+        fputcsv($out, array('1', '1800', 'ASHOK', 'OMARAM', '8078631361', 'IX', 'JHANWAR', 'NEW BALAJI SCHOOL'));
+        fputcsv($out, array('2', '1801', 'SUNITA BISHNOI', 'SUKHA RAM', '9929123990', 'XI SCI. PCB', 'BARLA', 'GOVT SCHOOL JHANWAR'));
+        fclose($out);
+        exit;
+    }
+
+    public function import_candidates()
+    {
+        if (!$this->rbac->hasPrivilege('scholarship_exam', 'can_add')) {
+            access_denied();
+        }
+
+        $exam_id = (int) $this->input->post('exam_id');
+        if (!$exam_id) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger">Please select a target scholarship exam.</div>');
+            redirect('admin/scholarshipexam/candidates');
+            return;
+        }
+
+        if (empty($_FILES['import_file']['name']) || empty($_FILES['import_file']['tmp_name'])) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger">Please select an Excel (.xlsx) or CSV file to import.</div>');
+            redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+            return;
+        }
+
+        $ext = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
+        $tmp_path = $_FILES['import_file']['tmp_name'];
+
+        $raw_rows = array();
+        if ($ext === 'csv') {
+            $raw_rows = $this->parseCsvRows($tmp_path);
+        } elseif ($ext === 'xlsx') {
+            $raw_rows = $this->parseXlsxRows($tmp_path);
+        } else {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger">Unsupported file format. Please upload a .xlsx or .csv file.</div>');
+            redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+            return;
+        }
+
+        if (count($raw_rows) < 2) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-warning">The uploaded file has no data rows.</div>');
+            redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+            return;
+        }
+
+        $mapped_rows = $this->mapImportColumns($raw_rows);
+        if (empty($mapped_rows)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger">Could not find required column "STUDENT NAME" in the header row. Please check the sample format.</div>');
+            redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+            return;
+        }
+
+        $options = array(
+            'default_district' => trim((string) $this->input->post('default_district')),
+            'prefix_on_conflict' => $this->input->post('prefix_on_conflict') ? true : false,
+        );
+
+        $result = $this->scholarshipexam_model->importOfflineCandidates($exam_id, $mapped_rows, $options);
+        $msg = '<strong>Offline Import Complete:</strong> ' . (int) $result['imported'] . ' candidate(s) imported';
+        if (!empty($result['skipped'])) {
+            $msg .= ', ' . (int) $result['skipped'] . ' skipped (duplicate/empty)';
+        }
+        $msg .= '.';
+        if (!empty($result['errors'])) {
+            $sample_errs = array_slice($result['errors'], 0, 5);
+            $msg .= '<br><small>' . implode('<br>', array_map('htmlspecialchars', $sample_errs)) . '</small>';
+        }
+        $alert_cls = ($result['imported'] > 0) ? 'alert-success' : 'alert-warning';
+        $this->session->set_flashdata('msg', '<div class="alert ' . $alert_cls . '">' . $msg . '</div>');
+        redirect('admin/scholarshipexam/candidates?exam_id=' . $exam_id);
+    }
+
+    private function parseCsvRows($file_path)
+    {
+        $rows = array();
+        if (($handle = fopen($file_path, 'r')) !== false) {
+            $first = true;
+            while (($data = fgetcsv($handle, 0, ',')) !== false) {
+                if ($first && isset($data[0])) {
+                    $data[0] = preg_replace('/^\xEF\xBB\xBF/', '', $data[0]);
+                    $first = false;
+                }
+                $rows[] = $data;
+            }
+            fclose($handle);
+        }
+        return $rows;
+    }
+
+    private function parseXlsxRows($file_path)
+    {
+        if (!class_exists('ZipArchive')) {
+            return array();
+        }
+        $zip = new ZipArchive();
+        if ($zip->open($file_path) !== true) {
+            return array();
+        }
+
+        $shared = array();
+        $ss_xml = $zip->getFromName('xl/sharedStrings.xml');
+        if ($ss_xml !== false) {
+            $sx = @simplexml_load_string($ss_xml);
+            if ($sx && isset($sx->si)) {
+                foreach ($sx->si as $si) {
+                    if (isset($si->t)) {
+                        $shared[] = (string) $si->t;
+                    } elseif (isset($si->r)) {
+                        $txt = '';
+                        foreach ($si->r as $r) {
+                            $txt .= (string) $r->t;
+                        }
+                        $shared[] = $txt;
+                    } else {
+                        $shared[] = '';
+                    }
+                }
+            }
+        }
+
+        $sheet_xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        if ($sheet_xml === false) {
+            return array();
+        }
+
+        $xml = @simplexml_load_string($sheet_xml);
+        if (!$xml || !isset($xml->sheetData->row)) {
+            return array();
+        }
+
+        $colToIdx = function ($letters) {
+            $letters = strtoupper($letters);
+            $idx = 0;
+            for ($i = 0; $i < strlen($letters); $i++) {
+                $idx = $idx * 26 + (ord($letters[$i]) - ord('A') + 1);
+            }
+            return $idx - 1;
+        };
+
+        $rows = array();
+        foreach ($xml->sheetData->row as $row) {
+            $row_arr = array();
+            $max_col = -1;
+            foreach ($row->c as $c) {
+                $ref = (string) $c['r'];
+                $col_letters = preg_replace('/\d+/', '', $ref);
+                $col_idx = $col_letters !== '' ? $colToIdx($col_letters) : ($max_col + 1);
+                if ($col_idx > $max_col) {
+                    $max_col = $col_idx;
+                }
+                $type = (string) $c['t'];
+                $val = '';
+                if ($type === 's') {
+                    $s_idx = (int) $c->v;
+                    $val = isset($shared[$s_idx]) ? $shared[$s_idx] : '';
+                } elseif ($type === 'inlineStr') {
+                    $val = (string) $c->is->t;
+                } else {
+                    $val = (string) $c->v;
+                }
+                $row_arr[$col_idx] = $val;
+            }
+            if ($max_col >= 0) {
+                $dense = array();
+                for ($i = 0; $i <= $max_col; $i++) {
+                    $dense[] = isset($row_arr[$i]) ? $row_arr[$i] : '';
+                }
+                $rows[] = $dense;
+            }
+        }
+        return $rows;
+    }
+
+    private function mapImportColumns(array $raw_rows)
+    {
+        $header_row = array_shift($raw_rows);
+        $col_map = array();
+        $aliases = array(
+            'rollno' => 'roll_no', 'rollnumber' => 'roll_no',
+            'studentname' => 'candidate_name', 'candidatename' => 'candidate_name', 'name' => 'candidate_name',
+            'fathersname' => 'father_name', 'fathername' => 'father_name',
+            'contectno' => 'mobile', 'contactno' => 'mobile', 'mobileno' => 'mobile', 'mobile' => 'mobile', 'phone' => 'mobile', 'phonenumber' => 'mobile',
+            'class' => 'class', 'grade' => 'class',
+            'village' => 'village', 'villagetown' => 'village', 'town' => 'village',
+            'schoolname' => 'school_name', 'school' => 'school_name',
+            'schooltype' => 'school_type',
+            'district' => 'city', 'city' => 'city',
+            'tehsil' => 'tehsil',
+        );
+
+        foreach ($header_row as $idx => $h) {
+            $norm = preg_replace('/[^a-z0-9]/', '', strtolower(trim((string) $h)));
+            if (isset($aliases[$norm])) {
+                $col_map[$aliases[$norm]] = $idx;
+            }
+        }
+
+        if (!isset($col_map['candidate_name'])) {
+            return array();
+        }
+
+        $mapped = array();
+        foreach ($raw_rows as $r_idx => $row) {
+            $entry = array('_row' => $r_idx + 2);
+            foreach ($col_map as $field => $c_idx) {
+                $entry[$field] = isset($row[$c_idx]) ? trim((string) $row[$c_idx]) : '';
+            }
+            if ($entry['candidate_name'] !== '') {
+                $mapped[] = $entry;
+            }
+        }
+        return $mapped;
     }
 
     public function admitcard($candidate_id = null)

@@ -178,12 +178,14 @@ class Scholarshipexam_model extends MY_Model
             }
             $extra_cols = array(
                 'external_class_id' => 'INT DEFAULT NULL',
+                'external_school_type' => 'VARCHAR(50) DEFAULT NULL',
                 'external_father_name' => 'VARCHAR(255) DEFAULT NULL',
                 'external_mother_name' => 'VARCHAR(255) DEFAULT NULL',
                 'external_dob' => 'DATE DEFAULT NULL',
                 'external_gender' => 'VARCHAR(20) DEFAULT NULL',
                 'external_category' => 'VARCHAR(50) DEFAULT NULL',
                 'external_village' => 'VARCHAR(150) DEFAULT NULL',
+                'external_tehsil' => 'VARCHAR(150) DEFAULT NULL',
                 'external_city' => 'VARCHAR(150) DEFAULT NULL',
                 'external_address' => 'TEXT',
             );
@@ -620,6 +622,9 @@ class Scholarshipexam_model extends MY_Model
             $this->db->where('scholarship_exams.id', $code_or_id);
         } else {
             $this->db->where('scholarship_exams.exam_code', urldecode($code_or_id));
+            $this->db->order_by('scholarship_exams.status', 'DESC');
+            $this->db->order_by('scholarship_exams.id', 'DESC');
+            $this->db->limit(1);
         }
         $query = $this->db->get();
         $result = $query->row_array();
@@ -798,6 +803,33 @@ class Scholarshipexam_model extends MY_Model
         $this->db->where('id', $id)->delete('scholarship_exams');
         $this->db->trans_complete();
         return $this->db->trans_status();
+    }
+
+    public function deactivateAllExams()
+    {
+        return $this->db->update('scholarship_exams', array('status' => 0));
+    }
+
+    public function cloneExamQuestions($source_exam_id, $target_exam_id)
+    {
+        $source_exam_id = intval($source_exam_id);
+        $target_exam_id = intval($target_exam_id);
+        if ($source_exam_id <= 0 || $target_exam_id <= 0) {
+            return 0;
+        }
+        $rows = $this->db->get_where('scholarship_exam_questions', array('scholarship_exam_id' => $source_exam_id))->result_array();
+        $copied = 0;
+        foreach ($rows as $row) {
+            $this->db->insert('scholarship_exam_questions', array(
+                'scholarship_exam_id' => $target_exam_id,
+                'question_id' => $row['question_id'],
+                'marks' => isset($row['marks']) ? $row['marks'] : 1.00,
+                'neg_marks' => isset($row['neg_marks']) ? $row['neg_marks'] : 0.00,
+                'display_order' => isset($row['display_order']) ? $row['display_order'] : 0
+            ));
+            $copied++;
+        }
+        return $copied;
     }
 
     public function getEligibleStudentsForExam($exam_id, $class_id, $section_id = null)
@@ -1026,6 +1058,7 @@ class Scholarshipexam_model extends MY_Model
         return false;
     }
 
+
     public function removeQuestionFromExam($exam_id, $question_id)
     {
         $this->db->where('scholarship_exam_id', $exam_id);
@@ -1058,6 +1091,7 @@ class Scholarshipexam_model extends MY_Model
         }
         return false;
     }
+
 
     public function calculateRanks($exam_id)
     {
@@ -1346,6 +1380,7 @@ class Scholarshipexam_model extends MY_Model
         return false;
     }
 
+
     public function toggleRegistrationStatus($id)
     {
         $exam = $this->db->get_where('scholarship_exams', array('id' => $id))->row();
@@ -1360,6 +1395,7 @@ class Scholarshipexam_model extends MY_Model
         }
         return false;
     }
+
 
     public function toggleAdmitCardStatus($id)
     {
@@ -1376,6 +1412,7 @@ class Scholarshipexam_model extends MY_Model
         return false;
     }
 
+
     public function toggleResultStatus($id)
     {
         $exam = $this->db->get_where('scholarship_exams', array('id' => $id))->row();
@@ -1390,6 +1427,7 @@ class Scholarshipexam_model extends MY_Model
         }
         return false;
     }
+
 
     public function getFieldSettings()
     {
@@ -1579,6 +1617,7 @@ class Scholarshipexam_model extends MY_Model
         return false;
     }
 
+
     public function saveFieldSettings($post_data)
     {
         $all_fields = $this->getFieldSettings();
@@ -1644,6 +1683,191 @@ class Scholarshipexam_model extends MY_Model
             return true;
         }
         return false;
+    }
+
+    /**
+     * Imports offline registrations (e.g., from Excel/CSV) for any scholarship exam.
+     * Supports pre-assigned Roll Numbers, Roman/stream class labels (e.g. "IX", "XI SCI. PCB"),
+     * and auto-detects Government vs Private school type when not explicitly provided.
+     */
+    public function importOfflineCandidates($exam_id, array $rows, array $options = array())
+    {
+        $this->checkAndSetupTables();
+        $exam = $this->getExams((int) $exam_id);
+        if (!$exam) {
+            return array('imported' => 0, 'skipped' => count($rows), 'errors' => array('Selected exam was not found.'));
+        }
+
+        $default_district = isset($options['default_district']) ? trim((string) $options['default_district']) : '';
+        $prefix_on_conflict = !empty($options['prefix_on_conflict']);
+
+        // Build class matcher (exact + numeric/Roman extraction)
+        $classes = $this->getAllClasses();
+        $class_exact = array();
+        $class_by_num = array();
+        $roman_map = array(
+            'XII' => 12, 'XI' => 11, 'X' => 10, 'IX' => 9, 'VIII' => 8,
+            'VII' => 7, 'VI' => 6, 'V' => 5, 'IV' => 4, 'III' => 3, 'II' => 2, 'I' => 1
+        );
+        $extractClassNum = function ($label) use ($roman_map) {
+            $u = strtoupper(trim((string) $label));
+            if ($u === '') {
+                return null;
+            }
+            if (preg_match('/\b(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)\b/', $u, $m)) {
+                return $roman_map[$m[1]];
+            }
+            if (preg_match('/(\d{1,2})/', $u, $m)) {
+                return (int) $m[1];
+            }
+            return null;
+        };
+        foreach ($classes as $c) {
+            $cname = strtolower(trim((string) $c['class']));
+            $class_exact[$cname] = (int) $c['id'];
+            $num = $extractClassNum($c['class']);
+            if ($num !== null && !isset($class_by_num[$num])) {
+                $class_by_num[$num] = (int) $c['id'];
+            }
+        }
+
+        $imported = 0;
+        $skipped = 0;
+        $errors = array();
+
+        foreach ($rows as $idx => $r) {
+            $row_num = isset($r['_row']) ? $r['_row'] : ($idx + 2);
+            $name = trim((string) ($r['candidate_name'] ?? ''));
+            if ($name === '') {
+                $skipped++;
+                continue;
+            }
+
+            $roll_no = trim((string) ($r['roll_no'] ?? ''));
+            $father_name = trim((string) ($r['father_name'] ?? ''));
+            $mobile = preg_replace('/\D/', '', (string) ($r['mobile'] ?? ''));
+            if (strlen($mobile) > 10) {
+                $mobile = substr($mobile, -10);
+            }
+            $class_raw = trim((string) ($r['class'] ?? ''));
+            $village = trim((string) ($r['village'] ?? ''));
+            $tehsil = trim((string) ($r['tehsil'] ?? ''));
+            $district = trim((string) ($r['city'] ?? ''));
+            if ($district === '' && $default_district !== '') {
+                $district = $default_district;
+            }
+            $school_name = trim((string) ($r['school_name'] ?? ''));
+            $school_type = trim((string) ($r['school_type'] ?? ''));
+            if ($school_type === '' && $school_name !== '') {
+                $upper_sch = strtoupper($school_name);
+                if (preg_match('/\b(GOVT|GOVERNMENT|MGGS|SVGMS|GSSS|GGSSS|GUPS|GPS)\b/', $upper_sch)) {
+                    $school_type = 'Government';
+                } else {
+                    $school_type = 'Private';
+                }
+            }
+
+            // Match class_id
+            $class_id = null;
+            if ($class_raw !== '') {
+                $lower_cls = strtolower($class_raw);
+                if (isset($class_exact[$lower_cls])) {
+                    $class_id = $class_exact[$lower_cls];
+                } else {
+                    $num = $extractClassNum($class_raw);
+                    if ($num !== null && isset($class_by_num[$num])) {
+                        $class_id = $class_by_num[$num];
+                    }
+                }
+            }
+
+            // Check duplicate in same exam by roll_no or (mobile + name)
+            if ($roll_no !== '') {
+                $same_exam_roll = $this->db->get_where('scholarship_exam_candidates', array(
+                    'scholarship_exam_id' => $exam['id'],
+                    'roll_no' => $roll_no
+                ))->row_array();
+                if ($same_exam_roll) {
+                    $skipped++;
+                    continue;
+                }
+                // Check global roll_no uniqueness
+                $global_roll = $this->db->get_where('scholarship_exam_candidates', array('roll_no' => $roll_no))->row_array();
+                if ($global_roll) {
+                    if ($prefix_on_conflict) {
+                        $prefix = !empty($exam['roll_no_prefix']) ? $exam['roll_no_prefix'] : ($exam['exam_code'] . '-');
+                        $roll_no = $prefix . $roll_no;
+                        $still_exists = $this->db->get_where('scholarship_exam_candidates', array('roll_no' => $roll_no))->row_array();
+                        if ($still_exists) {
+                            $skipped++;
+                            $errors[] = "Row {$row_num}: Roll No '{$roll_no}' already exists.";
+                            continue;
+                        }
+                    } else {
+                        $skipped++;
+                        $errors[] = "Row {$row_num}: Roll No '{$roll_no}' already exists in another exam.";
+                        continue;
+                    }
+                }
+            } elseif ($mobile !== '') {
+                $dup = $this->db->get_where('scholarship_exam_candidates', array(
+                    'scholarship_exam_id' => $exam['id'],
+                    'is_external' => 1,
+                    'external_mobile' => $mobile,
+                    'external_candidate_name' => $name
+                ))->row_array();
+                if ($dup) {
+                    $skipped++;
+                    continue;
+                }
+            }
+
+            $remarks = ($class_raw !== '' && $class_id === null) ? ('Imported Class: ' . $class_raw) : null;
+            $insert_data = array(
+                'scholarship_exam_id' => $exam['id'],
+                'student_id' => 0,
+                'student_session_id' => 0,
+                'password_pin' => sprintf('%04d', rand(1000, 9999)),
+                'payment_status' => ($exam['is_paid'] == 1) ? 'unpaid' : 'free',
+                'attendance_status' => 'pending',
+                'result_status' => 'pending',
+                'is_external' => 1,
+                'external_candidate_name' => $name,
+                'external_school_type' => $school_type ?: null,
+                'external_school_name' => $school_name ?: null,
+                'external_mobile' => $mobile ?: null,
+                'external_class_id' => $class_id,
+                'external_father_name' => $father_name ?: null,
+                'external_village' => $village ?: null,
+                'external_tehsil' => $tehsil ?: null,
+                'external_city' => $district ?: null,
+                'remarks' => $remarks,
+            );
+
+            if ($roll_no !== '') {
+                $insert_data['roll_no'] = $roll_no;
+                $insert_data['admit_card_no'] = 'ADM-OFF-' . preg_replace('/[^A-Za-z0-9\-]/', '', $roll_no) . '-' . $exam['id'];
+                $this->db->db_debug = false;
+                $ok = $this->db->insert('scholarship_exam_candidates', $insert_data);
+                $this->db->db_debug = true;
+                if ($ok) {
+                    $imported++;
+                } else {
+                    $skipped++;
+                    $errors[] = "Row {$row_num}: Failed to insert {$name}.";
+                }
+            } else {
+                $created = $this->insertExternalCandidate($exam, $insert_data);
+                if ($created) {
+                    $imported++;
+                } else {
+                    $skipped++;
+                    $errors[] = "Row {$row_num}: Failed to auto-assign Roll No for {$name}.";
+                }
+            }
+        }
+
+        return array('imported' => $imported, 'skipped' => $skipped, 'errors' => $errors);
     }
 
     public function authenticateCandidate($login_identifier, $pin, $candidate_id = null)

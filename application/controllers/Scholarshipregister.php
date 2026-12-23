@@ -31,7 +31,13 @@ class Scholarshipregister extends CI_Controller
                 $data['is_direct_link'] = false;
             }
         } else {
-            $data['selected_exam_id'] = $data['exams'] ? $data['exams'][0]['id'] : null;
+            $active_exam = $this->scholarshipexam_model->getActiveExam();
+            if ($active_exam) {
+                $data['selected_exam'] = $active_exam;
+                $data['selected_exam_id'] = $active_exam['id'];
+            } else {
+                $data['selected_exam_id'] = $data['exams'] ? $data['exams'][0]['id'] : null;
+            }
             $data['is_direct_link'] = false;
         }
 
@@ -194,10 +200,15 @@ class Scholarshipregister extends CI_Controller
         }
 
         $candidate_name = trim((string) $this->input->post('candidate_name'));
-        $school_type = $this->input->post('school_type');
-        $sch_setting = $this->scholarshipexam_model->getSchoolSetting();
-        $default_school_name = isset($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'Sunrise International Public School';
-        $school_name = ($school_type == 'external') ? (trim((string) $this->input->post('other_school_name')) ?: 'Other School') : $default_school_name;
+        $school_type = trim((string) $this->input->post('school_type'));
+        $school_name = trim((string) $this->input->post('school_name'));
+        if ($school_name === '') {
+            $school_name = trim((string) $this->input->post('other_school_name'));
+        }
+        if ($school_name === '') {
+            $sch_setting = $this->scholarshipexam_model->getSchoolSetting();
+            $school_name = isset($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'Sunrise International Public School';
+        }
 
         $mobile = preg_replace('/\D/', '', (string) $this->input->post('mobile'));
         if (strlen($mobile) > 10) {
@@ -247,6 +258,7 @@ class Scholarshipregister extends CI_Controller
                 'result_status' => 'pending',
                 'is_external' => 1,
                 'external_candidate_name' => $candidate_name,
+                'external_school_type' => $school_type,
                 'external_school_name' => $school_name,
                 'external_mobile' => $mobile,
                 'external_email' => $email,
@@ -257,6 +269,7 @@ class Scholarshipregister extends CI_Controller
                 'external_gender' => trim((string) $this->input->post('gender')),
                 'external_category' => trim((string) $this->input->post('category')),
                 'external_village' => trim((string) $this->input->post('village')),
+                'external_tehsil' => trim((string) $this->input->post('tehsil')),
                 'external_city' => trim((string) $this->input->post('city')),
                 'external_address' => trim((string) $this->input->post('address')),
             );

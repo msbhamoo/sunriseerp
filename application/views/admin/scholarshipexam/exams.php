@@ -95,6 +95,7 @@
                                             </td>
                                             <td class="text-right">
                                                 <a href="<?php echo site_url('admin/scholarshipexam/brochure/' . $e['id']); ?>" target="_blank" class="btn btn-xs btn-default" title="Print Information Brochure"><i class="fa fa-print"></i> Brochure</a>
+                                                <button type="button" class="btn btn-xs btn-info" onclick="cloneExam(<?php echo $e['id']; ?>)" title="Clone Exam &amp; Create New"><i class="fa fa-copy"></i> Clone</button>
                                                 <button type="button" class="btn btn-xs btn-primary" onclick="editExam(<?php echo $e['id']; ?>)"><i class="fa fa-pencil"></i> Edit</button>
                                                 <a href="<?php echo site_url('admin/scholarshipexam/delete_exam/' . $e['id']); ?>" class="btn btn-xs btn-danger" onclick="return confirm('Are you sure you want to delete this exam? All candidate registrations will be removed.');"><i class="fa fa-trash"></i></a>
                                             </td>
@@ -125,6 +126,23 @@
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="id" id="exam_id">
+                    <input type="hidden" name="clone_from_id" id="clone_from_id">
+                    <div id="cloneOptionsBox" class="alert alert-info" style="display: none; border-radius: 8px; margin-bottom: 15px;">
+                        <h4 style="margin-top: 0;"><i class="fa fa-copy"></i> Cloning Exam</h4>
+                        <p class="small" style="margin-bottom: 8px;">Update the exam details or dates below. A brand-new exam will be created while preserving the original exam and all its registered candidates.</p>
+                        <div class="checkbox" style="margin: 4px 0;">
+                            <label>
+                                <input type="checkbox" name="keep_same_url" id="keep_same_url" value="1" checked>
+                                <strong>Keep existing public URL</strong> (make this new exam active &amp; point <code>/ssat</code> and the direct link to it)
+                            </label>
+                        </div>
+                        <div class="checkbox" style="margin: 4px 0;">
+                            <label>
+                                <input type="checkbox" name="clone_questions" id="clone_questions" value="1" checked>
+                                Also copy attached questions from the original exam
+                            </label>
+                        </div>
+                    </div>
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -342,9 +360,42 @@ function resetScheduleRows(schedules) {
 function openAddExamModal() {
     $('#examForm')[0].reset();
     $('#exam_id').val('');
+    $('#clone_from_id').val('');
+    $('#cloneOptionsBox').hide();
     toggleFeeInput('0');
     $('#modalTitle').html('<i class="fa fa-trophy"></i> Create Scholarship / Olympiad Exam');
     resetScheduleRows(null);
+    $('#examModal').modal('show');
+}
+
+function populateExamModal(data, isClone) {
+    $('#exam_id').val(isClone ? '' : data.id);
+    $('#clone_from_id').val(isClone ? data.id : '');
+    if (isClone) {
+        $('#keep_same_url').prop('checked', true);
+        $('#clone_questions').prop('checked', true);
+        $('#cloneOptionsBox').show();
+    } else {
+        $('#cloneOptionsBox').hide();
+    }
+    $('#title').val(data.title);
+    $('#exam_code').val(data.exam_code);
+    $('#exam_category').val(data.exam_category);
+    $('#exam_mode').val(data.exam_mode);
+    $('#roll_no_prefix').val(data.roll_no_prefix);
+    $('#is_paid').val(data.is_paid);
+    toggleFeeInput(data.is_paid);
+    $('#registration_fee').val(data.registration_fee);
+    $('#exam_center').val(data.exam_center);
+    $('#instructions').val(data.instructions);
+    $('#description').val(data.description);
+    resetScheduleRows(data.schedules || []);
+
+    if (isClone) {
+        $('#modalTitle').html('<i class="fa fa-copy"></i> Clone &amp; Create New Scholarship Exam');
+    } else {
+        $('#modalTitle').html('<i class="fa fa-pencil"></i> Edit Scholarship / Olympiad Exam');
+    }
     $('#examModal').modal('show');
 }
 
@@ -355,22 +406,20 @@ function editExam(id) {
         dataType: 'json',
         success: function(data) {
             if (data) {
-                $('#exam_id').val(data.id);
-                $('#title').val(data.title);
-                $('#exam_code').val(data.exam_code);
-                $('#exam_category').val(data.exam_category);
-                $('#exam_mode').val(data.exam_mode);
-                $('#roll_no_prefix').val(data.roll_no_prefix);
-                $('#is_paid').val(data.is_paid);
-                toggleFeeInput(data.is_paid);
-                $('#registration_fee').val(data.registration_fee);
-                $('#exam_center').val(data.exam_center);
-                $('#instructions').val(data.instructions);
-                $('#description').val(data.description);
-                resetScheduleRows(data.schedules || []);
+                populateExamModal(data, false);
+            }
+        }
+    });
+}
 
-                $('#modalTitle').html('<i class="fa fa-pencil"></i> Edit Scholarship / Olympiad Exam');
-                $('#examModal').modal('show');
+function cloneExam(id) {
+    $.ajax({
+        url: '<?php echo site_url("admin/scholarshipexam/get_exam_details/"); ?>' + id,
+        type: 'GET',
+        dataType: 'json',
+        success: function(data) {
+            if (data) {
+                populateExamModal(data, true);
             }
         }
     });

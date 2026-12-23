@@ -91,6 +91,16 @@ class ScholarshipexamController extends BaseController
         return $this->dispatchLegacy('Scholarshipexam', 'register_candidates', func_get_args());
     }
 
+    public function import_candidates()
+    {
+        return $this->dispatchLegacy('Scholarshipexam', 'import_candidates', func_get_args());
+    }
+
+    public function download_import_sample()
+    {
+        return $this->dispatchLegacy('Scholarshipexam', 'download_import_sample', func_get_args());
+    }
+
     public function admitcard($candidate_id = null)
     {
         return $this->dispatchLegacy('Scholarshipexam', 'admitcard', func_get_args());

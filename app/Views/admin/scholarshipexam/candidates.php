@@ -221,6 +221,9 @@
                         </button>
                     </div>
                     <div class="candidate-toolbar-group">
+                        <button type="button" class="btn btn-warning btn-sm" onclick="$('#importOfflineModal').modal('show');" title="Import offline registrations from Excel (.xlsx) or CSV">
+                            <i class="fa fa-upload"></i> Import Offline Excel / CSV
+                        </button>
                         <button type="button" class="btn btn-success btn-sm" onclick="exportWhatsappCsv()" style="background-color: #16a34a; border-color: #15803d;" title="Export CSV with Phone, Father Name, Admit Card Link & WhatsApp Message">
                             <i class="fa fa-whatsapp"></i> WhatsApp CSV
                         </button>
@@ -719,3 +722,62 @@ function markCandidateAttendance(candidateIds, status) {
     });
 }
 </script>
+
+<!-- Import Offline Registrations Modal -->
+<div class="modal fade" id="importOfflineModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <form action="<?php echo site_url('admin/scholarshipexam/import_candidates'); ?>" method="POST" enctype="multipart/form-data">
+            <div class="modal-content" style="border-radius: 10px;">
+                <div class="modal-header" style="background: #f59e0b; color: #fff; border-top-left-radius: 10px; border-top-right-radius: 10px;">
+                    <button type="button" class="close" data-dismiss="modal" style="color: #fff;">&times;</button>
+                    <h4 class="modal-title"><i class="fa fa-upload"></i> Import Offline Registrations (Excel / CSV)</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Target Scholarship Exam *</label>
+                        <select name="exam_id" class="form-control" required>
+                            <?php if (!empty($exams)) {
+                                foreach ($exams as $e) { ?>
+                                    <option value="<?php echo $e['id']; ?>" <?php echo ($selected_exam_id == $e['id']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($e['title']); ?> (<?php echo htmlspecialchars($e['exam_code']); ?>)
+                                    </option>
+                                <?php }
+                            } ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Default District (Optional — used if file has no District column)</label>
+                        <select name="default_district" class="form-control">
+                            <option value="">-- Leave Blank --</option>
+                            <option value="Jodhpur">Jodhpur</option>
+                            <option value="Barmer">Barmer</option>
+                            <option value="Sikar">Sikar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Excel (.xlsx) or CSV File *</label>
+                        <input type="file" name="import_file" class="form-control" accept=".xlsx,.csv" required>
+                        <p class="help-block" style="margin-top: 6px;">
+                            Supported columns: <code>ROLL NO.</code>, <code>STUDENT NAME</code>, <code>FATHERS NAME</code>, <code>CONTECT NO</code>, <code>CLASS</code> (e.g. IX, VII, XI SCI. PCB), <code>VILLAGE</code>, <code>SCHOOL NAME</code>.
+                        </p>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" name="prefix_on_conflict" value="1" checked>
+                            If a Roll No. already exists in another exam, prefix it with this exam's Roll Series automatically
+                        </label>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <a href="<?php echo site_url('admin/scholarshipexam/download_import_sample'); ?>" class="btn btn-xs btn-default">
+                            <i class="fa fa-download"></i> Download Sample CSV
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning"><i class="fa fa-upload"></i> Import Candidates</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
