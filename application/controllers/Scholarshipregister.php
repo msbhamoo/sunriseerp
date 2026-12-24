@@ -201,12 +201,12 @@ class Scholarshipregister extends CI_Controller
 
         $candidate_name = trim((string) $this->input->post('candidate_name'));
         $school_type = trim((string) $this->input->post('school_type'));
+        $sch_setting = $this->scholarshipexam_model->getSchoolSetting();
         $school_name = trim((string) $this->input->post('school_name'));
         if ($school_name === '') {
             $school_name = trim((string) $this->input->post('other_school_name'));
         }
         if ($school_name === '') {
-            $sch_setting = $this->scholarshipexam_model->getSchoolSetting();
             $school_name = isset($sch_setting[0]['name']) ? $sch_setting[0]['name'] : 'Sunrise International Public School';
         }
 

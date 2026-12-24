@@ -22,6 +22,7 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admit Card - <?php echo htmlspecialchars($candidate['roll_no'] ?? ''); ?></title>
     <style>
         * {
@@ -49,17 +50,21 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
         }
 
         .btn-print {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-block-size: 44px;
             background: <?php echo $theme_color; ?>;
             color: #fff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 10px 22px;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
+            font-family: system-ui, -apple-system, Arial, sans-serif;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
         }
 
         .btn-print:hover {
@@ -68,13 +73,14 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
 
         .cert-border {
             border: 2px solid #222;
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 0;
             margin: 0 auto;
             max-width: 820px;
             background: #fff;
             overflow: hidden;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
+            container: admitcard / inline-size;
         }
 
         .cert-inner {
@@ -261,6 +267,87 @@ $exam_date_formatted = !empty($candidate['exam_date']) ? date('d-M-Y (l) \a\t h:
             text-align: left;
             font-size: 14px;
             color: #222;
+        }
+
+        @media screen {
+            @container admitcard (inline-size < 600px) {
+                .cert-inner {
+                    padding: 14px 14px 20px 14px;
+                }
+
+                .header-fallback h1 {
+                    font-size: 18px;
+                }
+
+                .title-block {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 12px;
+                    min-height: 0;
+                }
+
+                .student-photo,
+                .student-photo-placeholder {
+                    position: static;
+                    order: 2;
+                }
+
+                .title-center {
+                    padding: 0;
+                    order: 1;
+                    width: 100%;
+                }
+
+                .cert-title {
+                    font-size: 17px;
+                }
+
+                .details-table,
+                .details-table tbody {
+                    display: block;
+                    width: 100%;
+                }
+
+                .details-table tr {
+                    display: grid;
+                    grid-template-columns: minmax(110px, 38%) 1fr;
+                }
+
+                .details-label,
+                .details-val {
+                    width: auto;
+                    font-size: 13.5px;
+                    overflow-wrap: anywhere;
+                }
+
+                .footer-table,
+                .footer-table tbody {
+                    display: block;
+                    width: 100%;
+                    margin-top: 24px;
+                }
+
+                .footer-table tr {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 24px;
+                    align-items: center;
+                }
+
+                .footer-table td {
+                    width: 100% !important;
+                    display: block;
+                }
+
+                .issue-date {
+                    text-align: center;
+                }
+
+                .signature-line {
+                    width: 70%;
+                }
+            }
         }
 
         @media print {
