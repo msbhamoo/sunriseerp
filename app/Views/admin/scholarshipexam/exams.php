@@ -339,6 +339,14 @@ $(document).ready(function() {
     });
 });
 
+function formatDateInput(val) {
+    if (!val) return '';
+    var str = String(val).trim();
+    if (str.indexOf('0000-00-00') === 0) return '';
+    var m = str.match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : '';
+}
+
 function resetScheduleRows(schedules) {
     $('#scheduleContainer').empty();
     scheduleRowCounter = 0;
@@ -351,16 +359,18 @@ function resetScheduleRows(schedules) {
 
         if (s) {
             row.find('.phase-name').val(s.phase_name || ('Phase ' + (idx + 1)));
-            row.find('.reg-start').val(s.registration_start_date || '');
-            row.find('.reg-close').val(s.registration_close_date || '');
-            row.find('.admit-release').val(s.admit_card_release_date || '');
-            var examDt = s.exam_date ? String(s.exam_date).replace(' ', 'T').substring(0, 16) : '';
+            row.find('.reg-start').val(formatDateInput(s.registration_start_date));
+            row.find('.reg-close').val(formatDateInput(s.registration_close_date));
+            row.find('.admit-release').val(formatDateInput(s.admit_card_release_date));
+            var examDt = (s.exam_date && String(s.exam_date).indexOf('0000-00-00') !== 0)
+                ? String(s.exam_date).trim().replace(' ', 'T').substring(0, 16)
+                : '';
             row.find('.exam-date').val(examDt);
             row.find('.duration-mins').val(s.duration_minutes || 60);
             row.find('.total-marks').val(s.total_marks || 100);
             row.find('.pass-marks').val(s.passing_marks || 40);
-            row.find('.result-date').val(s.result_date || '');
-            row.find('.award-date').val(s.award_ceremony_date || '');
+            row.find('.result-date').val(formatDateInput(s.result_date));
+            row.find('.award-date').val(formatDateInput(s.award_ceremony_date));
 
             var classIds = [];
             if (s.all_class_ids && s.all_class_ids.length > 0) {

@@ -394,6 +394,83 @@
             color: var(--muted);
         }
 
+        /* Result Declaration Highlight */
+        .result-highlight-card {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 1.5px solid #F59E0B;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .result-highlight-card.is-declared {
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border-color: #10B981;
+        }
+        .result-highlight-left {
+            flex: 1 1 380px;
+            min-width: 0;
+        }
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #D97706;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+        .result-highlight-card.is-declared .result-badge {
+            background: #059669;
+        }
+        .result-highlight-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #0F172A;
+            margin: 0 0 4px;
+        }
+        .result-highlight-steps {
+            font-size: 13px;
+            color: #334155;
+            margin: 0;
+            line-height: 1.55;
+        }
+        .btn-check-result {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #0F4C81;
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .btn-check-result:hover {
+            background: #0A355C;
+            color: #FFFFFF;
+            text-decoration: none;
+        }
+        .result-highlight-card.is-declared .btn-check-result {
+            background: #059669;
+        }
+        .result-highlight-card.is-declared .btn-check-result:hover {
+            background: #047857;
+        }
+
         @media (max-width: 768px) {
             .page-main { padding: 14px 0 28px; }
             .exam-banner { padding: 16px; border-radius: 12px; margin-bottom: 14px; }
@@ -517,6 +594,32 @@
                     <i class="fa fa-check-circle"></i> <?php echo htmlspecialchars($fee_label); ?>
                 </div>
             <?php } ?>
+        </div>
+
+        <!-- Result Declaration & How to Check Result -->
+        <?php $is_result_declared = !empty($selected_exam['result_status_published']) && (int)$selected_exam['result_status_published'] === 1; ?>
+        <div class="result-highlight-card <?php echo $is_result_declared ? 'is-declared' : ''; ?>">
+            <div class="result-highlight-left">
+                <span class="result-badge">
+                    <i class="fa <?php echo $is_result_declared ? 'fa-check-circle' : 'fa-bullhorn'; ?>"></i>
+                    <?php echo $is_result_declared ? 'Result Declared' : 'Result Declaration'; ?>
+                </span>
+                <div class="result-highlight-title">
+                    <?php if ($is_result_declared) { ?>
+                        Results are now live for <?php echo htmlspecialchars($exam_title); ?>!
+                    <?php } elseif ($result_date_label !== '') { ?>
+                        Result Declaration Date: <?php echo htmlspecialchars($result_date_label); ?>
+                    <?php } else { ?>
+                        Result Declaration &amp; How to Check Your Result
+                    <?php } ?>
+                </div>
+                <p class="result-highlight-steps">
+                    <strong>How to Check:</strong> Open the <strong>Student Portal</strong> &rarr; Log in with your <strong>Roll Number or Registered Mobile Number</strong> &amp; <strong>4-digit PIN</strong> &rarr; View your <strong>Scorecard, Rank &amp; Scholarship Status</strong>.
+                </p>
+            </div>
+            <a href="<?php echo site_url('scholarshipregister/portal'); ?>" class="btn-check-result">
+                <i class="fa fa-trophy"></i> <?php echo $is_result_declared ? 'Check Result Now' : 'Student Result Portal'; ?> <i class="fa fa-arrow-right"></i>
+            </a>
         </div>
 
         <div class="row">
@@ -792,6 +895,22 @@
                         </div>
                         <div class="faq-a">
                             Your Roll Number is generated right after submitting the form. You can also log in anytime via the Student Portal using your Roll Number and PIN.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="$(this).parent().toggleClass('open');">
+                            <span>When will the result be declared &amp; how to check it?</span>
+                            <i class="fa fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-a">
+                            <?php if ($is_result_declared) { ?>
+                                Results for <?php echo htmlspecialchars($exam_title); ?> have been declared.
+                            <?php } elseif ($result_date_label !== '') { ?>
+                                Results are scheduled to be declared on <strong><?php echo htmlspecialchars($result_date_label); ?></strong>.
+                            <?php } else { ?>
+                                The result declaration date will be announced on this page and via SMS/WhatsApp.
+                            <?php } ?>
+                            To check your result, click <strong>Student Portal</strong>, log in using your <strong>Roll Number or Registered Mobile Number</strong> and <strong>4-digit PIN</strong>, and open your scorecard.
                         </div>
                     </div>
                 </div>
