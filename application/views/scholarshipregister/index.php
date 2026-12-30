@@ -158,6 +158,40 @@
             font-size: 13.5px;
             color: rgba(255, 255, 255, 0.88);
         }
+        .exam-banner-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .exam-date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #FFFFFF;
+            color: #0F172A;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        }
+        .exam-date-pill i {
+            color: #0F4C81;
+        }
+        .exam-meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 8px;
+        }
         .exam-fee-pill {
             background: #10B981;
             color: #FFFFFF;
@@ -261,6 +295,47 @@
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
         }
+        .field-input:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+        }
+        .field-input:is(:user-invalid, .user-invalid-fallback) {
+            border-color: #DC2626;
+            background-color: #FEF2F2;
+        }
+        .field-input:user-valid {
+            border-color: #10B981;
+        }
+        .field-hint {
+            display: block;
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .form-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .form-header-row .card-subtitle {
+            margin-bottom: 0;
+        }
+        .instant-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
         select.field-input {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8.8L1.2 4l1.1-1.1L6 6.6l3.7-3.7L10.8 4z'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
@@ -286,6 +361,10 @@
         }
         .btn-submit:hover {
             background: var(--primary-dark);
+        }
+        .btn-submit:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
         }
 
         /* Info List (Sidebar) */
@@ -367,6 +446,10 @@
             overflow: hidden;
         }
         .faq-q {
+            width: 100%;
+            background: transparent;
+            border: none;
+            text-align: left;
             padding: 14px 16px;
             font-size: 14px;
             font-weight: 600;
@@ -376,6 +459,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+        }
+        .faq-q i {
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
         }
         .faq-a {
             display: none;
@@ -394,25 +481,78 @@
             color: var(--muted);
         }
 
+        /* Key Highlights Grid (Exam Date + Result Declaration) */
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .highlight-card {
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .exam-date-card {
+            background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+            border: 1.5px solid #60A5FA;
+        }
+        .exam-date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #0F4C81;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 7px;
+        }
+        .exam-date-big {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0 0 6px;
+            line-height: 1.3;
+        }
+        .exam-date-sub {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            font-size: 12.5px;
+            color: #1E3A8A;
+            font-weight: 600;
+        }
+        .exam-date-sub span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
         /* Result Declaration Highlight */
         .result-highlight-card {
             background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
             border: 1.5px solid #F59E0B;
-            border-radius: 14px;
-            padding: 16px 20px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
         }
         .result-highlight-card.is-declared {
             background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
             border-color: #10B981;
         }
+        .result-highlight-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
         .result-highlight-left {
-            flex: 1 1 380px;
+            flex: 1 1 240px;
             min-width: 0;
         }
         .result-badge {
@@ -471,12 +611,17 @@
             background: #047857;
         }
 
+        @media (max-width: 991px) {
+            .highlights-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+        }
         @media (max-width: 768px) {
             .page-main { padding: 14px 0 28px; }
             .exam-banner { padding: 16px; border-radius: 12px; margin-bottom: 14px; }
             .exam-banner h1 { font-size: 18px; }
+            .highlight-card { padding: 14px 16px; border-radius: 12px; }
+            .exam-date-big { font-size: 15.5px; }
             .card-box { padding: 18px 15px; border-radius: 12px; margin-bottom: 14px; }
-            .field-input { font-size: 16px; height: 46px; }
+            .field-input { font-size: 16px; height: 48px; }
             .brand-sub { display: none; }
             .brand-name { font-size: 13.5px; }
         }
@@ -577,7 +722,14 @@
             <div>
                 <span class="exam-banner-tag"><?php echo htmlspecialchars($exam_code); ?> &bull; <?php echo htmlspecialchars($exam_category); ?></span>
                 <h1><?php echo htmlspecialchars($exam_title); ?></h1>
-                <p><i class="fa fa-calendar"></i> <?php echo htmlspecialchars($exam_date_label); ?> &nbsp;&bull;&nbsp; <?php echo htmlspecialchars($exam_mode_label); ?> &nbsp;&bull;&nbsp; <?php echo htmlspecialchars($fee_label); ?></p>
+                <div class="exam-banner-meta">
+                    <span class="exam-date-pill">
+                        <i class="fa fa-calendar"></i>
+                        Exam Date: <?php echo htmlspecialchars($exam_date_label); ?>
+                    </span>
+                    <span class="exam-meta-chip"><i class="fa fa-desktop"></i> <?php echo htmlspecialchars($exam_mode_label); ?></span>
+                    <span class="exam-meta-chip"><i class="fa fa-ticket"></i> <?php echo htmlspecialchars($fee_label); ?></span>
+                </div>
             </div>
             <?php if ($countdown_target_iso !== '' && empty($registration_closed)) { ?>
                 <div class="reg-timer-wrap" id="regTimerBox">
@@ -596,38 +748,72 @@
             <?php } ?>
         </div>
 
-        <!-- Result Declaration & How to Check Result -->
+        <!-- Highlighted Exam Schedule + Result Declaration -->
         <?php $is_result_declared = !empty($selected_exam['result_status_published']) && (int)$selected_exam['result_status_published'] === 1; ?>
-        <div class="result-highlight-card <?php echo $is_result_declared ? 'is-declared' : ''; ?>">
-            <div class="result-highlight-left">
-                <span class="result-badge">
-                    <i class="fa <?php echo $is_result_declared ? 'fa-check-circle' : 'fa-bullhorn'; ?>"></i>
-                    <?php echo $is_result_declared ? 'Result Declared' : 'Result Declaration'; ?>
-                </span>
-                <div class="result-highlight-title">
-                    <?php if ($is_result_declared) { ?>
-                        Results are now live for <?php echo htmlspecialchars($exam_title); ?>!
-                    <?php } elseif ($result_date_label !== '') { ?>
-                        Result Declaration Date: <?php echo htmlspecialchars($result_date_label); ?>
-                    <?php } else { ?>
-                        Result Declaration &amp; How to Check Your Result
-                    <?php } ?>
+        <div class="highlights-grid">
+            <!-- Exam Date & Schedule Highlight -->
+            <div class="highlight-card exam-date-card">
+                <div>
+                    <span class="exam-date-badge"><i class="fa fa-calendar-check-o"></i> Exam Date &amp; Schedule</span>
+                    <div class="exam-date-big"><?php echo htmlspecialchars($exam_date_label); ?></div>
+                    <div class="exam-date-sub">
+                        <?php if ($duration_label !== '') { ?>
+                            <span><i class="fa fa-hourglass-half"></i> <?php echo htmlspecialchars($duration_label); ?></span>
+                        <?php } ?>
+                        <?php if ($reg_close_label !== '') { ?>
+                            <span><i class="fa fa-clock-o"></i> Reg. Closes: <?php echo htmlspecialchars($reg_close_label); ?></span>
+                        <?php } ?>
+                        <?php if ($admit_release_label !== '') { ?>
+                            <span><i class="fa fa-id-card-o"></i> Admit Card: <?php echo htmlspecialchars($admit_release_label); ?></span>
+                        <?php } ?>
+                    </div>
                 </div>
-                <p class="result-highlight-steps">
-                    <strong>How to Check:</strong> Open the <strong>Student Portal</strong> &rarr; Log in with your <strong>Roll Number or Registered Mobile Number</strong> &amp; <strong>4-digit PIN</strong> &rarr; View your <strong>Scorecard, Rank &amp; Scholarship Status</strong>.
-                </p>
+                <div style="font-size: 12.5px; color: #334155;">
+                    <i class="fa fa-map-marker" style="color: #0F4C81;"></i> <strong>Venue:</strong> <?php echo htmlspecialchars($exam_center); ?>
+                </div>
             </div>
-            <a href="<?php echo site_url('scholarshipregister/portal'); ?>" class="btn-check-result">
-                <i class="fa fa-trophy"></i> <?php echo $is_result_declared ? 'Check Result Now' : 'Student Result Portal'; ?> <i class="fa fa-arrow-right"></i>
-            </a>
+
+            <!-- Result Declaration & How to Check Result -->
+            <div class="highlight-card result-highlight-card <?php echo $is_result_declared ? 'is-declared' : ''; ?>">
+                <div class="result-highlight-top">
+                    <div class="result-highlight-left">
+                        <span class="result-badge">
+                            <i class="fa <?php echo $is_result_declared ? 'fa-check-circle' : 'fa-bullhorn'; ?>"></i>
+                            <?php echo $is_result_declared ? 'Result Declared' : 'Result Declaration'; ?>
+                        </span>
+                        <div class="result-highlight-title">
+                            <?php if ($is_result_declared) { ?>
+                                Results are now live for <?php echo htmlspecialchars($exam_title); ?>!
+                            <?php } elseif ($result_date_label !== '') { ?>
+                                Result Date: <?php echo htmlspecialchars($result_date_label); ?>
+                            <?php } else { ?>
+                                Result Declaration &amp; How to Check
+                            <?php } ?>
+                        </div>
+                        <p class="result-highlight-steps">
+                            <strong>How to Check:</strong> Open <strong>Student Portal</strong> &rarr; Log in with <strong>Roll No. or Mobile</strong> &amp; <strong>4-digit PIN</strong> &rarr; View <strong>Scorecard &amp; Rank</strong>.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <a href="<?php echo site_url('scholarshipregister/portal'); ?>" class="btn-check-result">
+                        <i class="fa fa-trophy"></i> <?php echo $is_result_declared ? 'Check Result Now' : 'Student Result Portal'; ?> <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div class="row">
             <!-- Registration Form (First on Mobile, Left on Desktop) -->
             <div class="col-md-7">
                 <div class="card-box" id="register">
-                    <h2 class="card-title">Student Registration Form</h2>
-                    <p class="card-subtitle">Fill in the details below to generate your Roll Number and Admit Card immediately.</p>
+                    <div class="form-header-row">
+                        <div>
+                            <h2 class="card-title">Student Registration Form</h2>
+                            <p class="card-subtitle">Fill in your details below to generate your Roll Number and Admit Card immediately.</p>
+                        </div>
+                        <span class="instant-badge"><i class="fa fa-bolt"></i> Instant Roll No.</span>
+                    </div>
 
                     <?php if (isset($registration_closed) && $registration_closed) { ?>
                         <div class="alert alert-danger text-center" style="border-radius: 10px; padding: 20px;">
@@ -660,13 +846,13 @@
                                 <div class="col-sm-6">
                                     <div class="form-group">
                                         <label class="field-label" for="form_candidate_name">Student Full Name <span class="req">*</span></label>
-                                        <input type="text" id="form_candidate_name" name="candidate_name" class="field-input" placeholder="Enter student full name" required>
+                                        <input type="text" id="form_candidate_name" name="candidate_name" class="field-input" placeholder="Enter student full name" autocomplete="name" enterkeyhint="next" required>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="form-group">
                                         <label class="field-label" for="form_father_name">Father's Name <span class="req">*</span></label>
-                                        <input type="text" id="form_father_name" name="father_name" class="field-input" placeholder="Enter father's name" required>
+                                        <input type="text" id="form_father_name" name="father_name" class="field-input" placeholder="Enter father's name" enterkeyhint="next" required>
                                     </div>
                                 </div>
                             </div>
@@ -675,7 +861,8 @@
                                 <div class="col-sm-6">
                                     <div class="form-group">
                                         <label class="field-label" for="form_candidate_mobile">Mobile Number (WhatsApp) <span class="req">*</span></label>
-                                        <input type="tel" id="form_candidate_mobile" name="mobile" inputmode="numeric" maxlength="10" pattern="\d{10}" class="field-input" placeholder="10-digit mobile number" required>
+                                        <input type="tel" id="form_candidate_mobile" name="mobile" inputmode="numeric" maxlength="10" pattern="\d{10}" class="field-input" placeholder="10-digit mobile number" autocomplete="tel-national" enterkeyhint="next" aria-describedby="mobile-hint" required>
+                                        <span id="mobile-hint" class="field-hint">Used for Roll No., Admit Card &amp; Result alerts.</span>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
@@ -737,7 +924,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn-submit">
+                            <button type="submit" class="btn-submit" id="submitRegBtn">
                                 <i class="fa fa-check-circle"></i> Submit Registration
                             </button>
                         </form>
@@ -871,37 +1058,37 @@
                 <div class="card-box">
                     <h3 class="card-title" style="font-size: 16px; margin-bottom: 12px;">Quick FAQs</h3>
                     <div class="faq-item open">
-                        <div class="faq-q" onclick="$(this).parent().toggleClass('open');">
+                        <button type="button" class="faq-q" aria-expanded="true" onclick="var p=$(this).parent(); p.toggleClass('open'); $(this).attr('aria-expanded', p.hasClass('open'));">
                             <span>Who can apply for this exam?</span>
                             <i class="fa fa-chevron-down"></i>
-                        </div>
+                        </button>
                         <div class="faq-a">
                             Students currently studying in Classes 5th to 11th in any Government or Private school (CBSE, RBSE, or ICSE) can apply.
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-q" onclick="$(this).parent().toggleClass('open');">
+                        <button type="button" class="faq-q" aria-expanded="false" onclick="var p=$(this).parent(); p.toggleClass('open'); $(this).attr('aria-expanded', p.hasClass('open'));">
                             <span>What is the syllabus and paper pattern?</span>
                             <i class="fa fa-chevron-down"></i>
-                        </div>
+                        </button>
                         <div class="faq-a">
                             Questions are based on NCERT textbooks of your current class (Science, Maths, and Mental Ability). Both English and Hindi medium papers are available.
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-q" onclick="$(this).parent().toggleClass('open');">
+                        <button type="button" class="faq-q" aria-expanded="false" onclick="var p=$(this).parent(); p.toggleClass('open'); $(this).attr('aria-expanded', p.hasClass('open'));">
                             <span>How do I get my Admit Card?</span>
                             <i class="fa fa-chevron-down"></i>
-                        </div>
+                        </button>
                         <div class="faq-a">
                             Your Roll Number is generated right after submitting the form. You can also log in anytime via the Student Portal using your Roll Number and PIN.
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-q" onclick="$(this).parent().toggleClass('open');">
+                        <button type="button" class="faq-q" aria-expanded="false" onclick="var p=$(this).parent(); p.toggleClass('open'); $(this).attr('aria-expanded', p.hasClass('open'));">
                             <span>When will the result be declared &amp; how to check it?</span>
                             <i class="fa fa-chevron-down"></i>
-                        </div>
+                        </button>
                         <div class="faq-a">
                             <?php if ($is_result_declared) { ?>
                                 Results for <?php echo htmlspecialchars($exam_title); ?> have been declared.
@@ -939,6 +1126,13 @@
                 class_id: $('#form_class_id').val() || ''
             });
         }
+    });
+    $('#scholarship_register_form').on('submit', function() {
+        if (this.checkValidity && !this.checkValidity()) {
+            return;
+        }
+        var btn = $('#submitRegBtn');
+        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting Registration...');
     });
     var targetIso = '<?php echo htmlspecialchars($countdown_target_iso); ?>';
     if (targetIso) {
