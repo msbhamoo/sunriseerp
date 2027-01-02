@@ -92,6 +92,33 @@
     </div>
 </section>
 
+<section class="sr-section sr-section-alt">
+    <div class="sr-container">
+        <div class="sr-section-head">
+            <div class="sr-kicker"><i class="fa fa-trophy"></i> Verified Pride</div>
+            <h2>Recent Honours &amp; Milestones</h2>
+            <p>A reflection of dedicated educators, supportive parents, and hardworking students.</p>
+        </div>
+        <div class="sr-grid-3">
+            <div class="sr-card">
+                <div class="sr-card-icon"><i class="fa fa-balance-scale"></i></div>
+                <h3>CLAT 2027 Excellence</h3>
+                <p>Kavita Doot (108/120, AIR 799, OBC 103), Karishma Mew (AIR SC 289), and five more qualifiers alongside Class XII.</p>
+            </div>
+            <div class="sr-card">
+                <div class="sr-card-icon"><i class="fa fa-rocket"></i></div>
+                <h3>State-Level Innovation</h3>
+                <p>Team VOLTGUARD won &#8377;25,000 at Sikar District and qualified for State for the 2nd consecutive year; DOIT&amp;C Block 1st winners.</p>
+            </div>
+            <div class="sr-card">
+                <div class="sr-card-icon"><i class="fa fa-shield"></i></div>
+                <h3>State Toppers &amp; Defence</h3>
+                <p>Shweta (Class XI) secured All Rajasthan 1st Rank in Sarvodaya 2026; 2020 alumnus Omprakash Thalor selected as ICG Asst. Commandant.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="sr-cta-band">
     <div class="sr-container">
         <h2>Experience the Sunrise Campus in Person</h2>

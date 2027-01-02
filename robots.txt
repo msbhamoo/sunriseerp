@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /site/
+Disallow: /studentfee/
+Disallow: /api/
+
+Sitemap: https://sunriseschool.in/sitemap.xml

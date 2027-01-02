@@ -8,10 +8,11 @@
         $sr_is_home     = isset($sr_is_home) ? (bool) $sr_is_home : (!empty($page['is_homepage']));
         $sr_fullbleed   = !empty($sr_fullbleed) || $sr_is_home;
         $sr_page_title  = !empty($page['title']) ? $page['title'] : $sr_school_name;
-        if ($sr_is_home || stripos($sr_page_title, 'sunrise') === false) {
-            $sr_doc_title = $sr_is_home
-                ? $sr_school_name . ', Nechhwa, Sikar | Best CBSE English Medium School'
-                : $sr_page_title . ' | ' . $sr_school_name;
+        if ($sr_is_home) {
+            $sr_suffix = (stripos($sr_school_name, 'nechhwa') !== false) ? ', Sikar' : ', Nechhwa, Sikar';
+            $sr_doc_title = $sr_school_name . $sr_suffix . ' | Best CBSE English Medium School';
+        } elseif (stripos($sr_page_title, 'sunrise') === false) {
+            $sr_doc_title = $sr_page_title . ' | ' . $sr_school_name;
         } else {
             $sr_doc_title = $sr_page_title;
         }
@@ -22,7 +23,7 @@
             ? $page['meta_keyword']
             : 'Sunrise International Public School Nechhwa, best CBSE school in Nechhwa, top school in Sikar, English medium school Nechhwa, CBSE admission 2027-28 Sikar, Sunrise Education Group';
         $sr_canonical = current_url();
-        $sr_og_image  = base_url('backend/themes/default/images/sunrise/hero-campus.jpg');
+        $sr_og_image  = base_url('backend/themes/default/images/sunrise/opt/og-sunrise-nechhwa.jpg');
         ?>
         <title><?php echo htmlspecialchars($sr_doc_title, ENT_QUOTES, 'UTF-8'); ?></title>
         <meta name="title" content="<?php echo htmlspecialchars(!empty($page['meta_title']) ? $page['meta_title'] : $sr_doc_title, ENT_QUOTES, 'UTF-8'); ?>">
@@ -79,7 +80,7 @@
         <link href="<?php echo $base_assets_url; ?>css/owl.carousel.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/font-awesome.min.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/style.css" rel="stylesheet">
-        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.2" rel="stylesheet">
+        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.3" rel="stylesheet">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/dist/css/ss-print.css">
         <link rel="stylesheet" href="<?php echo $base_assets_url; ?>datepicker/bootstrap-datepicker3.css"/>
         <script src="<?php echo base_url(); ?>backend/dist/js/moment.min.js"></script>

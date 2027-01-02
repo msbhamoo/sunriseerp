@@ -4452,6 +4452,47 @@ footer.sr-footer {
   color: var(--sr-amber);
 }
 
+/* ---------- Sticky Mobile Quick Action Bar (phones only) ---------- */
+.sr-mobile-action-bar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1150;
+  background: #ffffff;
+  border-top: 1px solid var(--sr-border);
+  box-shadow: 0 -8px 26px rgba(11, 26, 92, 0.14);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sr-mab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 12px;
+  font-family: var(--sr-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.sr-mab-call  { background: #eef2ff; color: var(--sr-navy) !important; border: 1px solid #c7d2fe; }
+.sr-mab-wa    { background: #25d366; color: #ffffff !important; }
+.sr-mab-apply { background: var(--sr-crimson); color: #ffffff !important; }
+
+@media (max-width: 768px) {
+  .sr-mobile-action-bar { display: grid; }
+  body.sr-body { padding-bottom: 72px; }
+  .bootom-whatsapp { display: none !important; }
+  .sr-footer .scrollToTop { bottom: 82px; right: 14px; }
+}
+
 /* ---------- Floating Scroll To Top & WhatsApp (Stacked cleanly, zero overlap) ---------- */
 .bootom-whatsapp {
   position: fixed !important;

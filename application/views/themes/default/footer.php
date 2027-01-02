@@ -25,7 +25,7 @@ $sr_footer_text = !empty($front_setting->footer_text)
         <div class="sr-footer-grid">
             <div class="sr-footer-brand">
                 <a class="sr-brand" href="<?php echo base_url(); ?>" style="padding:0;">
-                    <img src="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png'); ?>" alt="<?php echo htmlspecialchars($sr_school_name, ENT_QUOTES, 'UTF-8'); ?>" style="background:#fff;border-radius:50%;padding:4px;"/>
+                    <img src="<?php echo base_url('backend/themes/default/images/sunrise/opt/logo-160.png'); ?>" alt="<?php echo htmlspecialchars($sr_school_name, ENT_QUOTES, 'UTF-8'); ?>" style="background:#fff;border-radius:50%;padding:4px;"/>
                     <span class="sr-brand-text">
                         <span class="sr-brand-name" style="color:#fff;">Sunrise School, Nechhwa</span>
                         <span class="sr-brand-sub" style="color:#facc15;">ESTD. 2009 &bull; Continuous Learning</span>
@@ -121,6 +121,19 @@ $sr_footer_text = !empty($front_setting->footer_text)
     </div>
     <a class="scrollToTop" href="#" aria-label="Scroll back to top"><i class="fa fa-angle-up"></i></a>
 </footer>
+
+<!-- Sticky Mobile Quick Action Bar (phones only) -->
+<nav class="sr-mobile-action-bar" aria-label="Quick contact actions">
+    <a href="tel:<?php echo htmlspecialchars($sr_phone_tel, ENT_QUOTES, 'UTF-8'); ?>" class="sr-mab-btn sr-mab-call">
+        <i class="fa fa-phone"></i><span>Call</span>
+    </a>
+    <a href="https://wa.me/919828512821" target="_blank" rel="noopener" class="sr-mab-btn sr-mab-wa">
+        <i class="fa fa-whatsapp"></i><span>WhatsApp</span>
+    </a>
+    <a href="<?php echo site_url('online_admission'); ?>" class="sr-mab-btn sr-mab-apply">
+        <i class="fa fa-pencil-square-o"></i><span>Apply Now</span>
+    </a>
+</nav>
 
 <?php if (!empty($setting_data[0]['front_side_whatsapp'])) {
     $waurl  = 'https://wa.me/';

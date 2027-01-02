@@ -9,23 +9,25 @@
     <meta property="og:title" content="<?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Scholarship Exam Registration'; ?>">
     <meta property="og:description" content="Apply online for <?php echo isset($selected_exam['title']) ? htmlspecialchars($selected_exam['title']) : 'Sunrise Scholarship Exam'; ?> (<?php echo isset($selected_exam['exam_code']) ? htmlspecialchars($selected_exam['exam_code']) : 'SSAT-2026'; ?>).">
 
+    <link rel="icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/opt/logo-160.png'); ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/opt/logo-160.png'); ?>">
     <link rel="stylesheet" href="<?php echo base_url('backend/bootstrap/css/bootstrap.min.css'); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --primary: #0F4C81;
-            --primary-dark: #0A355C;
-            --primary-soft: #EFF6FF;
-            --accent: #059669;
-            --bg: #F1F5F9;
+            --primary: #0B1A5C;
+            --primary-dark: #060E36;
+            --primary-soft: #EEF2FF;
+            --accent: #D61F1F;
+            --bg: #F5F7FC;
             --surface: #FFFFFF;
-            --border: #E2E8F0;
-            --text: #0F172A;
-            --muted: #64748B;
+            --border: #E1E7F2;
+            --text: #1A2340;
+            --muted: #50607E;
         }
 
         * { box-sizing: border-box; }

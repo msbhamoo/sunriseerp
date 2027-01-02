@@ -1,7 +1,7 @@
 <?php
 $sr_school_name = !empty($school_setting->name) ? $school_setting->name : 'Sunrise Education Group, Nechhwa';
 $sr_active      = isset($active_menu) ? $active_menu : '';
-$sr_logo        = base_url('backend/themes/default/images/sunrise/sunrise-logo.png');
+$sr_logo        = base_url('backend/themes/default/images/sunrise/opt/logo-160.png');
 
 $sr_menu_groups = array(
     array(
