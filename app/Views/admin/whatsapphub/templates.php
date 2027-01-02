@@ -140,17 +140,29 @@
                                 <textarea name="body_text" id="tplBodyInput" class="form-control" rows="5" required placeholder="Dear {{1}}, your Admit Card for {{2}} (Roll No: {{3}}) is ready. Exam Date: {{4}}. Download here: {{5}}" onkeyup="saveBodyCursor(); updateTplModalPreview();" onmouseup="saveBodyCursor()"></textarea>
                                 <div id="tplVarLegend" style="display: none; margin-top: 6px; padding: 6px 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 11.5px; color: #166534;"></div>
                                 <div style="margin-top: 8px; padding: 9px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
                                         <small style="font-weight: 700; color: #334155;"><i class="fa fa-tags text-success"></i> Tap to Insert Variable (auto-numbers <code>{{1}}</code>, <code>{{2}}</code>...)</small>
-                                        <button type="button" class="btn btn-xs btn-link" style="padding: 0; font-size: 11px;" onclick="resetTplVarMap()">Reset Map</button>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <button type="button" class="btn btn-xs btn-success" style="padding: 1px 8px; font-size: 11px;" onclick="insertSchoolSignature()"><i class="fa fa-pencil-square-o"></i> + School Signature Block</button>
+                                            <button type="button" class="btn btn-xs btn-link" style="padding: 0; font-size: 11px;" onclick="resetTplVarMap()">Reset Map</button>
+                                        </div>
                                     </div>
                                     <div id="tplVarChips" style="display: flex; flex-direction: column; gap: 6px;"></div>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label>Footer Text (Optional)</label>
-                                <input type="text" name="footer_text" id="tplFooterInput" class="form-control input-sm" placeholder="e.g. Helpline: 9783200821, 8696512821" onkeyup="updateTplModalPreview()">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                    <label style="margin-bottom: 0;">Footer Text (Optional)</label>
+                                    <small id="tplFooterCounter" class="text-muted">0 / 60 chars</small>
+                                </div>
+                                <input type="text" name="footer_text" id="tplFooterInput" maxlength="60" class="form-control input-sm" placeholder="e.g. Sunrise Education Group | 9783200821" onkeyup="updateTplModalPreview()" onchange="updateTplModalPreview()">
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
+                                    <button type="button" class="btn btn-default btn-xs" style="border-radius: 999px; font-size: 10.5px; padding: 2px 8px;" onclick="setFooterPreset('Sunrise Education Group | 9783200821')">Sunrise Education Group | 9783200821</button>
+                                    <button type="button" class="btn btn-default btn-xs" style="border-radius: 999px; font-size: 10.5px; padding: 2px 8px;" onclick="setFooterPreset('Admission Office: 9783200821, 8696512821')">Admission Office</button>
+                                    <button type="button" class="btn btn-default btn-xs" style="border-radius: 999px; font-size: 10.5px; padding: 2px 8px;" onclick="setFooterPreset('Reception: 9783200821 | sunriseschool.in')">Reception &amp; Website</button>
+                                </div>
+                                <small class="text-muted" style="display: block; margin-top: 4px; font-size: 11px;">Meta allows a single-line footer up to 60 characters. For a multi-line signature (Admission Office, Reception, etc.), use <strong>+ School Signature Block</strong> above.</small>
                             </div>
                         </div>
 
@@ -286,6 +298,25 @@ function insertTplVar(key, label, sample) {
     updateTplModalPreview();
 }
 
+function setFooterPreset(text) {
+    $('#tplFooterInput').val(text);
+    updateTplModalPreview();
+}
+
+function insertSchoolSignature() {
+    var el = document.getElementById('tplBodyInput');
+    if (!el) return;
+    var sig = '\n\nRegards,\nSunrise Education Group\nAdmission Office: 9783200821\nReception: 8696512821\nWebsite: https://sunriseschool.in';
+    var val = el.value || '';
+    if (val.indexOf('Sunrise Education Group\nAdmission Office:') === -1) {
+        el.value = $.trim(val) + sig;
+    }
+    if (!$.trim($('#tplFooterInput').val())) {
+        $('#tplFooterInput').val('Sunrise Education Group | 9783200821');
+    }
+    updateTplModalPreview();
+}
+
 function resetTplVarMap() {
     tplVarMap = {};
     updateTplModalPreview();
@@ -298,48 +329,48 @@ $(document).ready(function() {
 var schoolPresets = {
     fee_reminder: {
         name: 'school_fee_reminder', category: 'UTILITY', header: 'Fee Payment Reminder',
-        body: 'Dear Parent,\nThis is a gentle reminder regarding the pending school fee for {{1}} (Class: {{2}}). Please pay on or before {{3}}.\nPay Online / View Details: {{4}}',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nThis is a gentle reminder regarding the pending school fee for {{1}} (Class: {{2}}). Please pay on or before {{3}}.\nPay Online / View Details: {{4}}\n\nRegards,\nSunrise Education Group\nAdmission Office: 9783200821\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     fee_receipt: {
         name: 'school_fee_receipt', category: 'UTILITY', header: 'Fee Payment Received',
-        body: 'Dear Parent,\nThank you! We have received fee payment of {{1}} for {{2}} (Receipt No: {{3}}) on {{4}}.',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nThank you! We have received fee payment of {{1}} for {{2}} (Receipt No: {{3}}) on {{4}}.\n\nRegards,\nSunrise Education Group\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     admit_card: {
         name: 'exam_admit_card_alert', category: 'UTILITY', header: 'Official Exam Admit Card',
-        body: 'Dear Parent/Student,\nAdmit Card for {{1}} is ready.\nName: {{2}}\nRoll No: {{3}}\nExam Date: {{4}}\nDownload Admit Card: {{5}}',
-        footer: 'Helpline: 9783200821, 8696512821'
+        body: 'Dear Parent/Student,\nAdmit Card for {{1}} is ready.\nName: {{2}}\nRoll No: {{3}}\nExam Date: {{4}}\nDownload Admit Card: {{5}}\n\nRegards,\nSunrise Education Group\nAdmission Office: 9783200821\nReception: 8696512821',
+        footer: 'Admission Office: 9783200821, 8696512821'
     },
     exam_result: {
         name: 'exam_result_published', category: 'UTILITY', header: 'Exam Result Declared',
-        body: 'Dear Parent,\nThe result for {{1}} has been published for {{2}} (Roll No: {{3}}).\nCheck Result: {{4}}',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nThe result for {{1}} has been published for {{2}} (Roll No: {{3}}).\nCheck Result: {{4}}\n\nRegards,\nSunrise Education Group\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     admission_open: {
         name: 'school_admission_open', category: 'MARKETING', header: 'Admissions Open 2026-27',
-        body: 'Dear Parent,\nAdmissions are now open at {{1}} for Nursery to Class XII. Apply online or visit our campus.\nApply Here: {{2}}',
-        footer: 'Call: 9783200821, 8696512821'
+        body: 'Dear Parent,\nAdmissions are now open at {{1}} for Nursery to Class XII. Apply online or visit our campus.\nApply Here: {{2}}\n\nRegards,\nSunrise Education Group\nAdmission Office: 9783200821\nReception: 8696512821',
+        footer: 'Admission Office: 9783200821, 8696512821'
     },
     holiday_notice: {
         name: 'school_holiday_notice', category: 'UTILITY', header: 'Holiday / Vacation Notice',
-        body: 'Dear Parent,\nPlease note that the school will remain closed from {{1}} to {{2}} on account of {{3}}. Regular classes will resume on {{4}}.',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nPlease note that the school will remain closed from {{1}} to {{2}} on account of {{3}}. Regular classes will resume on {{4}}.\n\nRegards,\nSunrise Education Group\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     ptm_invite: {
         name: 'school_ptm_invitation', category: 'UTILITY', header: 'Parent-Teacher Meeting',
-        body: 'Dear Parent,\nYou are invited to the Parent-Teacher Meeting for {{1}} on {{2}} between {{3}} at {{4}}. Your presence is important.',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nYou are invited to the Parent-Teacher Meeting for {{1}} on {{2}} between {{3}} at {{4}}. Your presence is important.\n\nRegards,\nSunrise Education Group\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     absentee_alert: {
         name: 'student_absentee_alert', category: 'UTILITY', header: 'Attendance Alert',
-        body: 'Dear Parent,\nYour ward {{1}} (Class: {{2}}) is marked absent today ({{3}}). Please contact the school office if uninformed.',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\nYour ward {{1}} (Class: {{2}}) is marked absent today ({{3}}). Please contact the school office if uninformed.\n\nRegards,\nSunrise Education Group\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     },
     general_notice: {
         name: 'school_general_notice', category: 'UTILITY', header: 'Important School Notice',
-        body: 'Dear Parent,\n{{1}}\nFor details, please contact the school office or visit {{2}}.',
-        footer: 'Sunrise International Public School'
+        body: 'Dear Parent,\n{{1}}\nFor details, please contact the school office or visit {{2}}.\n\nRegards,\nSunrise Education Group\nAdmission Office: 9783200821\nReception: 8696512821',
+        footer: 'Sunrise Education Group | 9783200821'
     }
 };
 
@@ -370,6 +401,7 @@ function updateTplModalPreview() {
     var h = $.trim($('#tplHeaderInput').val());
     var b = $('#tplBodyInput').val();
     var f = $.trim($('#tplFooterInput').val());
+    $('#tplFooterCounter').text(f.length + ' / 60 chars').toggleClass('text-danger', f.length > 60).toggleClass('text-muted', f.length <= 60);
     $('#pvHeader').text(h).toggle(h !== '');
 
     var previewText = b || 'Your message preview will appear here...';
