@@ -80,7 +80,7 @@
         <link href="<?php echo $base_assets_url; ?>css/owl.carousel.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/font-awesome.min.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/style.css" rel="stylesheet">
-        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.4" rel="stylesheet">
+        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.5" rel="stylesheet">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/dist/css/ss-print.css">
         <link rel="stylesheet" href="<?php echo $base_assets_url; ?>datepicker/bootstrap-datepicker3.css"/>
         <script src="<?php echo base_url(); ?>backend/dist/js/moment.min.js"></script>
@@ -419,6 +419,19 @@
                     revealItems.forEach(function (el) { io.observe(el); });
                 } else {
                     revealItems.forEach(function (el) { el.classList.add('is-visible'); });
+                }
+
+                // CLAT 2027 Auto-scroll Pause / Play toggle
+                var clatMarquee = document.getElementById('srClatMarquee');
+                var clatToggle  = document.getElementById('srClatToggle');
+                if (clatMarquee && clatToggle) {
+                    clatToggle.addEventListener('click', function () {
+                        var paused = clatMarquee.classList.toggle('is-paused');
+                        clatToggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                        clatToggle.innerHTML = paused
+                            ? '<i class="fa fa-play"></i> <span>Play</span>'
+                            : '<i class="fa fa-pause"></i> <span>Pause</span>';
+                    });
                 }
 
                 // Interactive Top Performers Showcase

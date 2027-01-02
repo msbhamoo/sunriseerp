@@ -402,7 +402,7 @@ $sr_faqs = array(
     </div>
 </section>
 
-<!-- HISTORIC CLAT 2027 RESULTS HALL OF FAME -->
+<!-- HISTORIC CLAT 2027 RESULTS HALL OF FAME (Auto-Scrolling Left → Right) -->
 <section class="sr-section sr-section-alt" id="clat-2027">
     <div class="sr-container">
         <div class="sr-section-head sr-reveal">
@@ -411,36 +411,58 @@ $sr_faqs = array(
             <p>Achieved alongside Class XII with just <strong>6 months</strong> of dedicated preparation at Sunrise Education Group, Nechhwa.</p>
         </div>
 
-        <div class="sr-results-grid sr-posters">
-            <?php
-            $clat_achievers = array(
-                array('img' => 'clat-kavita.jpg',   'name' => 'Kavita Doot',    'sub' => '108/120 • AIR 799 • Kushalpura', 'badge' => 'OBC 103'),
-                array('img' => 'clat-karishma.jpg', 'name' => 'Karishma Mew',   'sub' => '99.25/120 • Raj. Cat 35 • Ganeri', 'badge' => 'AIR SC 289'),
-                array('img' => 'clat-mahi.jpg',     'name' => 'Mahi Soni',      'sub' => '76/120 • Salsar, Churu',          'badge' => 'Raj OBC 1105'),
-                array('img' => 'clat-usha.jpg',     'name' => 'Usha',           'sub' => 'Kirdoli Choti, Sikar',            'badge' => 'AIR OBC 3500'),
-                array('img' => 'clat-armeen.jpg',   'name' => 'Armeen Bano',    'sub' => '69.25/120 • Nechhwa, Sikar',      'badge' => 'Raj Gen 3653'),
-                array('img' => 'clat-madhavi.jpg',  'name' => 'Madhavi Sharma', 'sub' => '65.50/120 • Nechhwa, Sikar',      'badge' => 'Raj EWS 3924'),
-            );
-            foreach ($clat_achievers as $idx => $a) {
-                $pUrl = $real_base . $a['img'];
-                $delay = ($idx % 3) + 1;
-                ?>
-                <a href="<?php echo $pUrl; ?>" class="sr-poster-card sr-reveal-scale" data-sr-delay="<?php echo $delay; ?>" data-sr-lightbox="<?php echo $pUrl; ?>" data-sr-caption="<?php echo htmlspecialchars($a['name'] . ' — CLAT 2027 (' . $a['badge'] . ')', ENT_QUOTES, 'UTF-8'); ?>">
-                    <img src="<?php echo $opt_base . str_replace('.jpg', '.webp', $a['img']); ?>" alt="<?php echo htmlspecialchars($a['name'] . ' CLAT 2027 Result', ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
-                    <div class="sr-poster-meta">
-                        <div>
-                            <strong><?php echo htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8'); ?></strong>
-                            <span><?php echo htmlspecialchars($a['sub'], ENT_QUOTES, 'UTF-8'); ?></span>
-                        </div>
-                        <span class="sr-rank-pill"><?php echo htmlspecialchars($a['badge'], ENT_QUOTES, 'UTF-8'); ?></span>
-                    </div>
-                </a>
-            <?php } ?>
+        <div class="sr-clat-stats sr-reveal">
+            <div class="sr-clat-stat"><strong>7</strong><span>CLAT 2027 Selections</span></div>
+            <div class="sr-clat-stat"><strong>108/120</strong><span>Top Score (Kavita)</span></div>
+            <div class="sr-clat-stat"><strong>AIR 799</strong><span>Best All India Rank</span></div>
+            <div class="sr-clat-stat"><strong>6 Mos</strong><span>Prep With Class XII</span></div>
         </div>
 
-        <p style="text-align:center;color:#50607e;font-size:14.5px;margin:22px 0 0;" class="sr-reveal">
-            <strong>Also proud of Ojasvi</strong> &mdash; 99/120 &bull; All India Rank 9517 &bull; Rajasthan Category Rank 239.
-        </p>
+        <div class="sr-clat-toolbar sr-reveal">
+            <span class="sr-clat-hint"><i class="fa fa-hand-pointer-o"></i> Hover to pause &bull; Click any poster to zoom</span>
+            <button type="button" class="sr-clat-toggle" id="srClatToggle" aria-pressed="false">
+                <i class="fa fa-pause"></i> <span>Pause</span>
+            </button>
+        </div>
+    </div>
+
+    <?php
+    $clat_achievers = array(
+        array('img' => 'clat-kavita.jpg',   'name' => 'Kavita Doot',    'sub' => '108/120 • AIR 799 • Kushalpura', 'badge' => 'OBC 103'),
+        array('img' => 'clat-karishma.jpg', 'name' => 'Karishma Mew',   'sub' => '99.25/120 • Raj. Cat 35 • Ganeri', 'badge' => 'AIR SC 289'),
+        array('img' => 'clat-mahi.jpg',     'name' => 'Mahi Soni',      'sub' => '76/120 • Salsar, Churu',          'badge' => 'Raj OBC 1105'),
+        array('img' => 'clat-usha.jpg',     'name' => 'Usha',           'sub' => 'Kirdoli Choti, Sikar',            'badge' => 'AIR OBC 3500'),
+        array('img' => 'clat-armeen.jpg',   'name' => 'Armeen Bano',    'sub' => '69.25/120 • Nechhwa, Sikar',      'badge' => 'Raj Gen 3653'),
+        array('img' => 'clat-madhavi.jpg',  'name' => 'Madhavi Sharma', 'sub' => '65.50/120 • Nechhwa, Sikar',      'badge' => 'Raj EWS 3924'),
+    );
+    ?>
+    <div class="sr-clat-marquee" id="srClatMarquee">
+        <div class="sr-clat-track">
+            <?php for ($sr_loop = 0; $sr_loop < 2; $sr_loop++): ?>
+                <?php foreach ($clat_achievers as $a):
+                    $pUrl = $real_base . $a['img'];
+                    ?>
+                    <a href="<?php echo $pUrl; ?>" class="sr-poster-card sr-clat-card" data-sr-lightbox="<?php echo $pUrl; ?>" data-sr-caption="<?php echo htmlspecialchars($a['name'] . ' — CLAT 2027 (' . $a['badge'] . ')', ENT_QUOTES, 'UTF-8'); ?>" <?php echo $sr_loop === 1 ? 'aria-hidden="true" tabindex="-1"' : ''; ?>>
+                        <span class="sr-clat-zoom"><i class="fa fa-expand"></i> View</span>
+                        <img src="<?php echo $opt_base . str_replace('.jpg', '.webp', $a['img']); ?>" alt="<?php echo htmlspecialchars($a['name'] . ' CLAT 2027 Result', ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+                        <div class="sr-poster-meta">
+                            <div>
+                                <strong><?php echo htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                <span><?php echo htmlspecialchars($a['sub'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                            <span class="sr-rank-pill"><?php echo htmlspecialchars($a['badge'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            <?php endfor; ?>
+        </div>
+    </div>
+
+    <div class="sr-container">
+        <div class="sr-clat-honor sr-reveal">
+            <i class="fa fa-star"></i>
+            <span><strong>Also proud of Ojasvi</strong> &mdash; 99/120 &bull; All India Rank 9517 &bull; Rajasthan Category Rank 239</span>
+        </div>
     </div>
 </section>
 
