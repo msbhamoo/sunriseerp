@@ -6,6 +6,25 @@ use CodeIgniter\Router\RouteCollection;
 $routes->match(['GET', 'POST'], '/', 'WelcomeController::index');
 $routes->get('ci4-status', 'Home::index');
 
+// Front CMS & Public Website Routes (parity with legacy application/config/routes.php)
+$routes->match(['GET', 'POST'], 'frontend', 'WelcomeController::index');
+$routes->match(['GET', 'POST'], 'page/(:any)', 'WelcomeController::page/$1');
+$routes->match(['GET', 'POST'], 'read/(:any)', 'WelcomeController::read/$1');
+$routes->match(['GET', 'POST'], 'online_admission', 'WelcomeController::admission');
+$routes->match(['GET', 'POST'], 'examresult', 'WelcomeController::examresult');
+$routes->match(['GET', 'POST'], 'cbseexam', 'WelcomeController::cbseexam');
+$routes->match(['GET', 'POST'], 'annual_calendar', 'WelcomeController::annual_calendar');
+$routes->match(['GET', 'POST'], 'cbse_disclosure', 'WelcomeController::cbse_disclosure');
+$routes->match(['GET', 'POST'], 'contact-submit', 'WelcomeController::contact_submit');
+$routes->match(['GET', 'POST'], 'download-receipt/(:any)', 'SiteController::download_fee_receipt_token/$1');
+$routes->match(['GET', 'POST'], 'download-marksheet/(:any)', 'SiteController::download_cbseexam_marksheet_token/$1');
+$routes->match(['GET', 'POST'], 'download-exam-marksheet/(:any)', 'SiteController::download_marksheet_token/$1');
+$routes->match(['GET', 'POST'], 'user/resetpassword/(:alpha)/(:any)', 'SiteController::resetpassword/$1/$2');
+$routes->match(['GET', 'POST'], 'admin/resetpassword/(:any)', 'SiteController::admin_resetpassword/$1');
+$routes->get('theme.css', 'ThemeController::css');
+$routes->get('fronttheme.css', 'FrontThemeController::css');
+$routes->match(['GET', 'POST'], 'cron/(:any)', 'CronController::index/$1');
+
 $routes->group('api/v2', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
     // Classes & Sections
     $routes->get('classes', 'StudentController::classes');
@@ -125,6 +144,7 @@ $routes->get('ssat', 'ScholarshipregisterController::go');
 
 // Public Privacy Policy & Data Deletion page (used by Meta App Settings)
 $routes->get('privacy-policy', 'PrivacyPolicyController::index');
+$routes->get('terms-of-service', 'TermsOfServiceController::index');
 
 // Official Meta WhatsApp Cloud API Webhook & Admin Hub
 $routes->match(['GET', 'POST'], 'whatsappwebhook', 'WhatsappwebhookController::index');
