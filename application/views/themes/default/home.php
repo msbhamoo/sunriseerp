@@ -760,7 +760,7 @@ $sr_faqs = array(
 </section>
 
 <!-- PARENT TESTIMONIALS -->
-<section class="sr-section">
+<section class="sr-section sr-quotes-band">
     <div class="sr-container">
         <div class="sr-section-head sr-reveal">
             <div class="sr-kicker"><i class="fa fa-comments-o"></i> Parent Voices</div>
@@ -768,7 +768,8 @@ $sr_faqs = array(
             <p>Hear what parents appreciate most about their children&rsquo;s journey at Sunrise.</p>
         </div>
         <div class="sr-grid-3">
-            <article class="sr-quote-card sr-reveal" data-sr-delay="1">
+            <article class="sr-quote-v2 sr-reveal" data-sr-delay="1">
+                <span class="sr-quote-mark" aria-hidden="true">&ldquo;</span>
                 <div class="sr-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                 <p>&ldquo;The discipline, personal attention, and regular updates from teachers give us complete peace of mind. Our child has grown remarkably confident in both studies and spoken English.&rdquo;</p>
                 <div class="sr-author">
@@ -776,7 +777,8 @@ $sr_faqs = array(
                     <div><strong>R. Shekhawat</strong><span>Parent, Class VIII</span></div>
                 </div>
             </article>
-            <article class="sr-quote-card sr-reveal" data-sr-delay="2">
+            <article class="sr-quote-v2 sr-reveal" data-sr-delay="2">
+                <span class="sr-quote-mark" aria-hidden="true">&ldquo;</span>
                 <div class="sr-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                 <p>&ldquo;Excellent balance of CBSE academics, labs, and co-curricular activities. The school transport is punctual and safe, and teachers are genuinely approachable.&rdquo;</p>
                 <div class="sr-author">
@@ -784,7 +786,8 @@ $sr_faqs = array(
                     <div><strong>S. Agarwal</strong><span>Parent, Class V</span></div>
                 </div>
             </article>
-            <article class="sr-quote-card sr-reveal" data-sr-delay="3">
+            <article class="sr-quote-v2 sr-reveal" data-sr-delay="3">
+                <span class="sr-quote-mark" aria-hidden="true">&ldquo;</span>
                 <div class="sr-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                 <p>&ldquo;One of the best environments in Nechhwa for foundational growth. My daughter loves participating in science exhibitions, sports, and art sessions every term.&rdquo;</p>
                 <div class="sr-author">
@@ -796,35 +799,40 @@ $sr_faqs = array(
     </div>
 </section>
 
-<!-- ADMISSION PROCESS -->
+<!-- ADMISSION PROCESS (Connected Stepper Timeline) -->
 <section class="sr-section sr-section-alt">
     <div class="sr-container">
-        <div class="sr-section-head sr-reveal">
+        <div class="sr-section-head sr-reveal" style="margin-bottom:58px;">
             <div class="sr-kicker"><i class="fa fa-list-ol"></i> Easy Onboarding</div>
             <h2>Simple 4-Step Admission Process</h2>
             <p>Start your child&rsquo;s academic journey at Sunrise in a few straightforward steps.</p>
         </div>
-        <div class="sr-grid-4">
-            <div class="sr-step-card sr-reveal" data-sr-delay="1">
-                <div class="sr-step-num">1</div>
+        <div class="sr-stepper">
+            <div class="sr-step-v2 sr-reveal" data-sr-delay="1">
+                <div class="sr-step-node">1</div>
                 <h3>Enquiry</h3>
                 <p>Submit an online enquiry, call our admission desk, or visit the campus for guidance.</p>
             </div>
-            <div class="sr-step-card sr-reveal" data-sr-delay="2">
-                <div class="sr-step-num">2</div>
+            <div class="sr-step-v2 sr-reveal" data-sr-delay="2">
+                <div class="sr-step-node">2</div>
                 <h3>Registration</h3>
                 <p>Complete the online admission form with basic student and parent details.</p>
             </div>
-            <div class="sr-step-card sr-reveal" data-sr-delay="3">
-                <div class="sr-step-num">3</div>
+            <div class="sr-step-v2 sr-reveal" data-sr-delay="3">
+                <div class="sr-step-node">3</div>
                 <h3>Interaction</h3>
                 <p>Attend a friendly student interaction or campus tour with our academic counselor.</p>
             </div>
-            <div class="sr-step-card sr-reveal" data-sr-delay="4">
-                <div class="sr-step-num">4</div>
+            <div class="sr-step-v2 sr-reveal" data-sr-delay="4">
+                <div class="sr-step-node">4</div>
                 <h3>Enrollment</h3>
                 <p>Verify documents, complete fee formalities, and receive your welcome kit.</p>
             </div>
+        </div>
+        <div style="text-align:center;margin-top:34px;" class="sr-reveal">
+            <a href="<?php echo site_url('online_admission'); ?>" class="sr-btn sr-btn-crimson">
+                Start Online Admission 2027&ndash;28 <i class="fa fa-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
@@ -898,15 +906,16 @@ $sr_home_ld = array(
 <script type="application/ld+json"><?php echo json_encode($sr_home_ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
 
 <!-- BOTTOM CTA BAND -->
-<section class="sr-cta-band sr-reveal">
+<section class="sr-cta-v2 sr-reveal">
     <div class="sr-container">
+        <img class="sr-cta-v2-crest" src="<?php echo $opt_base; ?>logo-160.png" alt="Sunrise School Crest" loading="lazy">
         <h2>Ready to Secure Your Child&rsquo;s Future?</h2>
         <p>Join the Sunrise family today and give your child the foundation of strong CBSE academics, discipline, and joyful learning in Nechhwa, Sikar.</p>
         <div class="sr-btn-group">
-            <a href="<?php echo site_url('online_admission'); ?>" class="sr-btn sr-btn-navy">
-                <i class="fa fa-pencil-square-o"></i> Start Online Admission
+            <a href="<?php echo site_url('online_admission'); ?>" class="sr-btn sr-cta-gold">
+                <i class="fa fa-pencil-square-o"></i> Start Online Admission 2027&ndash;28
             </a>
-            <a href="tel:<?php echo htmlspecialchars($sr_phone_tel, ENT_QUOTES, 'UTF-8'); ?>" class="sr-btn sr-cta-outline-dark">
+            <a href="tel:<?php echo htmlspecialchars($sr_phone_tel, ENT_QUOTES, 'UTF-8'); ?>" class="sr-btn sr-btn-outline-light">
                 <i class="fa fa-phone"></i> Call <?php echo htmlspecialchars($sr_phone_clean, ENT_QUOTES, 'UTF-8'); ?>
             </a>
         </div>
