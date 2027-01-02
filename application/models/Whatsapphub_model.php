@@ -269,6 +269,13 @@ class Whatsapphub_model extends MY_Model
                 } elseif (strpos((string) ($exists['access_permissions'] ?? ''), 'whatsapp_hub_overview') === false || empty($exists['activate_controller'])) {
                     $this->db->where('id', $exists['id'])->update('sidebar_sub_menus', $subData);
                 }
+
+                // Hide legacy WhatsApp sidebar menus (replaced by WhatsApp Hub)
+                $this->db->where_in('url', array(
+                    'admin/mailsms/compose_whatsapp',
+                    'admin/mailsms/whatsapp_template',
+                    'admin/mailsms/whatsapp_log',
+                ))->update('sidebar_sub_menus', array('is_active' => 0));
             }
         }
     }
