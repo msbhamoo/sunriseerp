@@ -328,17 +328,27 @@ header.sr-header {
   background: var(--sr-surface-alt);
 }
 
-/* Mobile Nav Panel (never clips items) */
+/* Mobile Nav Panel (scrollable, never clips items) */
 .sr-mobile-nav {
   display: none;
   background: var(--sr-white);
   border-top: 1px solid var(--sr-border);
   box-shadow: var(--sr-shadow-md);
-  padding: 12px 20px 20px;
+  padding: 12px 20px 24px;
 }
 
 .sr-mobile-nav.is-open {
   display: block;
+  max-height: calc(100vh - 76px);
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 96px;
+}
+
+body.sr-menu-open {
+  overflow: hidden;
 }
 
 .sr-mobile-nav ul {

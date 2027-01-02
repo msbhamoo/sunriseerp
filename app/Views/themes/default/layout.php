@@ -80,7 +80,7 @@
         <link href="<?php echo $base_assets_url; ?>css/owl.carousel.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/font-awesome.min.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/style.css" rel="stylesheet">
-        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.3" rel="stylesheet">
+        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.4" rel="stylesheet">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/dist/css/ss-print.css">
         <link rel="stylesheet" href="<?php echo $base_assets_url; ?>datepicker/bootstrap-datepicker3.css"/>
         <script src="<?php echo base_url(); ?>backend/dist/js/moment.min.js"></script>
@@ -324,6 +324,7 @@
                         var isOpen = panel.classList.toggle('is-open');
                         toggle.classList.toggle('is-open', isOpen);
                         toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                        document.body.classList.toggle('sr-menu-open', isOpen);
                     });
                 }
 
