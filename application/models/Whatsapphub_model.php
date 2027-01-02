@@ -441,7 +441,7 @@ class Whatsapphub_model extends MY_Model
         return array('ok' => true, 'synced' => $synced);
     }
 
-    public function createMetaTemplate($name, $category, $language, $headerText, $bodyText, $footerText = '')
+    public function createMetaTemplate($name, $category, $language, $headerText, $bodyText, $footerText = '', $bodyExamples = array())
     {
         $settings = $this->getSettings();
         $wabaId = trim((string) ($settings['waba_id'] ?? ''));
@@ -451,35 +451,60 @@ class Whatsapphub_model extends MY_Model
 
         $cleanName = strtolower(preg_replace('/[^a-z0-9_]+/', '_', trim((string) $name)));
         $cleanName = trim($cleanName, '_');
+        $bodyClean = trim((string) $bodyText);
+        $headerClean = trim((string) $headerText);
+        $footerClean = trim((string) $footerText);
+
+        // Catch accidental non-numeric placeholders like {{name}}
+        if (preg_match('/\{\{\s*[a-zA-Z_][a-zA-Z0-9_]*\s*\}\}/', $bodyClean)) {
+            return array('ok' => false, 'error' => 'Meta requires numbered variables like {{1}}, {{2}}, {{3}} (not named variables like {{name}}). Please use the Tap to Insert Variable buttons.');
+        }
 
         $components = array();
-        if (trim((string) $headerText) !== '') {
-            $components[] = array(
+        if ($headerClean !== '') {
+            $headerComp = array(
                 'type' => 'HEADER',
                 'format' => 'TEXT',
-                'text' => trim((string) $headerText),
+                'text' => $headerClean,
             );
+            if (preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $headerClean, $hMatches) && !empty($hMatches[1])) {
+                $hMax = max(array_map('intval', $hMatches[1]));
+                $hSamples = array();
+                for ($i = 1; $i <= $hMax; $i++) {
+                    $hSamples[] = 'Sunrise';
+                }
+                $headerComp['example'] = array('header_text' => $hSamples);
+            }
+            $components[] = $headerComp;
         }
 
         $bodyComp = array(
             'type' => 'BODY',
-            'text' => trim((string) $bodyText),
+            'text' => $bodyClean,
         );
-        preg_match_all('/\{\{(\d+)\}\}/', $bodyText, $matches);
+        preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $bodyClean, $matches);
         $varCount = !empty($matches[1]) ? max(array_map('intval', $matches[1])) : 0;
         if ($varCount > 0) {
             $examples = array();
             for ($i = 1; $i <= $varCount; $i++) {
-                $examples[] = 'Sample_' . $i;
+                $ex = '';
+                if (is_array($bodyExamples) && isset($bodyExamples[$i - 1]) && trim((string) $bodyExamples[$i - 1]) !== '') {
+                    $ex = trim((string) $bodyExamples[$i - 1]);
+                } elseif (is_array($bodyExamples) && isset($bodyExamples[(string) $i]) && trim((string) $bodyExamples[(string) $i]) !== '') {
+                    $ex = trim((string) $bodyExamples[(string) $i]);
+                } else {
+                    $ex = 'Sample ' . $i;
+                }
+                $examples[] = $ex;
             }
             $bodyComp['example'] = array('body_text' => array($examples));
         }
         $components[] = $bodyComp;
 
-        if (trim((string) $footerText) !== '') {
+        if ($footerClean !== '') {
             $components[] = array(
                 'type' => 'FOOTER',
-                'text' => trim((string) $footerText),
+                'text' => mb_substr(preg_replace('/\s+/', ' ', $footerClean), 0, 60),
             );
         }
 
@@ -492,19 +517,25 @@ class Whatsapphub_model extends MY_Model
 
         $res = $this->graphRequest('POST', $wabaId . '/message_templates', $payload, $settings);
         if ($res['ok']) {
-            $this->db->insert('whatsapp_hub_templates', array(
+            $existing = $this->db->where('name', $cleanName)->where('language', $language ?: 'en')->get('whatsapp_hub_templates')->row_array();
+            $tplRow = array(
                 'meta_template_id' => $res['data']['id'] ?? null,
                 'name' => $cleanName,
                 'language' => $language ?: 'en',
                 'category' => strtoupper($category ?: 'UTILITY'),
                 'status' => strtoupper($res['data']['status'] ?? 'PENDING'),
-                'header_type' => trim((string) $headerText) !== '' ? 'TEXT' : 'NONE',
-                'header_text' => trim((string) $headerText),
-                'body_text' => trim((string) $bodyText),
-                'footer_text' => trim((string) $footerText),
+                'header_type' => $headerClean !== '' ? 'TEXT' : 'NONE',
+                'header_text' => $headerClean,
+                'body_text' => $bodyClean,
+                'footer_text' => $footerClean,
                 'variables_count' => $varCount,
                 'last_synced_at' => date('Y-m-d H:i:s'),
-            ));
+            );
+            if ($existing) {
+                $this->db->where('id', $existing['id'])->update('whatsapp_hub_templates', $tplRow);
+            } else {
+                $this->db->insert('whatsapp_hub_templates', $tplRow);
+            }
         }
         return $res;
     }

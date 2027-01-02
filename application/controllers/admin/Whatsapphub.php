@@ -144,13 +144,14 @@ class Whatsapphub extends Admin_Controller
         $headerText = $this->input->post('header_text');
         $bodyText = $this->input->post('body_text');
         $footerText = $this->input->post('footer_text');
+        $bodyExamples = json_decode((string) $this->input->post('body_examples'), true);
 
         if (trim((string) $name) === '' || trim((string) $bodyText) === '') {
             echo json_encode(array('ok' => false, 'error' => 'Template name and body text are required.'));
             return;
         }
 
-        $res = $this->whatsapphub_model->createMetaTemplate($name, $category, $language, $headerText, $bodyText, $footerText);
+        $res = $this->whatsapphub_model->createMetaTemplate($name, $category, $language, $headerText, $bodyText, $footerText, is_array($bodyExamples) ? $bodyExamples : array());
         header('Content-Type: application/json');
         echo json_encode($res);
     }

@@ -452,8 +452,19 @@ function deleteTemplate(name) {
 
 $('#createTemplateForm').on('submit', function(e) {
     e.preventDefault();
+    var bodyVal = $('#tplBodyInput').val() || '';
+    var maxIdx = 0, m, re = /\{\{\s*(\d+)\s*\}\}/g;
+    while ((m = re.exec(bodyVal)) !== null) {
+        var n = parseInt(m[1], 10);
+        if (n > maxIdx) maxIdx = n;
+    }
+    var examples = [];
+    for (var i = 1; i <= maxIdx; i++) {
+        examples.push((tplVarMap[i] && tplVarMap[i].sample) ? tplVarMap[i].sample : ('Sample ' + i));
+    }
+    var payload = $(this).serialize() + '&body_examples=' + encodeURIComponent(JSON.stringify(examples));
     $('#submitTplBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting...');
-    $.post('<?php echo site_url("admin/whatsapphub/create_template"); ?>', $(this).serialize(), function(res) {
+    $.post('<?php echo site_url("admin/whatsapphub/create_template"); ?>', payload, function(res) {
         if (res.ok) {
             alert('Template submitted to Meta! Status: ' + (res.data && res.data.status ? res.data.status : 'PENDING'));
             location.reload();
