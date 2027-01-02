@@ -105,9 +105,14 @@
                             <textarea id="customPhonesText" class="form-control" rows="4" placeholder="9876543210, Rahul&#10;9123456789, Priya"></textarea>
                         </div>
 
-                        <button type="button" class="btn btn-info btn-sm" onclick="loadAudience()" style="margin-bottom: 14px;">
-                            <i class="fa fa-users"></i> Load Recipients (<span id="recipientCountBadge">0</span> loaded)
-                        </button>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                            <button type="button" class="btn btn-info btn-sm" onclick="loadAudience()">
+                                <i class="fa fa-users"></i> Load Recipients (<span id="recipientCountBadge">0</span> loaded)
+                            </button>
+                            <button type="button" class="btn btn-default btn-sm" id="viewLoadedBtn" onclick="openLoadedContactsModal()" style="display: none;">
+                                <i class="fa fa-eye"></i> View Loaded Contacts
+                            </button>
+                        </div>
 
                         <hr style="margin: 12px 0;">
 
@@ -230,6 +235,42 @@
     </section>
 </div>
 
+<!-- Loaded Contacts Preview Modal -->
+<div class="modal fade" id="loadedContactsModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="border-radius: 10px;">
+            <div class="modal-header" style="background: #0f172a; color: #fff;">
+                <button type="button" class="close" data-dismiss="modal" style="color: #fff;">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-users"></i> Loaded Recipients (<span id="modalLoadedCount">0</span>)</h4>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="loadedContactsSearch" class="form-control input-sm" style="max-width: 300px;" placeholder="Search name, phone, class, roll no..." onkeyup="renderLoadedContactsTable()">
+                    <small class="text-muted">Click <strong>&times;</strong> on any row to remove that recipient before sending.</small>
+                </div>
+                <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+                    <table class="table table-bordered table-striped table-condensed" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px;">#</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Class / Section</th>
+                                <th>Roll / Adm No</th>
+                                <th style="width: 60px;">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loadedContactsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Campaign Logs Modal -->
 <div class="modal fade" id="logsModal" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
@@ -285,7 +326,49 @@ function handleCsvUpload(input) {
 function resetLoadedAudience() {
     loadedContacts = [];
     $('#recipientCountBadge').text('0');
+    $('#viewLoadedBtn').hide();
     updateCostEstimate();
+}
+
+function syncLoadedCountUI() {
+    $('#recipientCountBadge').text(loadedContacts.length);
+    $('#modalLoadedCount').text(loadedContacts.length);
+    $('#viewLoadedBtn').toggle(loadedContacts.length > 0);
+}
+
+function openLoadedContactsModal() {
+    $('#loadedContactsSearch').val('');
+    renderLoadedContactsTable();
+    $('#loadedContactsModal').modal('show');
+}
+
+function renderLoadedContactsTable() {
+    var q = $.trim($('#loadedContactsSearch').val() || '').toLowerCase();
+    var html = '';
+    var shown = 0;
+    $.each(loadedContacts, function(idx, c) {
+        var hay = ((c.name || '') + ' ' + (c.phone || '') + ' ' + (c.class_name || '') + ' ' + (c.roll_no || '')).toLowerCase();
+        if (q && hay.indexOf(q) === -1) return;
+        shown++;
+        html += '<tr>' +
+            '<td>' + shown + '</td>' +
+            '<td>' + $('<div>').text(c.name || '-').html() + '</td>' +
+            '<td><code>' + $('<div>').text(c.phone || '').html() + '</code></td>' +
+            '<td>' + $('<div>').text(c.class_name || '-').html() + '</td>' +
+            '<td>' + $('<div>').text(c.roll_no || '-').html() + '</td>' +
+            '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="removeLoadedContact(' + idx + ')" title="Remove">&times;</button></td>' +
+        '</tr>';
+    });
+    $('#loadedContactsTableBody').html(html || '<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">No matching contacts.</td></tr>');
+    $('#modalLoadedCount').text(loadedContacts.length);
+}
+
+function removeLoadedContact(idx) {
+    if (idx < 0 || idx >= loadedContacts.length) return;
+    loadedContacts.splice(idx, 1);
+    syncLoadedCountUI();
+    renderLoadedContactsTable();
+    updatePreview();
 }
 
 function toggleAudienceOptions() {
@@ -447,7 +530,7 @@ function loadAudience() {
                 roll_no: '', class_name: '', exam_title: '', exam_date: '', exam_center: '', admit_link: ''
             });
         });
-        $('#recipientCountBadge').text(loadedContacts.length);
+        syncLoadedCountUI();
         updatePreview();
         return;
     }
@@ -479,7 +562,7 @@ function loadAudience() {
     $.post('<?php echo site_url("admin/whatsapphub/load_audience"); ?>', payload, function(res) {
         if (res.ok) {
             loadedContacts = res.contacts || [];
-            $('#recipientCountBadge').text(loadedContacts.length);
+            syncLoadedCountUI();
             updatePreview();
         }
     }, 'json');
