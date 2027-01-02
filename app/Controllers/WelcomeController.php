@@ -141,6 +141,11 @@ class WelcomeController extends BaseController
         return $this->dispatchLegacy('Welcome', 'cbse_disclosure', func_get_args());
     }
 
+    public function contact_submit()
+    {
+        return $this->dispatchLegacy('Welcome', 'contact_submit', func_get_args());
+    }
+
     protected function dispatchLegacy(string $controller, string $method, array $params)
     {
         // Set up compatibility environment

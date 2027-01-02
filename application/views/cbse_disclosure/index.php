@@ -3,110 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>APPENDIX - IX | MANDATORY PUBLIC DISCLOSURE</title>
+    <title>CBSE Mandatory Public Disclosure (Appendix - IX) | Sunrise International Public School</title>
+    <link rel="icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png?v=2'); ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png?v=2'); ?>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo base_url(); ?>backend/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?php echo base_url(); ?>backend/font-awesome/css/font-awesome.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0d1117;
-            color: #c9d1d9;
-            padding: 30px 15px;
+        :root {
+            --sr-navy: #0b1a5c;
+            --sr-navy-deep: #060e36;
+            --sr-crimson: #d61f1f;
+            --sr-gold: #facc15;
+            --sr-surface: #f5f7fc;
+            --sr-border: #e1e7f2;
+            --sr-text: #1a2340;
+            --sr-muted: #50607e;
         }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--sr-surface);
+            color: var(--sr-text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: -0.02em;
+        }
+        /* Matching Sunrise Header */
+        .sr-disc-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid var(--sr-border);
+            box-shadow: 0 4px 18px rgba(11, 26, 92, 0.06);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .sr-disc-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .sr-disc-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none !important;
+        }
+        .sr-disc-brand img {
+            height: 46px;
+            width: auto;
+            display: block;
+        }
+        .sr-disc-brand strong {
+            display: block;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--sr-navy);
+            line-height: 1.1;
+        }
+        .sr-disc-brand span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--sr-crimson);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .sr-disc-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sr-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .sr-pill-btn:hover { transform: translateY(-1px); }
+        .sr-pill-outline {
+            border: 1.5px solid var(--sr-navy);
+            color: var(--sr-navy) !important;
+            background: #ffffff;
+        }
+        .sr-pill-navy {
+            background: var(--sr-navy);
+            color: #ffffff !important;
+        }
+        /* Hero Banner */
+        .header-title-box {
+            text-align: center;
+            margin: 32px 0 32px;
+            padding: 40px 24px;
+            background: linear-gradient(125deg, #060e36 0%, #0b1a5c 62%, #19296b 100%);
+            border-radius: 22px;
+            border-bottom: 4px solid var(--sr-crimson);
+            box-shadow: 0 18px 44px rgba(11, 26, 92, 0.16);
+            color: #ffffff;
+        }
+        .header-title-box .label-primary {
+            display: inline-block;
+            background: rgba(250, 204, 21, 0.18);
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            color: var(--sr-gold);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .header-title-box h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--sr-gold);
+            margin: 0 0 8px;
+            letter-spacing: 0.05em;
+        }
+        .header-title-box h1 {
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 8px;
+        }
+        .header-title-box .text-muted {
+            color: rgba(255, 255, 255, 0.82) !important;
+            font-size: 14.5px;
+            margin: 0;
+        }
+        /* Cards & Tables */
         .disclosure-card {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 8px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background-color: #ffffff;
+            border: 1px solid var(--sr-border);
+            border-radius: 18px;
+            margin-bottom: 26px;
+            box-shadow: 0 8px 26px rgba(11, 26, 92, 0.06);
             overflow: hidden;
         }
         .card-header-banner {
-            background: linear-gradient(135deg, #1f2937, #111827);
-            border-bottom: 2px solid #3b82f6;
-            padding: 16px 24px;
+            background: var(--sr-navy);
+            border-bottom: 3px solid var(--sr-crimson);
+            padding: 15px 22px;
         }
         .card-header-banner h3 {
             margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            color: #60a5fa;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: #ffffff;
             text-transform: uppercase;
         }
         .table-custom {
             margin-bottom: 0;
-            color: #d1d5db;
+            color: var(--sr-text);
+            background: #ffffff;
         }
         .table-custom th {
-            background-color: #1f2937;
-            color: #9ca3af;
+            background-color: #f1f5fb;
+            color: var(--sr-navy);
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
-            border-bottom: 1px solid #374151 !important;
-            padding: 12px 16px;
+            letter-spacing: 0.04em;
+            border-bottom: 2px solid var(--sr-border) !important;
+            padding: 13px 18px;
         }
         .table-custom td {
-            border-top: 1px solid #21262d !important;
-            padding: 12px 16px;
+            border-top: 1px solid #edf1f7 !important;
+            padding: 13px 18px;
             vertical-align: middle;
-            font-size: 13px;
+            font-size: 14px;
+            color: var(--sr-text);
+        }
+        .table-custom tbody tr:nth-child(even) td {
+            background-color: #fafbfe;
         }
         .btn-doc {
-            background-color: #1d4ed8;
+            background-color: var(--sr-crimson);
             color: #ffffff !important;
             border: none;
-            border-radius: 6px;
-            padding: 6px 14px;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 12px;
-            font-weight: 500;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.2s;
+            font-weight: 700;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
         }
         .btn-doc:hover {
-            background-color: #2563eb;
-            box-shadow: 0 0 10px rgba(59,130,246,0.5);
+            background-color: #b91c1c;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(214, 31, 31, 0.28);
         }
         .badge-pass {
-            background-color: #065f46;
-            color: #34d399;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-weight: 600;
-        }
-        .header-title-box {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 24px;
-            background: linear-gradient(135deg, #111827, #1f2937);
-            border-radius: 12px;
-            border: 1px solid #374151;
-        }
-        .header-title-box h1 {
-            font-size: 26px;
-            font-weight: 800;
-            color: #f3f4f6;
-            margin-top: 0;
-            margin-bottom: 8px;
-        }
-        .header-title-box h2 {
-            font-size: 20px;
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 4px 12px;
+            border-radius: 999px;
             font-weight: 700;
-            color: #3b82f6;
-            margin: 0;
+            font-size: 12px;
+        }
+        .sr-disc-footer {
+            background: var(--sr-navy-deep);
+            color: rgba(255, 255, 255, 0.78);
+            text-align: center;
+            padding: 22px 16px;
+            margin-top: 40px;
+            font-size: 13px;
+        }
+        .sr-disc-footer a {
+            color: var(--sr-gold);
+            text-decoration: none;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
+    <header class="sr-disc-header">
+        <div class="container">
+            <div class="sr-disc-nav">
+                <a class="sr-disc-brand" href="<?php echo base_url(); ?>">
+                    <img src="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png'); ?>" alt="Sunrise School Crest">
+                    <div>
+                        <strong>SUNRISE</strong>
+                        <span>School, Nechhwa</span>
+                    </div>
+                </a>
+                <div class="sr-disc-actions">
+                    <a href="<?php echo base_url(); ?>" class="sr-pill-btn sr-pill-outline"><i class="fa fa-arrow-left"></i> Back to Website</a>
+                    <a href="<?php echo site_url('online_admission'); ?>" class="sr-pill-btn sr-pill-navy">Apply Online 2027&ndash;28</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
     <div class="container">
         <div class="header-title-box">
-            <span class="label label-primary" style="font-size:12px; padding: 4px 12px;">MANDATORY PUBLIC DISCLOSURE</span>
+            <span class="label label-primary">MANDATORY PUBLIC DISCLOSURE</span>
             <h2>APPENDIX - IX</h2>
             <h1><?php echo isset($disclosure_data['general_info']['school_name']['value']) && !empty($disclosure_data['general_info']['school_name']['value']) ? htmlspecialchars($disclosure_data['general_info']['school_name']['value']) : (isset($sch_setting->name) ? htmlspecialchars($sch_setting->name) : 'Sunrise International Public School'); ?></h1>
-            <p class="text-muted" style="margin-bottom:0;"><?php echo isset($disclosure_data['general_info']['school_address']['value']) ? htmlspecialchars($disclosure_data['general_info']['school_address']['value']) : ''; ?></p>
+            <p class="text-muted" style="margin-bottom:0;"><?php echo isset($disclosure_data['general_info']['school_address']['value']) ? htmlspecialchars($disclosure_data['general_info']['school_address']['value']) : 'Sikar–Salasar Road, Nechhwa, Sikar, Rajasthan'; ?></p>
         </div>
 
         <!-- A: GENERAL INFORMATION -->
@@ -381,5 +539,11 @@
             </table>
         </div>
     </div>
+
+    <footer class="sr-disc-footer">
+        &copy; <?php echo date('Y'); ?> Sunrise International Public School, Nechhwa, Sikar. &nbsp;&bull;&nbsp;
+        <a href="<?php echo base_url(); ?>">Home</a> &nbsp;&bull;&nbsp;
+        <a href="<?php echo site_url('page/contact'); ?>">Contact Us</a>
+    </footer>
 </body>
 </html>

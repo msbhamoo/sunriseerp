@@ -41,7 +41,19 @@ class Welcome extends Front_Controller
             if (!$front_setting) {
                 $this->load->view('errors/error_message');
             } elseif ($this->front_setting->is_active_front_cms) {
-                redirect('page/404-page', 'refresh');
+                $this->output->set_status_header(404);
+                $this->data['active_menu']   = '';
+                $this->data['page_side_bar'] = 0;
+                $this->data['sr_fullbleed']  = true;
+                $this->data['setting_data']  = $this->setting_model->get();
+                $this->data['page']          = array(
+                    'title'            => 'Page Not Found',
+                    'meta_title'       => '404 Page Not Found',
+                    'meta_keyword'     => '',
+                    'meta_description' => 'The requested page could not be found.',
+                    'is_homepage'      => 0,
+                );
+                $this->load_theme('pages/custom_404');
             } else {
                 $this->load->view('errors/error_message');
             }
@@ -59,7 +71,9 @@ class Welcome extends Front_Controller
         $home_page_slug               = $this->data['main_menus'][$first_key]['page_slug'];
         $setting                      = $this->frontcms_setting_model->get();
         $this->data['active_menu']    = $home_page_slug;
-        $this->data['page_side_bar']  = $setting->is_active_sidebar;
+        $this->data['page_side_bar']  = 0;
+        $this->data['sr_is_home']     = true;
+        $this->data['sr_fullbleed']   = true;
         $this->data['cookie_consent'] = $setting->cookie_consent;
         $result                       = $this->cms_program_model->getByCategory($this->banner_content);
         $this->data['page']           = $this->cms_page_model->getBySlug($home_page_slug);
@@ -78,15 +92,89 @@ class Welcome extends Front_Controller
 
     public function page($slug)
     {
+        $clean_slug = strtolower(trim(urldecode($slug)));
+
+        // Built-in professional school subpages (always HTTP 200, SEO-ready, responsive)
+        $custom_pages = array(
+            'about' => array(
+                'view'  => 'pages/custom_about',
+                'title' => 'About Us',
+                'meta'  => 'Learn about Sunrise International Public School, Nechhwa (Sikar) — our vision, mission, principal message, and commitment to holistic CBSE education.',
+            ),
+            'academics' => array(
+                'view'  => 'pages/custom_academics',
+                'title' => 'Academics & CBSE Curriculum',
+                'meta'  => 'Explore Pre-Primary, Primary, Middle Pre-Foundation, Secondary, and Senior Secondary CBSE programs at Sunrise International Public School, Nechhwa.',
+            ),
+            'admission' => array(
+                'view'  => 'pages/custom_admission',
+                'title' => 'Admissions 2027-28',
+                'meta'  => 'Admissions open for session 2027-28 at Sunrise International Public School, Nechhwa. Check steps, required documents, SSAT scholarships, and apply online.',
+            ),
+            'facilities' => array(
+                'view'  => 'pages/custom_facilities',
+                'title' => 'Campus Facilities',
+                'meta'  => 'Smart classrooms, Science & Robotics labs, Sports complex, library, CCTV safety, and GPS-enabled transport at Sunrise International Public School.',
+            ),
+            'gallery' => array(
+                'view'  => 'pages/custom_gallery',
+                'title' => 'Photo Gallery',
+                'meta'  => 'Explore photos of classrooms, campus courtyard, science labs, sports ground, arts studio, and robotics lab at Sunrise International Public School.',
+            ),
+            'fee-structure' => array(
+                'view'  => 'pages/custom_fee_structure',
+                'title' => 'Fee Structure 2027-28',
+                'meta'  => 'Transparent fee structure guidelines, installment options, and SSAT scholarship information for Sunrise International Public School, Nechhwa.',
+            ),
+            'transport' => array(
+                'view'  => 'pages/custom_transport',
+                'title' => 'Transport Routes & Safety',
+                'meta'  => 'Safe GPS-enabled school bus fleet covering Nechhwa and nearby villages in Sikar district with trained drivers and attendants.',
+            ),
+            'contact' => array(
+                'view'  => 'pages/custom_contact',
+                'title' => 'Contact Us',
+                'meta'  => 'Contact Sunrise International Public School, Nechhwa, Sikar for admissions, campus visits, fee details, and transport enquiries.',
+            ),
+        );
+
+        if (isset($custom_pages[$clean_slug])) {
+            $meta = $custom_pages[$clean_slug];
+            $this->data['active_menu']   = $clean_slug;
+            $this->data['page_side_bar'] = 0;
+            $this->data['sr_fullbleed']  = true;
+            $this->data['setting_data']  = $this->setting_model->get();
+            if ($this->module_lib->hasModule('online_course')) {
+                $this->load->model('course_model');
+                $this->data['course_setting'] = $this->course_model->getOnlineCourseSettings();
+            }
+            $this->data['page'] = array(
+                'title'            => $meta['title'],
+                'meta_title'       => $meta['title'] . ' | Sunrise International Public School, Nechhwa',
+                'meta_keyword'     => 'Sunrise International Public School, Nechhwa, Sikar, CBSE School, ' . $meta['title'],
+                'meta_description' => $meta['meta'],
+                'is_homepage'      => 0,
+            );
+            $this->load_theme($meta['view']);
+            return;
+        }
+
+        if ($clean_slug === 'home') {
+            redirect(base_url(), 'refresh');
+            return;
+        }
+
         $page = $this->cms_page_model->getBySlug(urldecode($slug));
         if (!$page) {
-            $this->data['page'] = $this->cms_page_model->getBySlug('404-page');
+            $this->show_404();
+            return;
         } else {
             $this->data['page'] = $page;
         }
 
-        if ($page['is_homepage']) {
-            redirect('frontend');
+        if (!empty($page['is_homepage'])) {
+            redirect(base_url(), 'refresh');
+            return;
         }
         $this->data['active_menu']       = $slug;
         $this->data['page_side_bar']     = $this->data['page']['sidebar'];
@@ -1794,5 +1882,59 @@ class Welcome extends Front_Controller
         $data['sch_setting']     = $this->sch_setting_detail;
         
         $this->load->view('cbse_disclosure/index', $data);
+    }
+
+    public function contact_submit()
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect('page/contact', 'refresh');
+            return;
+        }
+
+        $name        = trim((string) $this->input->post('name', true));
+        $phone       = trim((string) $this->input->post('phone', true));
+        $email       = trim((string) $this->input->post('email', true));
+        $subject     = trim((string) $this->input->post('subject', true));
+        $description = trim((string) $this->input->post('description', true));
+
+        if ($name === '' || $phone === '' || $description === '') {
+            $this->session->set_flashdata('error', 'Please fill in your name, mobile number, and message.');
+            redirect('page/contact', 'refresh');
+            return;
+        }
+
+        $note = $description . ($phone !== '' ? ' | Phone: ' . $phone : '') . ' (Sent from online front site)';
+        $cont_data = array(
+            'name'    => $name,
+            'source'  => 'Online',
+            'email'   => $email,
+            'contact' => $phone,
+            'purpose' => ($subject !== '' ? $subject : 'General Enquiry'),
+            'date'    => date('Y-m-d'),
+            'note'    => $note,
+        );
+
+        try {
+            $this->Visitors_model->add($cont_data);
+        } catch (Throwable $e) {
+            // Continue gracefully even if optional columns differ
+        }
+
+        $setting = $this->frontcms_setting_model->get();
+        if (!empty($setting) && !empty($setting->contact_us_email)) {
+            $mail_body = "<strong>Name:</strong> " . htmlspecialchars($name, ENT_QUOTES, 'UTF-8')
+                . "<br><strong>Phone:</strong> " . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8')
+                . "<br><strong>Email:</strong> " . htmlspecialchars($email, ENT_QUOTES, 'UTF-8')
+                . "<br><strong>Subject:</strong> " . htmlspecialchars($subject, ENT_QUOTES, 'UTF-8')
+                . "<br><strong>Message:</strong><br>" . nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8'));
+            try {
+                $this->mailer->send_mail($setting->contact_us_email, 'Website Enquiry: ' . $subject, $mail_body);
+            } catch (Throwable $e) {
+                // Ignore mail transport errors so user still receives confirmation
+            }
+        }
+
+        $this->session->set_flashdata('msg', 'Thank you, ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '! Your enquiry has been received. Our school team will contact you shortly.');
+        redirect('page/contact', 'refresh');
     }
 }
