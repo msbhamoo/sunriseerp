@@ -80,7 +80,7 @@
         <link href="<?php echo $base_assets_url; ?>css/owl.carousel.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/font-awesome.min.css" rel="stylesheet">
         <link href="<?php echo $base_assets_url; ?>css/style.css" rel="stylesheet">
-        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.5" rel="stylesheet">
+        <link href="<?php echo $base_assets_url; ?>css/sunrise-modern.css?v=6.6" rel="stylesheet">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/dist/css/ss-print.css">
         <link rel="stylesheet" href="<?php echo $base_assets_url; ?>datepicker/bootstrap-datepicker3.css"/>
         <script src="<?php echo base_url(); ?>backend/dist/js/moment.min.js"></script>

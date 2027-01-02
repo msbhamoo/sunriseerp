@@ -466,7 +466,7 @@ $sr_faqs = array(
     </div>
 </section>
 
-<!-- STATE TOPPERS, INNOVATION & ALUMNI PRIDE -->
+<!-- STATE TOPPERS, INNOVATION & ALUMNI PRIDE (Editorial Magazine Layout) -->
 <section class="sr-section" id="achievements">
     <div class="sr-container">
         <div class="sr-section-head sr-reveal">
@@ -475,77 +475,80 @@ $sr_faqs = array(
             <p>From defence officers and state-level toppers to young innovators winning district and block honours.</p>
         </div>
 
-        <div class="sr-results-grid sr-posters">
-            <a href="<?php echo $real_base; ?>award-shweta-rank1.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="1" data-sr-lightbox="<?php echo $real_base; ?>award-shweta-rank1.jpg" data-sr-caption="Shweta — All Rajasthan 1st Rank (Sarvodaya Vichar Exam 2026)">
-                <img src="<?php echo $opt_base; ?>award-shweta-rank1.webp" alt="Shweta Class XI All Rajasthan First Rank" loading="lazy">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>Shweta (Class XI)</strong>
-                        <span>Sarvodaya Vichar Exam 2026</span>
-                    </div>
-                    <span class="sr-rank-pill">Raj. Rank 1</span>
+        <!-- Row 1: Two Flagship Editorial Spotlight Cards -->
+        <div class="sr-ach-hero-row">
+            <a href="<?php echo $real_base; ?>award-shweta-rank1.jpg" class="sr-ach-feature sr-reveal-left" data-sr-lightbox="<?php echo $real_base; ?>award-shweta-rank1.jpg" data-sr-caption="Shweta (Class XI) — All Rajasthan 1st Rank, Sarvodaya Vichar Exam 2026">
+                <div class="sr-ach-feature-img">
+                    <img src="<?php echo $opt_base; ?>award-shweta-rank1.webp" alt="Shweta Class XI All Rajasthan First Rank" loading="lazy">
+                </div>
+                <div class="sr-ach-feature-body">
+                    <span class="sr-ach-kicker"><i class="fa fa-trophy"></i> All Rajasthan Rank 1</span>
+                    <h3>Shweta (Class XI)</h3>
+                    <p>Topped Rajasthan in the RBSE Mahatma Gandhi Sarvodaya Vichar Exam 2026. District honours: <strong>Meenal (VIII) &mdash; 1st</strong> &amp; <strong>Navya Godara (VII) &mdash; 3rd</strong>.</p>
+                    <span class="sr-ach-cta">View Certificate <i class="fa fa-arrow-right"></i></span>
                 </div>
             </a>
 
-            <a href="<?php echo $real_base; ?>alumni-omprakash-icg.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="2" data-sr-lightbox="<?php echo $real_base; ?>alumni-omprakash-icg.jpg" data-sr-caption="Omprakash Thalor — Assistant Commandant, Indian Coast Guard">
-                <img src="<?php echo $opt_base; ?>alumni-omprakash-icg.webp" alt="Omprakash Thalor Indian Coast Guard Assistant Commandant" loading="lazy">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>Omprakash Thalor</strong>
-                        <span>2020 Batch Alumnus &bull; ICG</span>
-                    </div>
-                    <span class="sr-rank-pill" style="background:linear-gradient(135deg,#0b1a5c,#1e3a8a);">Asst. Cmdt</span>
+            <a href="<?php echo $real_base; ?>alumni-omprakash-icg.jpg" class="sr-ach-feature is-crimson sr-reveal-right" data-sr-lightbox="<?php echo $real_base; ?>alumni-omprakash-icg.jpg" data-sr-caption="Omprakash Thalor — Assistant Commandant, Indian Coast Guard (2020 Batch Alumnus)">
+                <div class="sr-ach-feature-img">
+                    <img src="<?php echo $opt_base; ?>alumni-omprakash-icg.webp" alt="Omprakash Thalor Indian Coast Guard Assistant Commandant" loading="lazy">
                 </div>
-            </a>
-
-            <a href="<?php echo $real_base; ?>award-sewa-boys.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="3" data-sr-lightbox="<?php echo $real_base; ?>award-sewa-boys.jpg" data-sr-caption="Team VOLTGUARD — Block 1st, District 3rd, ₹25,000 Prize & State Qualifier">
-                <img src="<?php echo $opt_base; ?>award-sewa-boys.webp" alt="Team VOLTGUARD Sewa First Innovation Challenge 2026" loading="lazy">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>Team VOLTGUARD</strong>
-                        <span>Ideathon &bull; ₹25,000 &bull; State Qualifier</span>
-                    </div>
-                    <span class="sr-rank-pill">Block 1st</span>
-                </div>
-            </a>
-
-            <a href="<?php echo $real_base; ?>award-sewa-girls.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="1" data-sr-lightbox="<?php echo $real_base; ?>award-sewa-girls.jpg" data-sr-caption="Sakshi & Lakshita — 1st Position, Sewa First Innovation Challenge 2026 (DOIT&C Rajasthan)">
-                <img src="<?php echo $opt_base; ?>award-sewa-girls.webp" alt="Sakshi and Lakshita DOIT&C Rajasthan Block 1st" loading="lazy">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>Sakshi &amp; Lakshita</strong>
-                        <span>DOIT&amp;C Innovation Challenge 2026</span>
-                    </div>
-                    <span class="sr-rank-pill">Block 1st</span>
-                </div>
-            </a>
-
-            <a href="<?php echo $real_base; ?>award-voltguard-cheque.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="2" data-sr-lightbox="<?php echo $real_base; ?>award-voltguard-cheque.jpg" data-sr-caption="₹25,000 District Prize Cheque — Team VOLTGUARD (Sikar District 3rd)">
-                <img src="<?php echo $opt_base; ?>award-voltguard-cheque.webp" alt="Team VOLTGUARD receiving ₹25,000 district innovation award" loading="lazy" style="object-position:center;">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>₹25,000 Innovation Award</strong>
-                        <span>Pritam, Kartik &amp; Yuvraj &bull; Sikar 3rd</span>
-                    </div>
-                    <span class="sr-rank-pill" style="background:linear-gradient(135deg,#d97706,#b45309);">State Sel.</span>
-                </div>
-            </a>
-
-            <a href="<?php echo $real_base; ?>news-startup-quest.jpg" class="sr-poster-card sr-reveal-scale" data-sr-delay="3" data-sr-lightbox="<?php echo $real_base; ?>news-startup-quest.jpg" data-sr-caption="Startup Quest Press Coverage — 1st Position Nechhwa Block">
-                <img src="<?php echo $opt_base; ?>news-startup-quest.webp" alt="Bhaskar News coverage of Sunrise Startup Quest victory" loading="lazy">
-                <div class="sr-poster-meta">
-                    <div>
-                        <strong>Startup Quest (In News)</strong>
-                        <span>1st Place &bull; Nechhwa Block (30 Teams)</span>
-                    </div>
-                    <span class="sr-rank-pill" style="background:linear-gradient(135deg,#0284c7,#0369a1);">Press</span>
+                <div class="sr-ach-feature-body">
+                    <span class="sr-ach-kicker"><i class="fa fa-shield"></i> Alumni Pride &bull; 2020 Batch</span>
+                    <h3>Omprakash Thalor</h3>
+                    <p>Selected as <strong>Assistant Commandant, Indian Coast Guard (ICG)</strong> — inspiring every Sunrise student to serve the nation with honour.</p>
+                    <span class="sr-ach-cta">View Full Poster <i class="fa fa-arrow-right"></i></span>
                 </div>
             </a>
         </div>
 
-        <p style="text-align:center;color:#50607e;font-size:14.5px;margin:22px 0 0;" class="sr-reveal">
-            <strong>Sarvodaya Vichar Exam 2026 District Honours:</strong> Meenal (Class VIII) &mdash; <strong>Sikar District 1st</strong> &bull; Navya Godara (Class VII) &mdash; <strong>Sikar District 3rd</strong>.
-        </p>
+        <!-- Row 2: Wide Innovation Feature Band (Team VOLTGUARD + Press Clipping) -->
+        <div class="sr-innov-band sr-reveal">
+            <div>
+                <span class="sr-press-tag" style="background:rgba(217,119,6,0.12);color:#b45309;"><i class="fa fa-bolt"></i> State-Level Innovation &bull; 2nd Consecutive Year</span>
+                <h3 style="font-size:1.65rem;font-weight:800;color:#0b1a5c;margin:0 0 10px;">Team VOLTGUARD &mdash; &#8377;25,000 Ideathon Prize</h3>
+                <p style="color:#50607e;font-size:14.5px;line-height:1.6;margin:0;">
+                    Secured <strong>1st at Nechhwa Block</strong> (out of 30 teams) and <strong>3rd at Sikar District</strong>, qualifying for the State-level Ideathon with a live-wire safety innovation protecting electrical linemen.
+                </p>
+                <div class="sr-innov-roster">
+                    <span><i class="fa fa-user"></i> Pritam Singh</span>
+                    <span><i class="fa fa-user"></i> Kartik Dhaka</span>
+                    <span><i class="fa fa-user"></i> Yuvraj</span>
+                </div>
+                <div class="sr-btn-group">
+                    <a href="<?php echo $real_base; ?>award-voltguard-cheque.jpg" class="sr-btn sr-btn-navy sr-btn-sm" data-sr-lightbox="<?php echo $real_base; ?>award-voltguard-cheque.jpg" data-sr-caption="Team VOLTGUARD receiving ₹25,000 District Prize Cheque">Prize Ceremony</a>
+                    <a href="<?php echo $real_base; ?>news-startup-quest.jpg" class="sr-btn sr-btn-outline-navy sr-btn-sm" data-sr-lightbox="<?php echo $real_base; ?>news-startup-quest.jpg" data-sr-caption="Startup Quest Press Coverage — 1st Position Nechhwa Block">Press Clipping</a>
+                </div>
+            </div>
+            <div class="sr-innov-photos">
+                <a href="<?php echo $real_base; ?>award-voltguard-cheque.jpg" class="sr-innov-photo" data-sr-lightbox="<?php echo $real_base; ?>award-voltguard-cheque.jpg" data-sr-caption="₹25,000 District Prize Cheque — Team VOLTGUARD">
+                    <img src="<?php echo $opt_base; ?>award-voltguard-cheque.webp" alt="Team VOLTGUARD receiving ₹25,000 award" loading="lazy" style="object-position:center;">
+                </a>
+                <a href="<?php echo $real_base; ?>news-startup-quest.jpg" class="sr-innov-photo" data-sr-lightbox="<?php echo $real_base; ?>news-startup-quest.jpg" data-sr-caption="Bhaskar News — Startup Quest Victory">
+                    <img src="<?php echo $opt_base; ?>news-startup-quest.webp" alt="Newspaper coverage of Startup Quest victory" loading="lazy">
+                </a>
+            </div>
+        </div>
+
+        <!-- Row 3: Compact Horizontal Honour Cards -->
+        <div class="sr-ach-duo sr-reveal">
+            <a href="<?php echo $real_base; ?>award-sewa-girls.jpg" class="sr-ach-mini" data-sr-lightbox="<?php echo $real_base; ?>award-sewa-girls.jpg" data-sr-caption="Sakshi & Lakshita — 1st Position, Sewa First Innovation Challenge 2026 (DOIT&C Rajasthan)">
+                <img src="<?php echo $opt_base; ?>award-sewa-girls.webp" alt="Sakshi and Lakshita DOIT&C Rajasthan Block 1st" loading="lazy">
+                <div>
+                    <span class="sr-ach-mini-tag">DOIT&amp;C Block 1st</span>
+                    <strong>Sakshi &amp; Lakshita</strong>
+                    <p>First Position at Block Level in the Sewa First Innovation Challenge 2026 (DOIT&amp;C, Rajasthan).</p>
+                </div>
+            </a>
+            <a href="<?php echo $real_base; ?>award-sewa-boys.jpg" class="sr-ach-mini" data-sr-lightbox="<?php echo $real_base; ?>award-sewa-boys.jpg" data-sr-caption="Team VOLTGUARD — Sewa First Innovation Challenge 2026 (Block 1st)">
+                <img src="<?php echo $opt_base; ?>award-sewa-boys.webp" alt="Team VOLTGUARD Sewa First Innovation Challenge 2026" loading="lazy">
+                <div>
+                    <span class="sr-ach-mini-tag is-navy">State Qualifier</span>
+                    <strong>Pritam, Kartik &amp; Yuvraj</strong>
+                    <p>Double block champions leading Sunrise to the State-level innovation round for the 2nd year running.</p>
+                </div>
+            </a>
+        </div>
 
         <!-- Inter-School English Extempore Speech Competition -->
         <div class="sr-news-feature sr-reveal" style="margin-top:40px;">
