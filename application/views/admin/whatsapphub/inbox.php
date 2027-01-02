@@ -108,10 +108,25 @@
                 <h4 class="modal-title"><i class="fa fa-whatsapp"></i> Send Official Template Message</h4>
             </div>
             <div class="modal-body">
+                <div id="inboxStudentPickerBox" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 12px;">
+                    <label style="margin-bottom: 4px; font-size: 12.5px;"><i class="fa fa-search text-success"></i> Search &amp; Select Student(s) (Optional)</label>
+                    <div class="input-group input-group-sm" style="margin-bottom: 6px;">
+                        <input type="text" id="inboxStudentSearch" class="form-control" placeholder="Type student name, admission no. or mobile..." onkeyup="if(event.key==='Enter'){event.preventDefault(); searchInboxStudents();} else {debouncedInboxStudentSearch();}">
+                        <span class="input-group-btn">
+                            <button type="button" class="btn btn-default" onclick="searchInboxStudents()"><i class="fa fa-search"></i> Search</button>
+                        </span>
+                    </div>
+                    <div id="inboxSelectedWrap" style="display: none; margin-bottom: 6px;">
+                        <small class="text-muted" style="display: block; margin-bottom: 4px;"><strong>Selected (<span id="inboxSelectedCount">0</span>):</strong></small>
+                        <div id="inboxSelectedChips" style="display: flex; flex-wrap: wrap; gap: 5px;"></div>
+                    </div>
+                    <div id="inboxStudentResults" style="display: none; max-height: 150px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;"></div>
+                </div>
+
                 <div class="row" id="newChatContactFields">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>Phone Number *</label>
+                            <label>Phone Number <small class="text-muted">(or pick student above)</small></label>
                             <input type="text" id="tplTargetPhone" class="form-control" placeholder="e.g. 9876543210">
                         </div>
                     </div>
@@ -330,7 +345,95 @@ function submitInboxMedia() {
     }, 'json');
 }
 
+var inboxSelectedStudents = {};
+var inboxStudentTimer = null;
+
+function debouncedInboxStudentSearch() {
+    clearTimeout(inboxStudentTimer);
+    inboxStudentTimer = setTimeout(searchInboxStudents, 300);
+}
+
+function searchInboxStudents() {
+    var q = $.trim($('#inboxStudentSearch').val());
+    var $box = $('#inboxStudentResults');
+    $box.show().html('<div style="padding:8px 10px; color:#64748b; font-size:12px;">Searching...</div>');
+    $.getJSON('<?php echo site_url("admin/whatsapphub/search_students"); ?>', { q: q }, function(res) {
+        if (!res || !res.ok || !res.students || res.students.length === 0) {
+            $box.html('<div style="padding:8px 10px; color:#64748b; font-size:12px;">No active students found.</div>');
+            return;
+        }
+        var html = '';
+        $.each(res.students, function(_, st) {
+            var checked = inboxSelectedStudents[st.id] ? 'checked' : '';
+            var safeName = $('<div>').text(st.name || '').html();
+            var safePhone = $('<div>').text(st.phone || '').html();
+            var safeMeta = $('<div>').text((st.class_name || '') + (st.admission_no ? ' | Adm: ' + st.admission_no : '') + (st.phone ? ' | ' + st.phone : ' | No Phone')).html();
+            html += '<label style="display:flex; align-items:center; gap:8px; padding:6px 10px; margin:0; border-bottom:1px solid #f1f5f9; cursor:pointer; font-weight:normal; font-size:12px;">' +
+                '<input type="checkbox" class="inbox-student-cb" value="' + st.id + '" ' + checked + ' ' +
+                'data-name="' + safeName + '" data-phone="' + safePhone + '" ' +
+                'onchange="toggleInboxStudentPick(this)">' +
+                '<span><strong>' + safeName + '</strong> <small class="text-muted">' + safeMeta + '</small></span>' +
+            '</label>';
+        });
+        $box.html(html);
+    });
+}
+
+function toggleInboxStudentPick(cb) {
+    var id = $(cb).val();
+    var phone = String($(cb).data('phone') || '');
+    if (cb.checked) {
+        if (!phone) {
+            alert('This student has no phone number saved.');
+            cb.checked = false;
+            return;
+        }
+        inboxSelectedStudents[id] = { id: id, name: String($(cb).data('name') || ''), phone: phone };
+    } else {
+        delete inboxSelectedStudents[id];
+    }
+    renderInboxSelectedStudents();
+}
+
+function removeInboxStudent(id) {
+    delete inboxSelectedStudents[id];
+    $('.inbox-student-cb[value="' + id + '"]').prop('checked', false);
+    renderInboxSelectedStudents();
+}
+
+function renderInboxSelectedStudents() {
+    var keys = Object.keys(inboxSelectedStudents);
+    $('#inboxSelectedCount').text(keys.length);
+    if (keys.length === 0) {
+        $('#inboxSelectedWrap').hide();
+        $('#inboxSelectedChips').empty();
+        $('#sendInboxTplBtn').html('<i class="fa fa-paper-plane"></i> Send Template');
+        return;
+    }
+    var html = '';
+    $.each(keys, function(_, id) {
+        var st = inboxSelectedStudents[id];
+        html += '<span class="label label-success" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; font-size:11px;">' +
+            $('<div>').text(st.name).html() +
+            ' <a href="javascript:void(0)" onclick="removeInboxStudent(\'' + id + '\')" style="color:#fff; text-decoration:none; font-weight:bold;">&times;</a>' +
+        '</span>';
+    });
+    $('#inboxSelectedChips').html(html);
+    $('#inboxSelectedWrap').show();
+    $('#sendInboxTplBtn').html('<i class="fa fa-paper-plane"></i> Send to ' + keys.length + ' Student' + (keys.length > 1 ? 's' : ''));
+    if (keys.length === 1) {
+        var only = inboxSelectedStudents[keys[0]];
+        $('#tplTargetPhone').val(only.phone);
+        $('#tplTargetName').val(only.name);
+    }
+}
+
 function openNewChatModal() {
+    inboxSelectedStudents = {};
+    $('#inboxStudentSearch').val('');
+    $('#inboxStudentResults').hide().empty();
+    renderInboxSelectedStudents();
+    $('#inboxStudentPickerBox').show();
     $('#tplTargetPhone').val('');
     $('#tplTargetName').val('');
     $('#inboxTplSelect').val('');
@@ -340,6 +443,9 @@ function openNewChatModal() {
 }
 
 function openInboxTemplateModal() {
+    inboxSelectedStudents = {};
+    renderInboxSelectedStudents();
+    $('#inboxStudentPickerBox').hide();
     $('#tplTargetPhone').val(activePhone);
     $('#tplTargetName').val(activeName);
     $('#inboxTplSelect').val('');
@@ -371,32 +477,69 @@ function updateInboxTplPreview() {
 }
 
 function submitInboxTemplate() {
-    var phone = $.trim($('#tplTargetPhone').val());
-    var name = $.trim($('#tplTargetName').val());
     var tplId = $('#inboxTplSelect').val();
-    if (!phone || !tplId) {
-        alert('Phone and template are required.');
+    if (!tplId) {
+        alert('Please choose an approved template.');
         return;
     }
+
+    var targets = [];
+    var pickedKeys = Object.keys(inboxSelectedStudents);
+    if (pickedKeys.length > 0) {
+        $.each(pickedKeys, function(_, id) {
+            targets.push(inboxSelectedStudents[id]);
+        });
+    } else {
+        var phone = $.trim($('#tplTargetPhone').val());
+        var name = $.trim($('#tplTargetName').val());
+        if (!phone) {
+            alert('Select at least one student or enter a phone number.');
+            return;
+        }
+        targets.push({ phone: phone, name: name });
+    }
+
     var params = [];
     $('.inbox-tpl-var').each(function() { params.push($(this).val() || ''); });
     var preview = $('#inboxTplPreviewInner').text();
 
-    $('#sendInboxTplBtn').prop('disabled', true);
-    $.post('<?php echo site_url("admin/whatsapphub/send_template_inbox"); ?>', {
-        phone: phone,
-        name: name,
-        template_id: tplId,
-        params: JSON.stringify(params),
-        preview: preview
-    }, function(res) {
-        $('#sendInboxTplBtn').prop('disabled', false);
-        if (res.ok) {
+    var sent = 0, failed = 0, idx = 0, lastErr = '';
+    $('#sendInboxTplBtn').prop('disabled', true).text('Sending...');
+
+    function sendNext() {
+        if (idx >= targets.length) {
+            $('#sendInboxTplBtn').prop('disabled', false).html('<i class="fa fa-paper-plane"></i> Send Template');
             $('#inboxTemplateModal').modal('hide');
-            openChat(phone.replace(/\D+/g, '').replace(/^(\d{10})$/, '91$1'), name, false);
-        } else {
-            alert('Failed: ' + (res.error || 'Unknown error'));
+            if (targets.length === 1 && sent === 1) {
+                openChat(String(targets[0].phone).replace(/\D+/g, '').replace(/^(\d{10})$/, '91$1'), targets[0].name || '', false);
+            } else {
+                alert('Done! Sent: ' + sent + ', Failed: ' + failed + (lastErr ? ('\nLast error: ' + lastErr) : ''));
+                loadConversations();
+            }
+            return;
         }
-    }, 'json');
+        var tgt = targets[idx++];
+        $('#sendInboxTplBtn').text('Sending ' + idx + '/' + targets.length + '...');
+        $.post('<?php echo site_url("admin/whatsapphub/send_template_inbox"); ?>', {
+            phone: tgt.phone,
+            name: tgt.name || '',
+            template_id: tplId,
+            params: JSON.stringify(params),
+            preview: preview
+        }, function(res) {
+            if (res && res.ok) {
+                sent++;
+            } else {
+                failed++;
+                lastErr = (res && res.error) ? res.error : 'Unknown error';
+            }
+            sendNext();
+        }, 'json').fail(function() {
+            failed++;
+            lastErr = 'Network error';
+            sendNext();
+        });
+    }
+    sendNext();
 }
 </script>

@@ -200,7 +200,12 @@ class Whatsapphub extends Admin_Controller
 
     public function search_students()
     {
-        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
+        if (!$this->rbac->hasPrivilege('whatsapp_hub_campaigns', 'can_view') && !$this->rbac->hasPrivilege('whatsapp_hub_inbox', 'can_view')) {
+            http_response_code(403);
+            header('Content-Type: application/json');
+            echo json_encode(array('ok' => false, 'error' => 'Permission denied.'));
+            return;
+        }
         $q = trim((string) ($this->input->get('q') ?: $this->input->post('q')));
         $class_id = intval($this->input->get('class_id') ?: $this->input->post('class_id'));
         $section_id = intval($this->input->get('section_id') ?: $this->input->post('section_id'));
