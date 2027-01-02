@@ -121,6 +121,16 @@ class WhatsapphubController extends BaseController
         return $this->dispatchLegacy('Whatsapphub', 'send_template_inbox', func_get_args());
     }
 
+    public function assign_conversation()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'assign_conversation', func_get_args());
+    }
+
+    public function add_note()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'add_note', func_get_args());
+    }
+
     public function automations()
     {
         return $this->dispatchLegacy('Whatsapphub', 'automations', func_get_args());

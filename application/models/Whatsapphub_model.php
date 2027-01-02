@@ -131,6 +131,47 @@ class Whatsapphub_model extends MY_Model
             ");
         }
 
+        if (!$this->db->table_exists('whatsapp_hub_conversations')) {
+            $this->db->query("
+                CREATE TABLE IF NOT EXISTS `whatsapp_hub_conversations` (
+                  `id` INT AUTO_INCREMENT PRIMARY KEY,
+                  `contact_phone` VARCHAR(30) NOT NULL,
+                  `contact_name` VARCHAR(150) DEFAULT '',
+                  `assigned_to` INT DEFAULT NULL,
+                  `department` VARCHAR(40) DEFAULT 'General',
+                  `status` ENUM('open', 'pending', 'closed') DEFAULT 'open',
+                  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  UNIQUE KEY `uniq_conv_phone` (`contact_phone`),
+                  INDEX `idx_conv_assigned` (`assigned_to`),
+                  INDEX `idx_conv_status` (`status`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            ");
+        }
+
+        if (!$this->db->table_exists('whatsapp_hub_notes')) {
+            $this->db->query("
+                CREATE TABLE IF NOT EXISTS `whatsapp_hub_notes` (
+                  `id` INT AUTO_INCREMENT PRIMARY KEY,
+                  `contact_phone` VARCHAR(30) NOT NULL,
+                  `staff_id` INT DEFAULT NULL,
+                  `staff_name` VARCHAR(150) DEFAULT '',
+                  `note_text` TEXT NOT NULL,
+                  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  INDEX `idx_note_phone` (`contact_phone`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            ");
+        }
+
+        if ($this->db->table_exists('whatsapp_hub_messages')) {
+            if (!$this->db->field_exists('sent_by_staff_id', 'whatsapp_hub_messages')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_messages` ADD `sent_by_staff_id` INT DEFAULT NULL;");
+            }
+            if (!$this->db->field_exists('sent_by_name', 'whatsapp_hub_messages')) {
+                $this->db->query("ALTER TABLE `whatsapp_hub_messages` ADD `sent_by_name` VARCHAR(150) DEFAULT NULL;");
+            }
+        }
+
         if (!$this->db->table_exists('whatsapp_hub_automations')) {
             $this->db->query("
                 CREATE TABLE IF NOT EXISTS `whatsapp_hub_automations` (
@@ -580,7 +621,7 @@ class Whatsapphub_model extends MY_Model
         return floatval($settings['rate_utility'] ?? 0.1150);
     }
 
-    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null, $category = 'UTILITY', $headerType = '', $headerMediaUrl = '', $headerFilename = '')
+    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null, $category = 'UTILITY', $headerType = '', $headerMediaUrl = '', $headerFilename = '', $staffId = null, $staffName = null)
     {
         $settings = $this->getSettings();
         $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
@@ -648,13 +689,16 @@ class Whatsapphub_model extends MY_Model
             'estimated_cost' => $cost,
             'error_message' => $res['ok'] ? null : $res['error'],
             'is_read_by_admin' => 1,
+            'sent_by_staff_id' => $staffId ? intval($staffId) : null,
+            'sent_by_name' => $staffName ? trim((string) $staffName) : null,
         ));
+        $this->ensureConversationMeta($to, $contactName);
 
         $res['cost'] = $cost;
         return $res;
     }
 
-    public function sendMediaMessage($toPhone, $contactName, $mediaType, $mediaUrl, $caption = '', $filename = '')
+    public function sendMediaMessage($toPhone, $contactName, $mediaType, $mediaUrl, $caption = '', $filename = '', $staffId = null, $staffName = null)
     {
         $settings = $this->getSettings();
         $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
@@ -701,12 +745,15 @@ class Whatsapphub_model extends MY_Model
             'estimated_cost' => 0.0000,
             'error_message' => $res['ok'] ? null : $res['error'],
             'is_read_by_admin' => 1,
+            'sent_by_staff_id' => $staffId ? intval($staffId) : null,
+            'sent_by_name' => $staffName ? trim((string) $staffName) : null,
         ));
+        $this->ensureConversationMeta($to, $contactName);
 
         return $res;
     }
 
-    public function sendTextMessage($toPhone, $contactName, $text)
+    public function sendTextMessage($toPhone, $contactName, $text, $staffId = null, $staffName = null)
     {
         $settings = $this->getSettings();
         $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
@@ -740,7 +787,10 @@ class Whatsapphub_model extends MY_Model
             'estimated_cost' => $cost,
             'error_message' => $res['ok'] ? null : $res['error'],
             'is_read_by_admin' => 1,
+            'sent_by_staff_id' => $staffId ? intval($staffId) : null,
+            'sent_by_name' => $staffName ? trim((string) $staffName) : null,
         ));
+        $this->ensureConversationMeta($to, $contactName);
 
         return $res;
     }
@@ -817,23 +867,170 @@ class Whatsapphub_model extends MY_Model
         $this->db->where('id', intval($campaignId))->update('whatsapp_hub_campaigns', $update);
     }
 
-    public function getConversations($search = '')
+    public function getAssignableStaff()
+    {
+        if (!$this->db->table_exists('staff')) {
+            return array();
+        }
+        $this->db->select('staff.id, staff.name, staff.surname, staff.employee_id');
+        $this->db->from('staff');
+        $this->db->where('staff.is_active', 1);
+        $this->db->order_by('staff.name', 'ASC');
+        $rows = $this->db->get()->result_array();
+        $out = array();
+        foreach ($rows as $r) {
+            $full = trim(($r['name'] ?? '') . ' ' . ($r['surname'] ?? ''));
+            $out[] = array(
+                'id' => intval($r['id']),
+                'name' => $full !== '' ? $full : ('Staff #' . $r['id']),
+                'employee_id' => $r['employee_id'] ?? '',
+            );
+        }
+        return $out;
+    }
+
+    public function ensureConversationMeta($phone, $name = '', $reopenIfClosed = false)
+    {
+        $norm = $this->normalizePhone($phone);
+        if ($norm === '' || !$this->db->table_exists('whatsapp_hub_conversations')) {
+            return;
+        }
+        $existing = $this->db->where('contact_phone', $norm)->get('whatsapp_hub_conversations')->row_array();
+        if (!$existing) {
+            $this->db->insert('whatsapp_hub_conversations', array(
+                'contact_phone' => $norm,
+                'contact_name' => trim((string) $name),
+                'assigned_to' => null,
+                'department' => 'General',
+                'status' => 'open',
+            ));
+        } else {
+            $upd = array();
+            if ($reopenIfClosed && ($existing['status'] ?? '') === 'closed') {
+                $upd['status'] = 'open';
+            }
+            if (trim((string) $name) !== '' && empty($existing['contact_name'])) {
+                $upd['contact_name'] = trim((string) $name);
+            }
+            if (!empty($upd)) {
+                $this->db->where('id', $existing['id'])->update('whatsapp_hub_conversations', $upd);
+            }
+        }
+    }
+
+    public function getConversationMeta($phone)
+    {
+        $norm = $this->normalizePhone($phone);
+        if ($norm === '' || !$this->db->table_exists('whatsapp_hub_conversations')) {
+            return array('contact_phone' => $norm, 'assigned_to' => null, 'assigned_name' => '', 'department' => 'General', 'status' => 'open');
+        }
+        $this->ensureConversationMeta($norm);
+        $row = $this->db->select('c.*, TRIM(CONCAT(COALESCE(s.name,""), " ", COALESCE(s.surname,""))) as assigned_name')
+            ->from('whatsapp_hub_conversations c')
+            ->join('staff s', 's.id = c.assigned_to', 'left')
+            ->where('c.contact_phone', $norm)
+            ->get()
+            ->row_array();
+        return $row ?: array('contact_phone' => $norm, 'assigned_to' => null, 'assigned_name' => '', 'department' => 'General', 'status' => 'open');
+    }
+
+    public function updateConversationMeta($phone, $assignedTo = null, $department = null, $status = null)
+    {
+        $norm = $this->normalizePhone($phone);
+        if ($norm === '') {
+            return false;
+        }
+        $this->ensureConversationMeta($norm);
+        $upd = array();
+        if ($assignedTo !== null) {
+            $aid = intval($assignedTo);
+            $upd['assigned_to'] = $aid > 0 ? $aid : null;
+        }
+        if ($department !== null) {
+            $allowedDept = array('General', 'Admissions', 'Fees', 'Academics', 'Transport', 'Hostel');
+            $upd['department'] = in_array($department, $allowedDept, true) ? $department : 'General';
+        }
+        if ($status !== null) {
+            $allowedStatus = array('open', 'pending', 'closed');
+            $st = strtolower(trim((string) $status));
+            $upd['status'] = in_array($st, $allowedStatus, true) ? $st : 'open';
+        }
+        if (!empty($upd)) {
+            $this->db->where('contact_phone', $norm)->update('whatsapp_hub_conversations', $upd);
+        }
+        return $this->getConversationMeta($norm);
+    }
+
+    public function addInternalNote($phone, $staffId, $staffName, $noteText)
+    {
+        $norm = $this->normalizePhone($phone);
+        $text = trim((string) $noteText);
+        if ($norm === '' || $text === '') {
+            return false;
+        }
+        $this->ensureConversationMeta($norm);
+        return $this->db->insert('whatsapp_hub_notes', array(
+            'contact_phone' => $norm,
+            'staff_id' => $staffId ? intval($staffId) : null,
+            'staff_name' => trim((string) $staffName),
+            'note_text' => $text,
+        ));
+    }
+
+    public function getInternalNotes($phone)
+    {
+        $norm = $this->normalizePhone($phone);
+        if ($norm === '' || !$this->db->table_exists('whatsapp_hub_notes')) {
+            return array();
+        }
+        return $this->db->where('contact_phone', $norm)->order_by('id', 'ASC')->get('whatsapp_hub_notes')->result_array();
+    }
+
+    public function getConversations($search = '', $scope = 'all', $currentStaffId = 0, $statusFilter = '', $deptFilter = '')
     {
         $sql = "SELECT m.contact_phone,
                        MAX(NULLIF(m.contact_name, '')) as contact_name,
                        MAX(m.id) as last_msg_id,
                        MAX(m.created_at) as last_at,
                        SUM(CASE WHEN m.direction = 'inbound' AND m.is_read_by_admin = 0 THEN 1 ELSE 0 END) as unread_count,
-                       MAX(CASE WHEN m.direction = 'inbound' THEN m.created_at ELSE NULL END) as last_inbound_at
-                FROM whatsapp_hub_messages m ";
+                       MAX(CASE WHEN m.direction = 'inbound' THEN m.created_at ELSE NULL END) as last_inbound_at,
+                       c.assigned_to,
+                       TRIM(CONCAT(COALESCE(s.name, ''), ' ', COALESCE(s.surname, ''))) as assigned_name,
+                       COALESCE(NULLIF(c.department, ''), 'General') as department,
+                       COALESCE(NULLIF(c.status, ''), 'open') as chat_status
+                FROM whatsapp_hub_messages m
+                LEFT JOIN whatsapp_hub_conversations c ON c.contact_phone = m.contact_phone
+                LEFT JOIN staff s ON s.id = c.assigned_to ";
+        $where = array();
         $binds = array();
         if (trim($search) !== '') {
-            $sql .= "WHERE (m.contact_phone LIKE ? OR m.contact_name LIKE ?) ";
+            $where[] = "(m.contact_phone LIKE ? OR m.contact_name LIKE ?)";
             $like = '%' . trim($search) . '%';
             $binds[] = $like;
             $binds[] = $like;
         }
-        $sql .= "GROUP BY m.contact_phone ORDER BY last_msg_id DESC LIMIT 100";
+        if ($scope === 'mine' && intval($currentStaffId) > 0) {
+            $where[] = "c.assigned_to = ?";
+            $binds[] = intval($currentStaffId);
+        } elseif ($scope === 'unassigned') {
+            $where[] = "(c.assigned_to IS NULL OR c.assigned_to = 0)";
+        }
+        if (in_array(strtolower($statusFilter), array('open', 'pending', 'closed'), true)) {
+            $where[] = "COALESCE(NULLIF(c.status, ''), 'open') = ?";
+            $binds[] = strtolower($statusFilter);
+        }
+        if (trim($deptFilter) !== '') {
+            $where[] = "COALESCE(NULLIF(c.department, ''), 'General') = ?";
+            $binds[] = trim($deptFilter);
+        }
+        if (!empty($where)) {
+            $sql .= "WHERE " . implode(' AND ', $where) . " ";
+        }
+        $sql .= "GROUP BY m.contact_phone, c.assigned_to, s.name, s.surname, c.department, c.status ";
+        if ($scope === 'unread') {
+            $sql .= "HAVING unread_count > 0 ";
+        }
+        $sql .= "ORDER BY last_msg_id DESC LIMIT 150";
         $rows = $this->db->query($sql, $binds)->result_array();
 
         foreach ($rows as &$r) {
@@ -842,6 +1039,7 @@ class Whatsapphub_model extends MY_Model
             $r['last_direction'] = $last['direction'] ?? 'outbound';
             $r['last_status'] = $last['status'] ?? '';
             $r['window_open'] = !empty($r['last_inbound_at']) && (time() - strtotime($r['last_inbound_at'])) < 86400;
+            $r['assigned_name'] = trim((string) ($r['assigned_name'] ?? ''));
         }
         return $rows;
     }
@@ -971,6 +1169,7 @@ class Whatsapphub_model extends MY_Model
                             'status' => 'received',
                             'is_read_by_admin' => 0,
                         ));
+                        $this->ensureConversationMeta($from, $contactsMap[$from] ?? '', true);
 
                         // Auto-Reply Keyword Bot
                         if ($from !== '' && trim($body) !== '') {

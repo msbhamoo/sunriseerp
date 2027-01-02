@@ -742,6 +742,26 @@ class Whatsapphub extends Admin_Controller
         echo json_encode($res);
     }
 
+    private function getCurrentStaffInfo()
+    {
+        $staffId = intval($this->customlib->getStaffID());
+        $name = '';
+        $userdata = $this->session->userdata('admin');
+        if (is_array($userdata) && !empty($userdata['username'])) {
+            $name = trim((string) $userdata['username']);
+        }
+        if ($staffId > 0 && $this->db->table_exists('staff')) {
+            $s = $this->db->select('name, surname')->where('id', $staffId)->get('staff')->row_array();
+            if ($s) {
+                $full = trim(($s['name'] ?? '') . ' ' . ($s['surname'] ?? ''));
+                if ($full !== '') {
+                    $name = $full;
+                }
+            }
+        }
+        return array('id' => $staffId, 'name' => $name ?: 'Staff');
+    }
+
     public function inbox()
     {
         $this->requirePrivilege('whatsapp_hub_inbox', 'can_view');
@@ -750,6 +770,8 @@ class Whatsapphub extends Admin_Controller
 
         $data['settings'] = $this->whatsapphub_model->getSettings();
         $data['templates'] = $this->whatsapphub_model->getTemplates(true);
+        $data['staff_list'] = $this->whatsapphub_model->getAssignableStaff();
+        $data['current_staff_id'] = intval($this->customlib->getStaffID());
 
         $this->load->view('layout/header', $data);
         $this->load->view('admin/whatsapphub/inbox', $data);
@@ -760,7 +782,11 @@ class Whatsapphub extends Admin_Controller
     {
         $this->requirePrivilege('whatsapp_hub_inbox', 'can_view', true);
         $search = trim((string) $this->input->get('search'));
-        $list = $this->whatsapphub_model->getConversations($search);
+        $scope = trim((string) $this->input->get('scope')) ?: 'all';
+        $status = trim((string) $this->input->get('status'));
+        $department = trim((string) $this->input->get('department'));
+        $staffId = intval($this->customlib->getStaffID());
+        $list = $this->whatsapphub_model->getConversations($search, $scope, $staffId, $status, $department);
         header('Content-Type: application/json');
         echo json_encode(array('ok' => true, 'conversations' => $list));
     }
@@ -770,8 +796,48 @@ class Whatsapphub extends Admin_Controller
         $this->requirePrivilege('whatsapp_hub_inbox', 'can_view', true);
         $phone = trim((string) $this->input->get('phone'));
         $msgs = $this->whatsapphub_model->getConversationMessages($phone);
+        $meta = $this->whatsapphub_model->getConversationMeta($phone);
+        $notes = $this->whatsapphub_model->getInternalNotes($phone);
         header('Content-Type: application/json');
-        echo json_encode(array('ok' => true, 'messages' => $msgs));
+        echo json_encode(array('ok' => true, 'messages' => $msgs, 'meta' => $meta, 'notes' => $notes));
+    }
+
+    public function assign_conversation()
+    {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_add', true);
+        $phone = trim((string) $this->input->post('phone'));
+        if ($phone === '') {
+            header('Content-Type: application/json');
+            echo json_encode(array('ok' => false, 'error' => 'Phone is required.'));
+            return;
+        }
+        $assignedTo = $this->input->post('assigned_to');
+        $department = $this->input->post('department');
+        $status = $this->input->post('status');
+        $meta = $this->whatsapphub_model->updateConversationMeta(
+            $phone,
+            $assignedTo !== null ? $assignedTo : null,
+            $department !== null ? $department : null,
+            $status !== null ? $status : null
+        );
+        header('Content-Type: application/json');
+        echo json_encode(array('ok' => true, 'meta' => $meta));
+    }
+
+    public function add_note()
+    {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_add', true);
+        $phone = trim((string) $this->input->post('phone'));
+        $noteText = trim((string) $this->input->post('note'));
+        if ($phone === '' || $noteText === '') {
+            header('Content-Type: application/json');
+            echo json_encode(array('ok' => false, 'error' => 'Phone and note text are required.'));
+            return;
+        }
+        $staff = $this->getCurrentStaffInfo();
+        $ok = $this->whatsapphub_model->addInternalNote($phone, $staff['id'], $staff['name'], $noteText);
+        header('Content-Type: application/json');
+        echo json_encode(array('ok' => (bool) $ok));
     }
 
     public function send_reply()
@@ -784,7 +850,8 @@ class Whatsapphub extends Admin_Controller
             echo json_encode(array('ok' => false, 'error' => 'Phone and message are required.'));
             return;
         }
-        $res = $this->whatsapphub_model->sendTextMessage($phone, $name, $text);
+        $staff = $this->getCurrentStaffInfo();
+        $res = $this->whatsapphub_model->sendTextMessage($phone, $name, $text, $staff['id'], $staff['name']);
         header('Content-Type: application/json');
         echo json_encode($res);
     }
@@ -804,7 +871,8 @@ class Whatsapphub extends Admin_Controller
             echo json_encode(array('ok' => false, 'error' => 'Phone and media URL/file are required.'));
             return;
         }
-        $res = $this->whatsapphub_model->sendMediaMessage($phone, $name, $mediaType, $mediaUrl, $caption, $filename);
+        $staff = $this->getCurrentStaffInfo();
+        $res = $this->whatsapphub_model->sendMediaMessage($phone, $name, $mediaType, $mediaUrl, $caption, $filename, $staff['id'], $staff['name']);
         header('Content-Type: application/json');
         echo json_encode($res);
     }
@@ -823,13 +891,21 @@ class Whatsapphub extends Admin_Controller
             echo json_encode(array('ok' => false, 'error' => 'Phone number and approved template are required.'));
             return;
         }
+        $staff = $this->getCurrentStaffInfo();
         $res = $this->whatsapphub_model->sendTemplateMessage(
             $phone,
             $name,
             $tpl['name'],
             $tpl['language'],
             is_array($params) ? $params : array(),
-            $preview
+            $preview,
+            null,
+            $tpl['category'] ?? 'UTILITY',
+            '',
+            '',
+            '',
+            $staff['id'],
+            $staff['name']
         );
         header('Content-Type: application/json');
         echo json_encode($res);
