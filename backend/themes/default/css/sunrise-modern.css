@@ -1133,6 +1133,217 @@ header.sr-header {
 }
 
 /* ==========================================================================
+   V6.2 SUNRISE THEME SKIN FOR BUILT-IN PORTAL PAGES
+   (Online Admission, Edit Admission, Review, Exam Results, CBSE Exam, Calendar)
+   Zero DOM/field changes — 100% compatible with existing validation & DB flow.
+   ========================================================================== */
+.sr-inner-main {
+  background: transparent;
+  padding-top: 32px;
+  padding-bottom: 64px;
+}
+
+.sr-body:has(.onlineform) {
+  background: var(--sr-surface);
+}
+
+.sr-inner-main .entered {
+  font-family: var(--sr-font-heading);
+  font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  color: var(--sr-navy);
+  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+}
+
+.sr-inner-main .entered::after {
+  content: '';
+  display: block;
+  width: 54px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--sr-crimson);
+  margin-top: 8px;
+}
+
+.onlineform {
+  margin-top: 18px !important;
+  margin-bottom: 40px !important;
+  padding-top: 0 !important;
+}
+
+.sr-inner-main .printcontent {
+  background: #ffffff;
+  border: 1px solid var(--sr-border);
+  border-radius: 18px;
+  padding: 0 22px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 26px rgba(11, 26, 92, 0.06);
+  overflow: hidden;
+}
+
+.sr-inner-main .printcontent > .row {
+  margin-left: -10px;
+  margin-right: -10px;
+}
+
+.sr-inner-main .pagetitleh2 {
+  background: var(--sr-navy) !important;
+  color: #ffffff !important;
+  font-family: var(--sr-font-heading) !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 -22px 20px !important;
+  padding: 14px 24px !important;
+  border: 0 !important;
+  border-bottom: 3px solid var(--sr-crimson) !important;
+  border-radius: 0 !important;
+}
+
+.sr-inner-main .form-group {
+  margin-bottom: 18px;
+}
+
+.sr-inner-main .form-group label {
+  font-family: var(--sr-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sr-navy);
+  margin-bottom: 6px;
+}
+
+.sr-inner-main small.req {
+  color: var(--sr-crimson);
+  font-weight: 800;
+}
+
+.sr-inner-main .form-control {
+  height: 44px;
+  border-radius: 10px !important;
+  border: 1.5px solid #d5dceb !important;
+  background: #fcfdff;
+  color: var(--sr-text);
+  font-size: 14px;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sr-inner-main textarea.form-control {
+  height: auto;
+  min-height: 92px;
+}
+
+.sr-inner-main .form-control:focus {
+  border-color: var(--sr-navy) !important;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(11, 26, 92, 0.12) !important;
+}
+
+.sr-inner-main .dropify-wrapper {
+  border-radius: 12px !important;
+  border: 2px dashed #cbd5e1 !important;
+  background: #f8faff;
+}
+
+.sr-inner-main .dropify-wrapper:hover {
+  border-color: var(--sr-navy) !important;
+}
+
+/* Primary Submit & Secondary Action Pills */
+.onlineformbtn,
+.sr-inner-main .onlineformbtn {
+  background: linear-gradient(135deg, #d61f1f 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 12px 30px !important;
+  font-family: var(--sr-font-heading) !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 24px rgba(214, 31, 31, 0.28) !important;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.onlineformbtn:hover,
+.sr-inner-main .onlineformbtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(214, 31, 31, 0.36) !important;
+}
+
+.modalclosebtn,
+.sr-inner-main .modalclosebtn {
+  background: #ffffff !important;
+  color: var(--sr-navy) !important;
+  border: 1.5px solid var(--sr-navy) !important;
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  font-family: var(--sr-font-heading) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease !important;
+  margin-bottom: 6px;
+}
+
+.modalclosebtn:hover,
+.sr-inner-main .modalclosebtn:hover {
+  background: var(--sr-navy) !important;
+  color: #ffffff !important;
+}
+
+.sr-inner-main .alert {
+  border-radius: 14px;
+  border-width: 1px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+/* Status Check Modal Styling */
+#checkOnlineAdmissionStatus .modal-content {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 0;
+  box-shadow: 0 24px 60px rgba(11, 26, 92, 0.24);
+}
+
+#checkOnlineAdmissionStatus .modal-header {
+  background: var(--sr-navy);
+  color: #ffffff;
+  border-bottom: 3px solid var(--sr-crimson);
+  padding: 16px 22px;
+}
+
+#checkOnlineAdmissionStatus .modal-header h4,
+#checkOnlineAdmissionStatus .modal-header .close {
+  color: #ffffff !important;
+  opacity: 0.95;
+}
+
+@media (max-width: 767px) {
+  .sr-inner-main .printcontent {
+    padding: 0 16px 16px;
+    border-radius: 14px;
+  }
+  .sr-inner-main .pagetitleh2 {
+    margin: 0 -16px 16px !important;
+    padding: 12px 16px !important;
+  }
+  .sr-inner-main .modalclosebtn {
+    width: 100%;
+    justify-content: center;
+  }
+  .sr-inner-main .onlineformbtn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    V6.0 INTERACTIVE SHOWCASE SECTIONS (Top Performers, Success Band, Facilities)
    ========================================================================== */
 
