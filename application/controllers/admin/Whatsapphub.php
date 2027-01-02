@@ -252,11 +252,71 @@ class Whatsapphub extends Admin_Controller
         echo json_encode(array('ok' => true, 'students' => $students));
     }
 
+    private function computeStudentFeeSummary($studentSessionId)
+    {
+        $ssid = intval($studentSessionId);
+        $total = 0.0;
+        $paid = 0.0;
+        $dueDate = '';
+        if ($ssid <= 0) {
+            return array('total' => 0.0, 'paid' => 0.0, 'balance' => 0.0, 'due_date' => '');
+        }
+
+        $masterRows = $this->db->select('sfm.id, fgf.id as fgf_id, fgf.amount, fgf.due_date')
+            ->from('student_fees_master sfm')
+            ->join('fee_groups_feetype fgf', 'fgf.fee_session_group_id = sfm.fee_session_group_id AND fgf.is_active = "yes"', 'inner')
+            ->where('sfm.student_session_id', $ssid)
+            ->get()
+            ->result_array();
+
+        $masterIds = array();
+        foreach ($masterRows as $mr) {
+            $total += floatval($mr['amount'] ?? 0);
+            $masterIds[intval($mr['id'])] = true;
+            if (!empty($mr['due_date']) && $mr['due_date'] !== '0000-00-00') {
+                if ($dueDate === '' || $mr['due_date'] < $dueDate) {
+                    $dueDate = $mr['due_date'];
+                }
+            }
+        }
+
+        if (!empty($masterIds)) {
+            $deps = $this->db->select('amount_detail')
+                ->from('student_fees_deposite')
+                ->where_in('student_fees_master_id', array_keys($masterIds))
+                ->get()
+                ->result_array();
+            foreach ($deps as $d) {
+                $detail = json_decode((string) ($d['amount_detail'] ?? ''), true);
+                if (is_array($detail)) {
+                    foreach ($detail as $entry) {
+                        $paid += floatval($entry['amount'] ?? 0) + floatval($entry['amount_discount'] ?? 0);
+                    }
+                }
+            }
+        }
+
+        $balance = max(0.0, $total - $paid);
+        return array(
+            'total' => $total,
+            'paid' => $paid,
+            'balance' => $balance,
+            'due_date' => $dueDate !== '' ? date('d-M-Y', strtotime($dueDate)) : '',
+        );
+    }
+
     public function load_audience()
     {
         $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
         $type = $this->input->post('audience_type') ?: $this->input->get('audience_type');
         $current_session = intval($this->setting_model->getCurrentSession());
+        $waSettings = $this->whatsapphub_model->getSettings();
+        $sym = !empty($waSettings['currency_symbol']) ? $waSettings['currency_symbol'] : '₹';
+        $schoolName = !empty($waSettings['business_name']) ? $waSettings['business_name'] : 'Sunrise International Public School';
+        $todayDate = date('d-M-Y');
+        $helpline = '9783200821, 8696512821';
+        $feeLink = site_url('user/user/getfees');
+        $admissionLink = site_url('onlineadmission');
         $contacts = array();
 
         if ($type === 'scholarship') {
@@ -294,7 +354,7 @@ class Whatsapphub extends Admin_Controller
                 $studentIds = array_values(array_filter(array_map('intval', explode(',', $rawIds))));
             }
 
-            $this->db->select('students.id, students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, sections.section');
+            $this->db->select('student_session.id as student_session_id, students.id, students.firstname, students.middlename, students.lastname, students.guardian_name, students.guardian_phone, students.mobileno, students.email, students.admission_no, students.roll_no, students.admission_date, students.dob, students.gender, students.current_address, students.father_name, students.father_phone, students.mother_name, students.mother_phone, classes.class, sections.section');
             $this->db->from('student_session');
             $this->db->join('students', 'students.id = student_session.student_id', 'inner');
             $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
@@ -316,19 +376,47 @@ class Whatsapphub extends Admin_Controller
             $this->db->group_by('students.id');
             $rows = $this->db->get()->result_array();
             foreach ($rows as $r) {
-                $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : ($r['mobileno'] ?? ''));
+                $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : (!empty($r['father_phone']) ? $r['father_phone'] : ($r['mobileno'] ?? '')));
                 if ($phone === '') {
                     continue;
                 }
+                $fee = $this->computeStudentFeeSummary($r['student_session_id'] ?? 0);
+                $fullName = preg_replace('/\s+/', ' ', trim(($r['firstname'] ?? '') . ' ' . ($r['middlename'] ?? '') . ' ' . ($r['lastname'] ?? '')));
+                $cls = $r['class'] ?? '';
+                $sec = $r['section'] ?? '';
                 $contacts[] = array(
                     'phone' => $phone,
-                    'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
-                    'roll_no' => $r['admission_no'] ?? '',
-                    'class_name' => trim(($r['class'] ?? '') . (!empty($r['section']) ? ' - ' . $r['section'] : '')),
+                    'name' => ucwords(strtolower($fullName)),
+                    'admission_no' => $r['admission_no'] ?? '',
+                    'roll_no' => !empty($r['roll_no']) ? $r['roll_no'] : ($r['admission_no'] ?? ''),
+                    'class_name' => $cls,
+                    'section_name' => $sec,
+                    'class_section' => trim($cls . ($sec !== '' ? ' - ' . $sec : '')),
+                    'admission_date' => (!empty($r['admission_date']) && $r['admission_date'] !== '0000-00-00') ? date('d-M-Y', strtotime($r['admission_date'])) : '',
+                    'dob' => (!empty($r['dob']) && $r['dob'] !== '0000-00-00') ? date('d-M-Y', strtotime($r['dob'])) : '',
+                    'gender' => $r['gender'] ?? '',
+                    'mobile_no' => $r['mobileno'] ?? '',
+                    'email' => $r['email'] ?? '',
+                    'address' => $r['current_address'] ?? '',
+                    'father_name' => ucwords(strtolower((string) ($r['father_name'] ?? ''))),
+                    'father_phone' => $r['father_phone'] ?? '',
+                    'mother_name' => ucwords(strtolower((string) ($r['mother_name'] ?? ''))),
+                    'mother_phone' => $r['mother_phone'] ?? '',
+                    'guardian_name' => ucwords(strtolower((string) ($r['guardian_name'] ?? ''))),
+                    'guardian_phone' => $r['guardian_phone'] ?? '',
+                    'total_fee' => $sym . number_format($fee['total'], 2),
+                    'paid_fee' => $sym . number_format($fee['paid'], 2),
+                    'balance_fee' => $sym . number_format($fee['balance'], 2),
+                    'due_date' => $fee['due_date'],
+                    'fee_link' => $feeLink,
                     'exam_title' => '',
                     'exam_date' => '',
                     'exam_center' => '',
                     'admit_link' => '',
+                    'admission_link' => $admissionLink,
+                    'school_name' => $schoolName,
+                    'helpline' => $helpline,
+                    'today_date' => $todayDate,
                 );
             }
         } elseif ($type === 'fee_due') {
@@ -342,7 +430,7 @@ class Whatsapphub extends Admin_Controller
                 $studentIds = array_values(array_filter(array_map('intval', explode(',', $rawIds))));
             }
 
-            $this->db->select('students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, sections.section, COUNT(student_fees_master.id) as fee_groups');
+            $this->db->select('student_session.id as student_session_id, students.firstname, students.middlename, students.lastname, students.guardian_name, students.guardian_phone, students.mobileno, students.email, students.admission_no, students.roll_no, students.admission_date, students.dob, students.gender, students.current_address, students.father_name, students.father_phone, students.mother_name, students.mother_phone, classes.class, sections.section, COUNT(student_fees_master.id) as fee_groups');
             $this->db->from('student_session');
             $this->db->join('students', 'students.id = student_session.student_id', 'inner');
             $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
@@ -365,19 +453,47 @@ class Whatsapphub extends Admin_Controller
             $this->db->group_by('student_session.id');
             $rows = $this->db->get()->result_array();
             foreach ($rows as $r) {
-                $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : ($r['mobileno'] ?? ''));
+                $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : (!empty($r['father_phone']) ? $r['father_phone'] : ($r['mobileno'] ?? '')));
                 if ($phone === '') {
                     continue;
                 }
+                $fee = $this->computeStudentFeeSummary($r['student_session_id'] ?? 0);
+                $fullName = preg_replace('/\s+/', ' ', trim(($r['firstname'] ?? '') . ' ' . ($r['middlename'] ?? '') . ' ' . ($r['lastname'] ?? '')));
+                $cls = $r['class'] ?? '';
+                $sec = $r['section'] ?? '';
                 $contacts[] = array(
                     'phone' => $phone,
-                    'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
-                    'roll_no' => $r['admission_no'] ?? '',
-                    'class_name' => trim(($r['class'] ?? '') . (!empty($r['section']) ? ' - ' . $r['section'] : '')),
+                    'name' => ucwords(strtolower($fullName)),
+                    'admission_no' => $r['admission_no'] ?? '',
+                    'roll_no' => !empty($r['roll_no']) ? $r['roll_no'] : ($r['admission_no'] ?? ''),
+                    'class_name' => $cls,
+                    'section_name' => $sec,
+                    'class_section' => trim($cls . ($sec !== '' ? ' - ' . $sec : '')),
+                    'admission_date' => (!empty($r['admission_date']) && $r['admission_date'] !== '0000-00-00') ? date('d-M-Y', strtotime($r['admission_date'])) : '',
+                    'dob' => (!empty($r['dob']) && $r['dob'] !== '0000-00-00') ? date('d-M-Y', strtotime($r['dob'])) : '',
+                    'gender' => $r['gender'] ?? '',
+                    'mobile_no' => $r['mobileno'] ?? '',
+                    'email' => $r['email'] ?? '',
+                    'address' => $r['current_address'] ?? '',
+                    'father_name' => ucwords(strtolower((string) ($r['father_name'] ?? ''))),
+                    'father_phone' => $r['father_phone'] ?? '',
+                    'mother_name' => ucwords(strtolower((string) ($r['mother_name'] ?? ''))),
+                    'mother_phone' => $r['mother_phone'] ?? '',
+                    'guardian_name' => ucwords(strtolower((string) ($r['guardian_name'] ?? ''))),
+                    'guardian_phone' => $r['guardian_phone'] ?? '',
+                    'total_fee' => $sym . number_format($fee['total'], 2),
+                    'paid_fee' => $sym . number_format($fee['paid'], 2),
+                    'balance_fee' => $sym . number_format($fee['balance'], 2),
+                    'due_date' => $fee['due_date'],
+                    'fee_link' => $feeLink,
                     'exam_title' => 'School Fee Reminder',
-                    'exam_date' => date('d-M-Y'),
+                    'exam_date' => $fee['due_date'] !== '' ? $fee['due_date'] : $todayDate,
                     'exam_center' => '',
-                    'admit_link' => site_url('user/user/getfees'),
+                    'admit_link' => $feeLink,
+                    'admission_link' => $admissionLink,
+                    'school_name' => $schoolName,
+                    'helpline' => $helpline,
+                    'today_date' => $todayDate,
                 );
             }
         } elseif ($type === 'enquiry') {

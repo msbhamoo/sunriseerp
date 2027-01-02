@@ -136,8 +136,16 @@
                             </div>
 
                             <div class="form-group">
-                                <label>Message Body * <small class="text-muted">(Use <code>{{1}}</code>, <code>{{2}}</code>...)</small></label>
-                                <textarea name="body_text" id="tplBodyInput" class="form-control" rows="5" required placeholder="Dear {{1}}, your Admit Card for {{2}} (Roll No: {{3}}) is ready. Exam Date: {{4}}. Download here: {{5}}" onkeyup="updateTplModalPreview()"></textarea>
+                                <label>Message Body * <small class="text-muted">(Meta requires <code>{{1}}</code>, <code>{{2}}</code>... Tap any variable below to insert)</small></label>
+                                <textarea name="body_text" id="tplBodyInput" class="form-control" rows="5" required placeholder="Dear {{1}}, your Admit Card for {{2}} (Roll No: {{3}}) is ready. Exam Date: {{4}}. Download here: {{5}}" onkeyup="saveBodyCursor(); updateTplModalPreview();" onmouseup="saveBodyCursor()"></textarea>
+                                <div id="tplVarLegend" style="display: none; margin-top: 6px; padding: 6px 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 11.5px; color: #166534;"></div>
+                                <div style="margin-top: 8px; padding: 9px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <small style="font-weight: 700; color: #334155;"><i class="fa fa-tags text-success"></i> Tap to Insert Variable (auto-numbers <code>{{1}}</code>, <code>{{2}}</code>...)</small>
+                                        <button type="button" class="btn btn-xs btn-link" style="padding: 0; font-size: 11px;" onclick="resetTplVarMap()">Reset Map</button>
+                                    </div>
+                                    <div id="tplVarChips" style="display: flex; flex-direction: column; gap: 6px;"></div>
+                                </div>
                             </div>
 
                             <div class="form-group">
@@ -169,6 +177,124 @@
 </div>
 
 <script>
+var tplVarGroups = [
+    {
+        label: 'Student',
+        items: [
+            { key: 'name', label: 'Student Name', sample: 'Aarav Sharma' },
+            { key: 'admission_no', label: 'Admission No', sample: 'ADM-2026-104' },
+            { key: 'roll_no', label: 'Roll No', sample: '12' },
+            { key: 'class_name', label: 'Class', sample: 'Class V' },
+            { key: 'section_name', label: 'Section', sample: 'A' },
+            { key: 'class_section', label: 'Class & Section', sample: 'Class V - A' },
+            { key: 'admission_date', label: 'Admission Date', sample: '01-Apr-2026' },
+            { key: 'dob', label: 'Date of Birth', sample: '14-Aug-2015' },
+            { key: 'gender', label: 'Gender', sample: 'Male' },
+            { key: 'mobile_no', label: 'Mobile No', sample: '9876543210' },
+            { key: 'email', label: 'Email', sample: 'parent@example.com' },
+            { key: 'address', label: 'Address', sample: 'Main Road, City' }
+        ]
+    },
+    {
+        label: 'Parents',
+        items: [
+            { key: 'father_name', label: 'Father Name', sample: 'Rajesh Sharma' },
+            { key: 'father_phone', label: 'Father Phone', sample: '9876543210' },
+            { key: 'mother_name', label: 'Mother Name', sample: 'Sunita Sharma' },
+            { key: 'mother_phone', label: 'Mother Phone', sample: '9876543211' },
+            { key: 'guardian_name', label: 'Guardian Name', sample: 'Rajesh Sharma' },
+            { key: 'guardian_phone', label: 'Guardian Phone', sample: '9876543210' }
+        ]
+    },
+    {
+        label: 'Fees',
+        items: [
+            { key: 'total_fee', label: 'Total Fee', sample: '₹24,000' },
+            { key: 'paid_fee', label: 'Paid Fee', sample: '₹15,500' },
+            { key: 'balance_fee', label: 'Balance Fee', sample: '₹8,500' },
+            { key: 'due_date', label: 'Fee Due Date', sample: '10-Jan-2027' },
+            { key: 'fee_link', label: 'Fee Portal Link', sample: 'https://sunriseschool.in/user/user/getfees' }
+        ]
+    },
+    {
+        label: 'Exam / School',
+        items: [
+            { key: 'exam_title', label: 'Exam Title', sample: 'SSAT 2026' },
+            { key: 'exam_date', label: 'Exam Date & Time', sample: '20-Dec-2026 11:00 AM' },
+            { key: 'exam_center', label: 'Exam Center', sample: 'Main Campus' },
+            { key: 'admit_link', label: 'Admit Card Link', sample: 'https://sunriseschool.in/scholarshipregister/check_status' },
+            { key: 'admission_link', label: 'Admission Link', sample: 'https://sunriseschool.in/onlineadmission' },
+            { key: 'school_name', label: 'School Name', sample: 'Sunrise International Public School' },
+            { key: 'helpline', label: 'Helpline', sample: '9783200821, 8696512821' },
+            { key: 'today_date', label: 'Today Date', sample: '02-Jan-2027' }
+        ]
+    }
+];
+
+var tplVarMap = {};
+var tplLastCursor = null;
+
+function initTplVarChips() {
+    var html = '';
+    $.each(tplVarGroups, function(_, g) {
+        html += '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">' +
+            '<span style="font-size:10px; font-weight:700; text-transform:uppercase; color:#64748b; min-width:74px;">' + g.label + ':</span>';
+        $.each(g.items, function(_, it) {
+            html += '<button type="button" class="btn btn-default btn-xs" ' +
+                'style="border-radius:999px; font-size:11px; padding:2px 8px; background:#fff; border-color:#cbd5e1;" ' +
+                'onclick="insertTplVar(\'' + it.key + '\', \'' + it.label.replace(/'/g, '') + '\', \'' + it.sample.replace(/'/g, '') + '\')">' +
+                '+ ' + it.label + '</button>';
+        });
+        html += '</div>';
+    });
+    $('#tplVarChips').html(html);
+}
+
+function saveBodyCursor() {
+    var el = document.getElementById('tplBodyInput');
+    if (el) {
+        tplLastCursor = { start: el.selectionStart, end: el.selectionEnd };
+    }
+}
+
+function getNextVarIndex(text) {
+    var re = /\{\{(\d+)\}\}/g;
+    var max = 0, m;
+    while ((m = re.exec(text || '')) !== null) {
+        var n = parseInt(m[1], 10);
+        if (n > max) max = n;
+    }
+    return max + 1;
+}
+
+function insertTplVar(key, label, sample) {
+    var el = document.getElementById('tplBodyInput');
+    if (!el) return;
+    var val = el.value || '';
+    var nextIdx = getNextVarIndex(val);
+    var token = '{{' + nextIdx + '}}';
+    var start = (tplLastCursor && tplLastCursor.start !== undefined) ? tplLastCursor.start : val.length;
+    var end = (tplLastCursor && tplLastCursor.end !== undefined) ? tplLastCursor.end : val.length;
+    if (start > val.length) start = val.length;
+    if (end > val.length) end = val.length;
+    el.value = val.substring(0, start) + token + val.substring(end);
+    tplVarMap[nextIdx] = { key: key, label: label, sample: sample };
+    var newPos = start + token.length;
+    tplLastCursor = { start: newPos, end: newPos };
+    el.focus();
+    el.setSelectionRange(newPos, newPos);
+    updateTplModalPreview();
+}
+
+function resetTplVarMap() {
+    tplVarMap = {};
+    updateTplModalPreview();
+}
+
+$(document).ready(function() {
+    initTplVarChips();
+});
+
 var schoolPresets = {
     fee_reminder: {
         name: 'school_fee_reminder', category: 'UTILITY', header: 'Fee Payment Reminder',
@@ -245,7 +371,23 @@ function updateTplModalPreview() {
     var b = $('#tplBodyInput').val();
     var f = $.trim($('#tplFooterInput').val());
     $('#pvHeader').text(h).toggle(h !== '');
-    $('#pvBody').text(b || 'Your message preview will appear here...');
+
+    var previewText = b || 'Your message preview will appear here...';
+    var legendParts = [];
+    var usedKeys = {};
+    var re = /\{\{(\d+)\}\}/g, m;
+    while ((m = re.exec(b || '')) !== null) {
+        var idx = parseInt(m[1], 10);
+        if (usedKeys[idx]) continue;
+        usedKeys[idx] = true;
+        if (tplVarMap[idx]) {
+            previewText = previewText.split('{{' + idx + '}}').join(tplVarMap[idx].sample);
+            legendParts.push('<strong>{{' + idx + '}}</strong> = ' + $('<div>').text(tplVarMap[idx].label).html());
+        }
+    }
+    $('#tplVarLegend').toggle(legendParts.length > 0).html('<i class="fa fa-info-circle"></i> <strong>Variable Map:</strong> ' + legendParts.join(' &nbsp;|&nbsp; '));
+
+    $('#pvBody').text(previewText);
     $('#pvFooter').text(f).toggle(f !== '');
 }
 

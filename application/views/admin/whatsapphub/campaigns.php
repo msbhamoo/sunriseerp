@@ -624,13 +624,45 @@ function renderVariableMapper() {
         rowsHtml += '<div class="row" style="margin-bottom: 6px;">' +
             '<div class="col-xs-3"><label style="padding-top:6px;">Variable <code>{{' + i + '}}</code></label></div>' +
             '<div class="col-xs-5"><select class="form-control input-sm var-map-select" data-idx="' + i + '" onchange="toggleCustomVar(this); updatePreview();">' +
-                '<option value="name">Candidate / Student Name</option>' +
-                '<option value="roll_no">Roll / Admission No</option>' +
-                '<option value="exam_title">Exam Title</option>' +
-                '<option value="exam_date">Exam Date & Time</option>' +
-                '<option value="exam_center">Exam Center</option>' +
-                '<option value="admit_link">Direct Admit Card Link</option>' +
-                '<option value="class_name">Class</option>' +
+                '<optgroup label="Student">' +
+                    '<option value="name">Student / Candidate Name</option>' +
+                    '<option value="admission_no">Admission No</option>' +
+                    '<option value="roll_no">Roll No</option>' +
+                    '<option value="class_name">Class</option>' +
+                    '<option value="section_name">Section</option>' +
+                    '<option value="class_section">Class &amp; Section</option>' +
+                    '<option value="admission_date">Admission Date</option>' +
+                    '<option value="dob">Date of Birth</option>' +
+                    '<option value="gender">Gender</option>' +
+                    '<option value="mobile_no">Mobile No</option>' +
+                    '<option value="email">Email</option>' +
+                    '<option value="address">Address</option>' +
+                '</optgroup>' +
+                '<optgroup label="Parents / Guardian">' +
+                    '<option value="father_name">Father Name</option>' +
+                    '<option value="father_phone">Father Phone</option>' +
+                    '<option value="mother_name">Mother Name</option>' +
+                    '<option value="mother_phone">Mother Phone</option>' +
+                    '<option value="guardian_name">Guardian Name</option>' +
+                    '<option value="guardian_phone">Guardian Phone</option>' +
+                '</optgroup>' +
+                '<optgroup label="Fees">' +
+                    '<option value="total_fee">Total Fee</option>' +
+                    '<option value="paid_fee">Paid Fee</option>' +
+                    '<option value="balance_fee">Balance Fee</option>' +
+                    '<option value="due_date">Fee Due Date</option>' +
+                    '<option value="fee_link">Fee Portal Link</option>' +
+                '</optgroup>' +
+                '<optgroup label="Exam / School">' +
+                    '<option value="exam_title">Exam Title</option>' +
+                    '<option value="exam_date">Exam Date &amp; Time</option>' +
+                    '<option value="exam_center">Exam Center</option>' +
+                    '<option value="admit_link">Direct Admit Card Link</option>' +
+                    '<option value="admission_link">Online Admission Link</option>' +
+                    '<option value="school_name">School Name</option>' +
+                    '<option value="helpline">Helpline Numbers</option>' +
+                    '<option value="today_date">Today Date</option>' +
+                '</optgroup>' +
                 '<option value="__custom__">Static Custom Text</option>' +
             '</select></div>' +
             '<div class="col-xs-4"><input type="text" class="form-control input-sm var-custom-input" data-idx="' + i + '" placeholder="Custom text" style="display:none;" onkeyup="updatePreview()"></div>' +
