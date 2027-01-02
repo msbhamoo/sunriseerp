@@ -123,6 +123,9 @@ $routes->group('studentfee', ['namespace' => 'App\Controllers\Admin', 'filter' =
 // Permanent short link printed on the SSAT QR code; target is configurable in admin
 $routes->get('ssat', 'ScholarshipregisterController::go');
 
+// Public Privacy Policy & Data Deletion page (used by Meta App Settings)
+$routes->get('privacy-policy', 'PrivacyPolicyController::index');
+
 // Official Meta WhatsApp Cloud API Webhook & Admin Hub
 $routes->match(['GET', 'POST'], 'whatsappwebhook', 'WhatsappwebhookController::index');
 $routes->group('admin/whatsapphub', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admin_auth'], static function ($routes) {
