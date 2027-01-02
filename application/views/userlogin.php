@@ -4,67 +4,186 @@
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#424242" />
-        <title>Login : <?php echo $name; ?></title>
-        <!--favican-->
-        <link href="<?php echo base_url(); ?>uploads/school_content/admin_small_logo/<?php echo $this->setting_model->getAdminsmalllogo(); ?>" rel="shortcut icon" type="image/x-icon">
+        <meta name="theme-color" content="#0b1a5c" />
+        <title>Student &amp; Parent Login : <?php echo $name; ?></title>
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png?v=2'); ?>">
+        <link rel="shortcut icon" type="image/png" href="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png?v=2'); ?>">
         <!-- CSS -->
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,500,600,700&display=swap">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/usertemplate/assets/font-awesome/css/font-awesome.min.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>backend/usertemplate/assets/bootstrap/css/bootstrap.min.css">
         
         <style>
-            /* New Scoped CSS for Redesign */
-            body, html { margin: 0; padding: 0; height: 100%; font-family: 'Inter', sans-serif; background-color: #f4f6f9; }
-            .new-login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f4f6f9; padding: 20px; box-sizing: border-box; }
-            .new-login-card { display: flex; flex-direction: row; width: 100%; max-width: 1000px; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); min-height: 600px; }
-            .new-login-left { flex: 1; background-size: cover; background-position: center; background-repeat: no-repeat; position: relative; color: #ffffff; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
-            .new-login-left::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%); z-index: 1; }
+            :root {
+                --sr-navy: #0b1a5c;
+                --sr-navy-deep: #060e36;
+                --sr-crimson: #d61f1f;
+                --sr-crimson-dark: #b91c1c;
+                --sr-gold: #facc15;
+                --sr-surface: #f5f7fc;
+                --sr-border: #dce3f0;
+                --sr-muted: #50607e;
+            }
+            body, html { margin: 0; padding: 0; height: 100%; font-family: 'Inter', sans-serif; background-color: var(--sr-surface); }
+            h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+            .new-login-wrapper {
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background:
+                    radial-gradient(circle at 12% 18%, rgba(250, 204, 21, 0.14) 0%, transparent 45%),
+                    radial-gradient(circle at 90% 85%, rgba(214, 31, 31, 0.08) 0%, transparent 45%),
+                    var(--sr-surface);
+                padding: 24px;
+                box-sizing: border-box;
+            }
+            .new-login-card {
+                display: flex;
+                flex-direction: row;
+                width: 100%;
+                max-width: 1040px;
+                background: #ffffff;
+                border-radius: 24px;
+                overflow: hidden;
+                box-shadow: 0 24px 60px rgba(11, 26, 92, 0.14);
+                border: 1px solid #e4eaf5;
+                min-height: 610px;
+            }
+            .new-login-left {
+                flex: 1.05;
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                position: relative;
+                color: #ffffff;
+                padding: 40px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            .new-login-left::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(circle at 82% 20%, rgba(250, 204, 21, 0.24) 0%, transparent 52%),
+                    linear-gradient(155deg, rgba(6, 14, 54, 0.88) 0%, rgba(11, 26, 92, 0.92) 60%, rgba(6, 14, 54, 0.96) 100%);
+                z-index: 1;
+            }
             .new-login-left-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
-            .new-login-logo img { max-width: 200px; max-height: 60px; }
-            .new-login-right { flex: 1; padding: 50px 60px; display: flex; flex-direction: column; justify-content: center; background-color: #ffffff; position: relative; }
+            .new-login-logo { display: inline-flex; align-items: center; gap: 12px; }
+            .new-login-logo img { width: 58px; height: 58px; object-fit: contain; background: #ffffff; border-radius: 50%; padding: 4px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); }
+            .sr-brand-stack strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; line-height: 1.1; }
+            .sr-brand-stack span { display: block; font-size: 11px; font-weight: 700; color: var(--sr-gold); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+            .new-login-right { flex: 0.95; padding: 46px 52px; display: flex; flex-direction: column; justify-content: center; background-color: #ffffff; position: relative; }
+            .sr-back-home {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--sr-navy);
+                text-decoration: none !important;
+                margin-bottom: 22px;
+                align-self: flex-start;
+                padding: 5px 12px;
+                border-radius: 999px;
+                background: var(--sr-surface);
+                border: 1px solid var(--sr-border);
+                transition: all 0.2s ease;
+            }
+            .sr-back-home:hover { background: var(--sr-navy); color: #ffffff !important; border-color: var(--sr-navy); }
             
-            .new-login-right h2 { font-size: 28px; font-weight: 700; color: #1a202c; margin-top: 0; margin-bottom: 8px; }
-            .new-login-right p.subtitle { font-size: 15px; color: #718096; margin-bottom: 30px; }
+            .new-login-right h2 { font-size: 28px; font-weight: 800; color: var(--sr-navy); margin-top: 0; margin-bottom: 6px; letter-spacing: -0.02em; }
+            .new-login-right h2::after { content: ''; display: block; width: 44px; height: 4px; border-radius: 99px; background: var(--sr-crimson); margin-top: 8px; }
+            .new-login-right p.subtitle { font-size: 14.5px; color: var(--sr-muted); margin-bottom: 26px; margin-top: 10px; }
             
-            .new-form-group { margin-bottom: 20px; position: relative; }
-            .new-form-group label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #718096; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
-            .new-form-group label a { color: #3182ce; text-decoration: none; text-transform: none; font-size: 13px; font-weight: 600; }
-            .new-form-control { width: 100%; padding: 12px 15px 12px 40px; font-size: 15px; color: #2d3748; background-color: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; transition: all 0.2s; }
-            .new-form-control:focus { outline: none; border-color: #fbc18c; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(251, 193, 140, 0.2); }
-            .new-form-icon { position: absolute; left: 15px; top: 38px; color: #a0aec0; font-size: 16px; }
+            .new-form-group { margin-bottom: 18px; position: relative; }
+            .new-form-group label { display: flex; justify-content: space-between; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; font-weight: 700; color: var(--sr-navy); text-transform: uppercase; margin-bottom: 7px; letter-spacing: 0.05em; }
+            .new-form-group label a { color: var(--sr-crimson); text-decoration: none; text-transform: none; font-size: 12.5px; font-weight: 600; }
+            .new-form-group label a:hover { text-decoration: underline; }
+            .new-form-control { width: 100%; padding: 13px 15px 13px 42px; font-size: 14.5px; color: #1a2340; background-color: #f8faff; border: 1.5px solid var(--sr-border); border-radius: 12px; box-sizing: border-box; transition: all 0.2s ease; }
+            .new-form-control:focus { outline: none; border-color: var(--sr-navy); background-color: #ffffff; box-shadow: 0 0 0 3px rgba(11, 26, 92, 0.12); }
+            .new-form-icon { position: absolute; left: 15px; top: 39px; color: var(--sr-navy); opacity: 0.55; font-size: 15px; }
             
-            .new-btn-submit { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; color: #ffffff; background: linear-gradient(135deg, #fbc18c 0%, #f6a05a 100%); border: none; border-radius: 10px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
-            .new-btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(246, 160, 90, 0.4); }
+            .new-btn-submit {
+                width: 100%;
+                padding: 14px;
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                font-size: 15px;
+                font-weight: 700;
+                color: #ffffff;
+                background: linear-gradient(135deg, #d61f1f 0%, #b91c1c 100%);
+                border: none;
+                border-radius: 999px;
+                cursor: pointer;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-top: 12px;
+                box-shadow: 0 10px 24px rgba(214, 31, 31, 0.28);
+            }
+            .new-btn-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(214, 31, 31, 0.36); }
             .new-btn-submit i { margin-left: 10px; transition: transform 0.2s; }
-            .new-btn-submit:hover i { transform: translateX(5px); }
+            .new-btn-submit:hover i { transform: translateX(4px); }
             
-            .new-login-footer { margin-top: auto; text-align: center; font-size: 12px; color: #a0aec0; padding-top: 30px; }
-            .new-login-footer span { margin: 0 10px; }
-            .password-toggle { position: absolute; right: 15px; top: 38px; color: #a0aec0; cursor: pointer; }
+            .new-login-footer { margin-top: auto; text-align: center; font-size: 12px; color: var(--sr-muted); padding-top: 24px; }
+            .new-login-footer span { margin: 0 8px; }
+            .password-toggle { position: absolute; right: 15px; top: 39px; color: #64748b; cursor: pointer; }
             
-            .mockup-card { background: #1e293b; border-radius: 16px; padding: 25px; display: inline-flex; align-items: flex-start; gap: 20px; margin-right: 20px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; white-space: normal; vertical-align: top; }
-            .mockup-card-icon { width: 50px; height: 50px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fbc18c; font-size: 20px; flex-shrink: 0; }
-            .mockup-card-content h4 { font-size: 16px; font-weight: 700; color: #ffffff; margin: 0 0 8px 0; }
-            .mockup-card-content p { font-size: 13px; line-height: 1.5; color: #94a3b8; margin: 0; }
-            .left-footer-text { margin-top: 30px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5); letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; gap: 15px; }
-            .left-footer-text .dot { width: 4px; height: 4px; background: rgba(255,255,255,0.5); border-radius: 50%; }
-            .m-logo { display: none; text-align: center; margin-bottom: 30px; }
-            .m-logo img { max-width: 180px; max-height: 60px; }
-            .new-alert { font-size: 13px; border-radius: 8px; padding: 10px 15px; margin-bottom: 20px; }
+            .mockup-card {
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                border-radius: 16px;
+                padding: 22px;
+                display: inline-flex;
+                align-items: flex-start;
+                gap: 16px;
+                margin-right: 18px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+                width: 340px;
+                white-space: normal;
+                vertical-align: top;
+            }
+            .mockup-card-icon {
+                width: 44px;
+                height: 44px;
+                background: rgba(250, 204, 21, 0.18);
+                border: 1px solid rgba(250, 204, 21, 0.45);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--sr-gold);
+                font-size: 19px;
+                flex-shrink: 0;
+            }
+            .mockup-card-content h4 { font-size: 15.5px; font-weight: 700; color: #ffffff; margin: 0 0 6px 0; }
+            .mockup-card-content p { font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.84); margin: 0; }
+            .left-footer-text { margin-top: 22px; font-size: 11px; font-weight: 700; color: rgba(250, 204, 21, 0.88); letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+            .left-footer-text .dot { width: 4px; height: 4px; background: var(--sr-gold); border-radius: 50%; }
+            .m-logo { display: none; text-align: center; margin-bottom: 20px; }
+            .m-logo img { width: 64px; height: 64px; object-fit: contain; }
+            .new-alert { font-size: 13px; border-radius: 10px; padding: 11px 15px; margin-bottom: 18px; }
             .mobile-header-text { display: none; }
             
             @media (max-width: 768px) {
-                .new-login-wrapper { padding: 0; align-items: flex-start; background-color: #1a202c; }
-                .new-login-card { flex-direction: column; border-radius: 0; box-shadow: none; background: transparent; }
-                .new-login-left { height: 350px; padding: 30px 20px; flex: none; }
-                .new-login-right { flex: 1; background-color: #ffffff; border-top-left-radius: 30px; border-top-right-radius: 30px; padding: 40px 25px; margin-top: -40px; z-index: 10; }
+                .new-login-wrapper { padding: 0; align-items: flex-start; background-color: var(--sr-navy-deep); }
+                .new-login-card { flex-direction: column; border-radius: 0; box-shadow: none; background: transparent; border: 0; }
+                .new-login-left { height: 270px; padding: 28px 20px; flex: none; }
+                .new-login-right { flex: 1; background-color: #ffffff; border-top-left-radius: 28px; border-top-right-radius: 28px; padding: 34px 24px; margin-top: -34px; z-index: 10; }
                 .desktop-logo { display: none; }
                 .m-logo { display: block; }
                 .mockup-card, .left-footer-text { display: none; }
-                .mobile-header-text { display: block; text-align: center; margin-top: 30px; }
-                .mobile-header-text span { display: inline-block; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 15px; backdrop-filter: blur(5px); }
-                .mobile-header-text h1 { font-size: 28px; font-weight: 700; margin: 0; line-height: 1.2; color: #fff; }
+                .mobile-header-text { display: block; text-align: center; margin-top: 16px; }
+                .mobile-header-text span { display: inline-block; background: rgba(250, 204, 21, 0.18); border: 1px solid rgba(250, 204, 21, 0.45); color: var(--sr-gold); padding: 4px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 12px; }
+                .mobile-header-text h1 { font-size: 24px; font-weight: 800; margin: 0; line-height: 1.2; color: #fff; }
             }
         </style>
     </head>
@@ -77,7 +196,11 @@
                     <div class="new-login-left-content">
                         <!-- Desktop Logo -->
                         <div class="new-login-logo desktop-logo">
-                            <img src="<?php echo $this->media_storage->getImageURL('uploads/school_content/logo/'.$school['image']); ?>" alt="Logo">
+                            <img src="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png'); ?>" alt="Sunrise School Crest">
+                            <div class="sr-brand-stack">
+                                <strong>SUNRISE</strong>
+                                <span>School, Nechhwa &bull; ESTD. 2009</span>
+                            </div>
                         </div>
                         
                         <!-- Mobile Header Text -->
@@ -151,8 +274,10 @@
                     
                     <!-- Mobile Logo (Inside form card) -->
                     <div class="m-logo">
-                        <img src="<?php echo $this->media_storage->getImageURL('uploads/school_content/logo/'.$school['image']); ?>" alt="Logo">
+                        <img src="<?php echo base_url('backend/themes/default/images/sunrise/sunrise-logo.png'); ?>" alt="Sunrise School Crest">
                     </div>
+
+                    <a href="<?php echo base_url(); ?>" class="sr-back-home"><i class="fa fa-arrow-left"></i> Back to Website</a>
                     
                     <!-- Top border handle for mobile -->
                     <div style="width: 40px; height: 4px; background: #e2e8f0; border-radius: 2px; margin: -20px auto 30px auto; display: none;" class="d-md-block d-sm-block d-lg-none"></div>
