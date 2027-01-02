@@ -46,6 +46,7 @@
                             <button type="button" class="btn btn-xs btn-default" onclick="insertQuickReply('Thank you for contacting Sunrise International Public School!')">Thank You</button>
                         </div>
                         <form id="replyForm" style="display: flex; gap: 8px;">
+                            <button type="button" id="attachMediaBtn" class="btn btn-default" onclick="openMediaModal()" title="Send Image / Video / PDF" disabled><i class="fa fa-paperclip"></i></button>
                             <input type="text" id="replyInput" class="form-control" placeholder="Type a reply (within 24h window) or click Send Template..." disabled>
                             <button type="submit" id="replySendBtn" class="btn btn-success" disabled><i class="fa fa-send"></i> Send</button>
                         </form>
@@ -54,6 +55,48 @@
             </div>
         </div>
     </section>
+</div>
+
+<!-- Send Media Attachment Modal -->
+<div class="modal fade" id="inboxMediaModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document" style="width: 460px; max-width: 95%;">
+        <div class="modal-content" style="border-radius: 10px;">
+            <div class="modal-header" style="background: #0f172a; color: #fff;">
+                <button type="button" class="close" data-dismiss="modal" style="color: #fff;">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-paperclip"></i> Send Image, Video or PDF</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Media Type *</label>
+                    <select id="inboxMediaType" class="form-control input-sm">
+                        <option value="image">Image (JPG, PNG, WEBP — max 5MB)</option>
+                        <option value="video">Video (MP4, 3GP — max 16MB)</option>
+                        <option value="document">Document / PDF (max 16MB)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="btn btn-default btn-sm" style="cursor: pointer;">
+                        <i class="fa fa-upload"></i> Upload File
+                        <input type="file" id="inboxMediaFileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/3gpp,.pdf,.doc,.docx,.xls,.xlsx" style="display: none;" onchange="uploadInboxMedia(this)">
+                    </label>
+                    <small id="inboxMediaUploadStatus" class="text-muted" style="margin-left: 6px;">Or paste a direct HTTPS link below</small>
+                </div>
+                <div class="form-group">
+                    <label>Media URL *</label>
+                    <input type="url" id="inboxMediaUrl" class="form-control input-sm" placeholder="https://...">
+                    <input type="hidden" id="inboxMediaFilename" value="">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Caption / Message (Optional)</label>
+                    <textarea id="inboxMediaCaption" class="form-control input-sm" rows="2" placeholder="Add a short message or link..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="sendInboxMediaBtn" onclick="submitInboxMedia()"><i class="fa fa-send"></i> Send Attachment</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Send Template / New Chat Modal -->
@@ -162,7 +205,7 @@ function openChat(phone, name, windowOpen) {
         .addClass(windowOpen ? 'label-success' : 'label-warning')
         .text(windowOpen ? '24h Reply Window Open' : '24h Window Closed (Use Template)');
     $('#openTplReplyBtn').show();
-    $('#replyInput, #replySendBtn').prop('disabled', false);
+    $('#replyInput, #replySendBtn, #attachMediaBtn').prop('disabled', false);
     loadConversations();
     loadMessages(phone, true);
 }
@@ -179,8 +222,20 @@ function loadMessages(phone, scrollBottom) {
                 else if (m.status === 'failed') tick = ' <span style="color:#dc2626;" title="' + $('<div>').text(m.error_message || '').html() + '">! Failed</span>';
                 else tick = ' <span style="color:#64748b;">&#10003;</span>';
             }
+            var mediaHtml = '';
+            if (m.media_url) {
+                var safeUrl = $('<div>').text(m.media_url).html();
+                if (m.message_type === 'image') {
+                    mediaHtml = '<div style="margin-bottom:6px;"><a href="' + safeUrl + '" target="_blank"><img src="' + safeUrl + '" style="max-width:260px; max-height:220px; border-radius:6px; display:block;" alt="Image"></a></div>';
+                } else if (m.message_type === 'video') {
+                    mediaHtml = '<div style="margin-bottom:6px;"><video src="' + safeUrl + '" controls style="max-width:260px; max-height:220px; border-radius:6px; display:block;"></video></div>';
+                } else {
+                    mediaHtml = '<div style="margin-bottom:6px;"><a href="' + safeUrl + '" target="_blank" class="btn btn-xs btn-default"><i class="fa fa-file-pdf-o text-danger"></i> Open Attachment</a></div>';
+                }
+            }
             html += '<div style="display:flex; justify-content:' + (isOut ? 'flex-end' : 'flex-start') + '; margin-bottom: 10px;">' +
                 '<div style="max-width: 72%; padding: 8px 12px; border-radius: 8px; background: ' + (isOut ? '#d9fdd3' : '#fff') + '; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: pre-wrap; font-size: 13px;">' +
+                    mediaHtml +
                     $('<div>').text(m.body_text || '').html() +
                     '<div style="font-size: 10px; color: #64748b; text-align: right; margin-top: 3px;">' + (m.created_at || '').substring(11, 16) + tick + '</div>' +
                 '</div>' +
@@ -211,6 +266,69 @@ $('#replyForm').on('submit', function(e) {
         }
     }, 'json');
 });
+
+function openMediaModal() {
+    if (!activePhone) return;
+    $('#inboxMediaUrl').val('');
+    $('#inboxMediaCaption').val('');
+    $('#inboxMediaFilename').val('');
+    $('#inboxMediaFileInput').val('');
+    $('#inboxMediaUploadStatus').text('Or paste a direct HTTPS link below');
+    $('#inboxMediaModal').modal('show');
+}
+
+function uploadInboxMedia(input) {
+    if (!input.files || !input.files[0]) return;
+    var fd = new FormData();
+    fd.append('file', input.files[0]);
+    $('#inboxMediaUploadStatus').text('Uploading...');
+    $.ajax({
+        url: '<?php echo site_url("admin/whatsapphub/upload_media"); ?>',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function(res) {
+            if (res && res.ok) {
+                $('#inboxMediaType').val(res.media_type);
+                $('#inboxMediaUrl').val(res.url);
+                $('#inboxMediaFilename').val(res.filename || '');
+                $('#inboxMediaUploadStatus').html('<span class="text-success"><i class="fa fa-check"></i> Uploaded</span>');
+            } else {
+                $('#inboxMediaUploadStatus').html('<span class="text-danger">' + $('<div>').text((res && res.error) || 'Upload failed').html() + '</span>');
+            }
+        },
+        error: function() {
+            $('#inboxMediaUploadStatus').html('<span class="text-danger">Upload failed.</span>');
+        }
+    });
+}
+
+function submitInboxMedia() {
+    var mediaUrl = $.trim($('#inboxMediaUrl').val());
+    if (!activePhone || !mediaUrl) {
+        alert('Please upload a file or paste a media URL.');
+        return;
+    }
+    $('#sendInboxMediaBtn').prop('disabled', true);
+    $.post('<?php echo site_url("admin/whatsapphub/send_media_reply"); ?>', {
+        phone: activePhone,
+        name: activeName,
+        media_type: $('#inboxMediaType').val(),
+        media_url: mediaUrl,
+        caption: $('#inboxMediaCaption').val(),
+        filename: $('#inboxMediaFilename').val()
+    }, function(res) {
+        $('#sendInboxMediaBtn').prop('disabled', false);
+        if (res && res.ok) {
+            $('#inboxMediaModal').modal('hide');
+            loadMessages(activePhone, true);
+        } else {
+            alert('Failed: ' + ((res && res.error) || '24h reply window may be closed; use a Template instead.'));
+        }
+    }, 'json');
+}
 
 function openNewChatModal() {
     $('#tplTargetPhone').val('');

@@ -14,8 +14,40 @@ class Whatsapphub extends Admin_Controller
         $this->load->model('class_model');
     }
 
+    private function requirePrivilege($category, $permission = 'can_view', $isJson = false)
+    {
+        if (!$this->rbac->hasPrivilege($category, $permission)) {
+            if ($isJson) {
+                http_response_code(403);
+                header('Content-Type: application/json');
+                echo json_encode(array('ok' => false, 'error' => 'Permission denied.'));
+                exit;
+            }
+            access_denied();
+            exit;
+        }
+    }
+
     public function index()
     {
+        if (!$this->rbac->hasPrivilege('whatsapp_hub_overview', 'can_view')) {
+            $fallbackMap = array(
+                'whatsapp_hub_inbox' => 'admin/whatsapphub/inbox',
+                'whatsapp_hub_campaigns' => 'admin/whatsapphub/campaigns',
+                'whatsapp_hub_templates' => 'admin/whatsapphub/templates',
+                'whatsapp_hub_automations' => 'admin/whatsapphub/automations',
+                'whatsapp_hub_settings' => 'admin/whatsapphub/settings',
+            );
+            foreach ($fallbackMap as $cat => $url) {
+                if ($this->rbac->hasPrivilege($cat, 'can_view')) {
+                    redirect($url);
+                    return;
+                }
+            }
+            access_denied();
+            return;
+        }
+
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -32,6 +64,7 @@ class Whatsapphub extends Admin_Controller
 
     public function settings()
     {
+        $this->requirePrivilege('whatsapp_hub_settings', $_SERVER['REQUEST_METHOD'] === 'POST' ? 'can_edit' : 'can_view');
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -68,6 +101,7 @@ class Whatsapphub extends Admin_Controller
 
     public function test_connection()
     {
+        $this->requirePrivilege('whatsapp_hub_settings', 'can_view', true);
         $res = $this->whatsapphub_model->testConnection();
         if ($res['ok'] && !empty($res['data'])) {
             $this->whatsapphub_model->saveSettings(array(
@@ -81,6 +115,7 @@ class Whatsapphub extends Admin_Controller
 
     public function templates()
     {
+        $this->requirePrivilege('whatsapp_hub_templates', 'can_view');
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -94,6 +129,7 @@ class Whatsapphub extends Admin_Controller
 
     public function sync_templates()
     {
+        $this->requirePrivilege('whatsapp_hub_templates', 'can_edit', true);
         $res = $this->whatsapphub_model->syncTemplatesFromMeta();
         header('Content-Type: application/json');
         echo json_encode($res);
@@ -101,6 +137,7 @@ class Whatsapphub extends Admin_Controller
 
     public function create_template()
     {
+        $this->requirePrivilege('whatsapp_hub_templates', 'can_add', true);
         $name = $this->input->post('name');
         $category = $this->input->post('category');
         $language = $this->input->post('language');
@@ -120,6 +157,7 @@ class Whatsapphub extends Admin_Controller
 
     public function delete_template()
     {
+        $this->requirePrivilege('whatsapp_hub_templates', 'can_delete', true);
         $name = trim((string) $this->input->post('name'));
         $res = $this->whatsapphub_model->deleteMetaTemplate($name);
         header('Content-Type: application/json');
@@ -128,6 +166,7 @@ class Whatsapphub extends Admin_Controller
 
     public function campaigns()
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view');
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -142,9 +181,82 @@ class Whatsapphub extends Admin_Controller
         $this->load->view('layout/footer', $data);
     }
 
+    public function get_sections_by_class()
+    {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
+        $class_id = intval($this->input->get('class_id') ?: $this->input->post('class_id'));
+        $sections = array();
+        if ($class_id > 0) {
+            $this->db->select('sections.id, sections.section');
+            $this->db->from('class_sections');
+            $this->db->join('sections', 'sections.id = class_sections.section_id', 'inner');
+            $this->db->where('class_sections.class_id', $class_id);
+            $this->db->order_by('sections.section', 'ASC');
+            $sections = $this->db->get()->result_array();
+        }
+        header('Content-Type: application/json');
+        echo json_encode(array('ok' => true, 'sections' => $sections));
+    }
+
+    public function search_students()
+    {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
+        $q = trim((string) ($this->input->get('q') ?: $this->input->post('q')));
+        $class_id = intval($this->input->get('class_id') ?: $this->input->post('class_id'));
+        $section_id = intval($this->input->get('section_id') ?: $this->input->post('section_id'));
+        $current_session = intval($this->setting_model->getCurrentSession());
+
+        $this->db->select('students.id, students.firstname, students.lastname, students.admission_no, students.guardian_phone, students.mobileno, classes.class, sections.section');
+        $this->db->from('student_session');
+        $this->db->join('students', 'students.id = student_session.student_id', 'inner');
+        $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
+        $this->db->join('sections', 'sections.id = student_session.section_id', 'left');
+        $this->db->where('students.is_active', 'yes');
+        if ($current_session > 0) {
+            $this->db->where('student_session.session_id', $current_session);
+        }
+        if ($class_id > 0) {
+            $this->db->where('student_session.class_id', $class_id);
+        }
+        if ($section_id > 0) {
+            $this->db->where('student_session.section_id', $section_id);
+        }
+        if ($q !== '') {
+            $this->db->group_start();
+            $this->db->like('students.firstname', $q);
+            $this->db->or_like('students.lastname', $q);
+            $this->db->or_like('students.admission_no', $q);
+            $this->db->or_like('students.guardian_phone', $q);
+            $this->db->or_like('students.mobileno', $q);
+            $this->db->group_end();
+        }
+        $this->db->group_by('students.id');
+        $this->db->order_by('students.firstname', 'ASC');
+        $this->db->limit(40);
+        $rows = $this->db->get()->result_array();
+
+        $students = array();
+        foreach ($rows as $r) {
+            $rawPhone = !empty($r['guardian_phone']) ? $r['guardian_phone'] : ($r['mobileno'] ?? '');
+            $phone = $this->whatsapphub_model->normalizePhone($rawPhone);
+            $students[] = array(
+                'id' => intval($r['id']),
+                'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
+                'admission_no' => $r['admission_no'] ?? '',
+                'class_name' => trim(($r['class'] ?? '') . (!empty($r['section']) ? ' - ' . $r['section'] : '')),
+                'phone' => $phone,
+            );
+        }
+
+        header('Content-Type: application/json');
+        echo json_encode(array('ok' => true, 'students' => $students));
+    }
+
     public function load_audience()
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
         $type = $this->input->post('audience_type') ?: $this->input->get('audience_type');
+        $current_session = intval($this->setting_model->getCurrentSession());
         $contacts = array();
 
         if ($type === 'scholarship') {
@@ -173,14 +285,35 @@ class Whatsapphub extends Admin_Controller
             }
         } elseif ($type === 'students') {
             $class_id = intval($this->input->post('student_class_id') ?: $this->input->get('student_class_id'));
-            $this->db->select('students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class');
+            $section_id = intval($this->input->post('student_section_id') ?: $this->input->get('student_section_id'));
+            $rawIds = $this->input->post('student_ids') ?: $this->input->get('student_ids');
+            $studentIds = array();
+            if (is_array($rawIds)) {
+                $studentIds = array_values(array_filter(array_map('intval', $rawIds)));
+            } elseif (is_string($rawIds) && trim($rawIds) !== '') {
+                $studentIds = array_values(array_filter(array_map('intval', explode(',', $rawIds))));
+            }
+
+            $this->db->select('students.id, students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, sections.section');
             $this->db->from('student_session');
             $this->db->join('students', 'students.id = student_session.student_id', 'inner');
             $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
+            $this->db->join('sections', 'sections.id = student_session.section_id', 'left');
             $this->db->where('students.is_active', 'yes');
-            if ($class_id > 0) {
-                $this->db->where('student_session.class_id', $class_id);
+            if ($current_session > 0) {
+                $this->db->where('student_session.session_id', $current_session);
             }
+            if (!empty($studentIds)) {
+                $this->db->where_in('students.id', $studentIds);
+            } else {
+                if ($class_id > 0) {
+                    $this->db->where('student_session.class_id', $class_id);
+                }
+                if ($section_id > 0) {
+                    $this->db->where('student_session.section_id', $section_id);
+                }
+            }
+            $this->db->group_by('students.id');
             $rows = $this->db->get()->result_array();
             foreach ($rows as $r) {
                 $phone = $this->whatsapphub_model->normalizePhone(!empty($r['guardian_phone']) ? $r['guardian_phone'] : ($r['mobileno'] ?? ''));
@@ -191,7 +324,7 @@ class Whatsapphub extends Admin_Controller
                     'phone' => $phone,
                     'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
                     'roll_no' => $r['admission_no'] ?? '',
-                    'class_name' => $r['class'] ?? '',
+                    'class_name' => trim(($r['class'] ?? '') . (!empty($r['section']) ? ' - ' . $r['section'] : '')),
                     'exam_title' => '',
                     'exam_date' => '',
                     'exam_center' => '',
@@ -200,14 +333,34 @@ class Whatsapphub extends Admin_Controller
             }
         } elseif ($type === 'fee_due') {
             $class_id = intval($this->input->post('student_class_id') ?: $this->input->get('student_class_id'));
-            $this->db->select('students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, COUNT(student_fees_master.id) as fee_groups');
+            $section_id = intval($this->input->post('student_section_id') ?: $this->input->get('student_section_id'));
+            $rawIds = $this->input->post('student_ids') ?: $this->input->get('student_ids');
+            $studentIds = array();
+            if (is_array($rawIds)) {
+                $studentIds = array_values(array_filter(array_map('intval', $rawIds)));
+            } elseif (is_string($rawIds) && trim($rawIds) !== '') {
+                $studentIds = array_values(array_filter(array_map('intval', explode(',', $rawIds))));
+            }
+
+            $this->db->select('students.firstname, students.lastname, students.guardian_phone, students.mobileno, students.admission_no, classes.class, sections.section, COUNT(student_fees_master.id) as fee_groups');
             $this->db->from('student_session');
             $this->db->join('students', 'students.id = student_session.student_id', 'inner');
             $this->db->join('classes', 'classes.id = student_session.class_id', 'left');
+            $this->db->join('sections', 'sections.id = student_session.section_id', 'left');
             $this->db->join('student_fees_master', 'student_fees_master.student_session_id = student_session.id', 'inner');
             $this->db->where('students.is_active', 'yes');
-            if ($class_id > 0) {
-                $this->db->where('student_session.class_id', $class_id);
+            if ($current_session > 0) {
+                $this->db->where('student_session.session_id', $current_session);
+            }
+            if (!empty($studentIds)) {
+                $this->db->where_in('students.id', $studentIds);
+            } else {
+                if ($class_id > 0) {
+                    $this->db->where('student_session.class_id', $class_id);
+                }
+                if ($section_id > 0) {
+                    $this->db->where('student_session.section_id', $section_id);
+                }
             }
             $this->db->group_by('student_session.id');
             $rows = $this->db->get()->result_array();
@@ -220,7 +373,7 @@ class Whatsapphub extends Admin_Controller
                     'phone' => $phone,
                     'name' => ucwords(strtolower(trim(($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')))),
                     'roll_no' => $r['admission_no'] ?? '',
-                    'class_name' => $r['class'] ?? '',
+                    'class_name' => trim(($r['class'] ?? '') . (!empty($r['section']) ? ' - ' . $r['section'] : '')),
                     'exam_title' => 'School Fee Reminder',
                     'exam_date' => date('d-M-Y'),
                     'exam_center' => '',
@@ -273,6 +426,7 @@ class Whatsapphub extends Admin_Controller
 
     public function start_campaign()
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_add', true);
         $title = trim((string) $this->input->post('title'));
         $tplId = intval($this->input->post('template_id'));
         $audienceType = trim((string) $this->input->post('audience_type'));
@@ -289,12 +443,73 @@ class Whatsapphub extends Admin_Controller
         echo json_encode(array('ok' => true, 'campaign_id' => $cid, 'template' => $tpl));
     }
 
+    public function upload_media()
+    {
+        if (!$this->rbac->hasPrivilege('whatsapp_hub_campaigns', 'can_add') && !$this->rbac->hasPrivilege('whatsapp_hub_inbox', 'can_add')) {
+            http_response_code(403);
+            header('Content-Type: application/json');
+            echo json_encode(array('ok' => false, 'error' => 'Permission denied.'));
+            return;
+        }
+
+        header('Content-Type: application/json');
+        if (empty($_FILES['file']['name']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+            echo json_encode(array('ok' => false, 'error' => 'Please choose a valid file to upload.'));
+            return;
+        }
+
+        $origName = basename((string) $_FILES['file']['name']);
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $allowedMap = array(
+            'jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'webp' => 'image',
+            'mp4' => 'video', '3gp' => 'video',
+            'pdf' => 'document', 'doc' => 'document', 'docx' => 'document', 'xls' => 'document', 'xlsx' => 'document',
+        );
+        if (!isset($allowedMap[$ext])) {
+            echo json_encode(array('ok' => false, 'error' => 'Unsupported file type. Allowed: JPG, PNG, WEBP, MP4, 3GP, PDF, DOC/DOCX, XLS/XLSX.'));
+            return;
+        }
+
+        $mediaType = $allowedMap[$ext];
+        $maxBytes = ($mediaType === 'image') ? (5 * 1024 * 1024) : (16 * 1024 * 1024);
+        if (intval($_FILES['file']['size']) > $maxBytes) {
+            echo json_encode(array('ok' => false, 'error' => ($mediaType === 'image' ? 'Image must be 5 MB or smaller.' : 'Video/Document must be 16 MB or smaller.')));
+            return;
+        }
+
+        $relDir = 'uploads/whatsapphub/';
+        $absDir = FCPATH . $relDir;
+        if (!is_dir($absDir)) {
+            @mkdir($absDir, 0755, true);
+        }
+
+        $safeBase = preg_replace('/[^a-zA-Z0-9_-]+/', '_', pathinfo($origName, PATHINFO_FILENAME));
+        $safeBase = trim($safeBase, '_') ?: 'media';
+        $filename = $safeBase . '_' . date('YmdHis') . '_' . mt_rand(100, 999) . '.' . $ext;
+        $target = $absDir . $filename;
+
+        if (!move_uploaded_file($_FILES['file']['tmp_name'], $target)) {
+            echo json_encode(array('ok' => false, 'error' => 'Failed to save uploaded file. Check uploads/whatsapphub permissions.'));
+            return;
+        }
+
+        echo json_encode(array(
+            'ok' => true,
+            'url' => base_url($relDir . $filename),
+            'media_type' => $mediaType,
+            'filename' => $origName,
+        ));
+    }
+
     public function send_campaign_batch()
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_add', true);
         $campaignId = intval($this->input->post('campaign_id'));
         $tplId = intval($this->input->post('template_id'));
         $items = json_decode((string) $this->input->post('items'), true);
         $markComplete = ($this->input->post('is_last') == '1');
+        $headerMediaUrl = trim((string) $this->input->post('header_media_url'));
+        $headerFilename = trim((string) $this->input->post('header_filename'));
 
         $tpl = $this->whatsapphub_model->getTemplateById($tplId);
         if (!$tpl || !is_array($items)) {
@@ -321,7 +536,10 @@ class Whatsapphub extends Admin_Controller
                 $params,
                 $preview,
                 $campaignId,
-                $tpl['category'] ?? 'UTILITY'
+                $tpl['category'] ?? 'UTILITY',
+                $tpl['header_type'] ?? '',
+                $headerMediaUrl,
+                $headerFilename
             );
             if ($res['ok']) {
                 $sent++;
@@ -339,6 +557,7 @@ class Whatsapphub extends Admin_Controller
 
     public function campaign_logs($campaign_id)
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view', true);
         $logs = $this->db->where('campaign_id', intval($campaign_id))->order_by('id', 'ASC')->get('whatsapp_hub_messages')->result_array();
         header('Content-Type: application/json');
         echo json_encode(array('ok' => true, 'logs' => $logs));
@@ -346,6 +565,7 @@ class Whatsapphub extends Admin_Controller
 
     public function export_campaign_logs($campaign_id)
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_view');
         $cid = intval($campaign_id);
         $logs = $this->db->where('campaign_id', $cid)->order_by('id', 'ASC')->get('whatsapp_hub_messages')->result_array();
         header('Content-Type: text/csv; charset=utf-8');
@@ -370,10 +590,13 @@ class Whatsapphub extends Admin_Controller
 
     public function send_test_template()
     {
+        $this->requirePrivilege('whatsapp_hub_campaigns', 'can_add', true);
         $tplId = intval($this->input->post('template_id'));
         $phone = trim((string) $this->input->post('phone'));
         $params = json_decode((string) $this->input->post('params'), true);
         $preview = trim((string) $this->input->post('preview'));
+        $headerMediaUrl = trim((string) $this->input->post('header_media_url'));
+        $headerFilename = trim((string) $this->input->post('header_filename'));
 
         $tpl = $this->whatsapphub_model->getTemplateById($tplId);
         if (!$tpl || $phone === '') {
@@ -386,7 +609,12 @@ class Whatsapphub extends Admin_Controller
             $tpl['name'],
             $tpl['language'],
             is_array($params) ? $params : array(),
-            $preview
+            $preview,
+            null,
+            $tpl['category'] ?? 'UTILITY',
+            $tpl['header_type'] ?? '',
+            $headerMediaUrl,
+            $headerFilename
         );
         header('Content-Type: application/json');
         echo json_encode($res);
@@ -394,6 +622,7 @@ class Whatsapphub extends Admin_Controller
 
     public function inbox()
     {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_view');
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -407,6 +636,7 @@ class Whatsapphub extends Admin_Controller
 
     public function fetch_conversations()
     {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_view', true);
         $search = trim((string) $this->input->get('search'));
         $list = $this->whatsapphub_model->getConversations($search);
         header('Content-Type: application/json');
@@ -415,6 +645,7 @@ class Whatsapphub extends Admin_Controller
 
     public function fetch_messages()
     {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_view', true);
         $phone = trim((string) $this->input->get('phone'));
         $msgs = $this->whatsapphub_model->getConversationMessages($phone);
         header('Content-Type: application/json');
@@ -423,6 +654,7 @@ class Whatsapphub extends Admin_Controller
 
     public function send_reply()
     {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_add', true);
         $phone = trim((string) $this->input->post('phone'));
         $name = trim((string) $this->input->post('name'));
         $text = trim((string) $this->input->post('message'));
@@ -435,8 +667,29 @@ class Whatsapphub extends Admin_Controller
         echo json_encode($res);
     }
 
+    public function send_media_reply()
+    {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_add', true);
+        $phone = trim((string) $this->input->post('phone'));
+        $name = trim((string) $this->input->post('name'));
+        $mediaType = trim((string) $this->input->post('media_type'));
+        $mediaUrl = trim((string) $this->input->post('media_url'));
+        $caption = trim((string) $this->input->post('caption'));
+        $filename = trim((string) $this->input->post('filename'));
+
+        if ($phone === '' || $mediaUrl === '') {
+            header('Content-Type: application/json');
+            echo json_encode(array('ok' => false, 'error' => 'Phone and media URL/file are required.'));
+            return;
+        }
+        $res = $this->whatsapphub_model->sendMediaMessage($phone, $name, $mediaType, $mediaUrl, $caption, $filename);
+        header('Content-Type: application/json');
+        echo json_encode($res);
+    }
+
     public function send_template_inbox()
     {
+        $this->requirePrivilege('whatsapp_hub_inbox', 'can_add', true);
         $phone = trim((string) $this->input->post('phone'));
         $name = trim((string) $this->input->post('name'));
         $tplId = intval($this->input->post('template_id'));
@@ -462,6 +715,7 @@ class Whatsapphub extends Admin_Controller
 
     public function automations()
     {
+        $this->requirePrivilege('whatsapp_hub_automations', 'can_view');
         $this->session->set_userdata('top_menu', 'communicate');
         $this->session->set_userdata('sub_menu', 'whatsapp_hub');
 
@@ -476,6 +730,7 @@ class Whatsapphub extends Admin_Controller
     public function save_automation()
     {
         $id = intval($this->input->post('id'));
+        $this->requirePrivilege('whatsapp_hub_automations', $id > 0 ? 'can_edit' : 'can_add');
         $keyword = trim((string) $this->input->post('keyword'));
         $matchType = trim((string) $this->input->post('match_type'));
         $replyText = trim((string) $this->input->post('reply_text'));
@@ -492,12 +747,14 @@ class Whatsapphub extends Admin_Controller
 
     public function toggle_automation($id)
     {
+        $this->requirePrivilege('whatsapp_hub_automations', 'can_edit');
         $this->whatsapphub_model->toggleAutomation($id);
         redirect('admin/whatsapphub/automations');
     }
 
     public function delete_automation($id)
     {
+        $this->requirePrivilege('whatsapp_hub_automations', 'can_delete');
         $this->whatsapphub_model->deleteAutomation($id);
         $this->session->set_flashdata('msg', '<div class="alert alert-success">Auto-reply rule deleted.</div>');
         redirect('admin/whatsapphub/automations');

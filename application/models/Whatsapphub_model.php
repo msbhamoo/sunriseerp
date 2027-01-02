@@ -188,22 +188,86 @@ class Whatsapphub_model extends MY_Model
             ));
         }
 
-        // Register sidebar submenu under Communicate if sidebar_sub_menus exists
+        // Register granular permission categories under Communicate for Roles & Permissions
+        $waPermissions = array(
+            array('short_code' => 'whatsapp_hub_overview', 'name' => 'WhatsApp Hub Overview', 'enable_view' => 1, 'enable_add' => 0, 'enable_edit' => 0, 'enable_delete' => 0),
+            array('short_code' => 'whatsapp_hub_inbox', 'name' => 'WhatsApp Hub Team Inbox', 'enable_view' => 1, 'enable_add' => 1, 'enable_edit' => 0, 'enable_delete' => 0),
+            array('short_code' => 'whatsapp_hub_campaigns', 'name' => 'WhatsApp Hub Broadcasts', 'enable_view' => 1, 'enable_add' => 1, 'enable_edit' => 0, 'enable_delete' => 0),
+            array('short_code' => 'whatsapp_hub_templates', 'name' => 'WhatsApp Hub Templates', 'enable_view' => 1, 'enable_add' => 1, 'enable_edit' => 1, 'enable_delete' => 1),
+            array('short_code' => 'whatsapp_hub_automations', 'name' => 'WhatsApp Hub Auto-Bot', 'enable_view' => 1, 'enable_add' => 1, 'enable_edit' => 1, 'enable_delete' => 1),
+            array('short_code' => 'whatsapp_hub_settings', 'name' => 'WhatsApp Hub Meta API Settings', 'enable_view' => 1, 'enable_edit' => 1, 'enable_add' => 0, 'enable_delete' => 0),
+        );
+
+        if ($this->db->table_exists('permission_group') && $this->db->table_exists('permission_category')) {
+            $commGroup = $this->db->where('short_code', 'communicate')->get('permission_group')->row_array();
+            $commGroupId = $commGroup ? intval($commGroup['id']) : 13;
+
+            $adminRole = $this->db->table_exists('roles')
+                ? $this->db->where('name', 'Admin')->get('roles')->row_array()
+                : null;
+            $adminRoleId = $adminRole ? intval($adminRole['id']) : 0;
+
+            foreach ($waPermissions as $perm) {
+                $cat = $this->db->where('short_code', $perm['short_code'])->get('permission_category')->row_array();
+                if (!$cat) {
+                    $this->db->insert('permission_category', array(
+                        'perm_group_id' => $commGroupId,
+                        'name' => $perm['name'],
+                        'short_code' => $perm['short_code'],
+                        'enable_view' => $perm['enable_view'],
+                        'enable_add' => $perm['enable_add'],
+                        'enable_edit' => $perm['enable_edit'],
+                        'enable_delete' => $perm['enable_delete'],
+                    ));
+                    $catId = intval($this->db->insert_id());
+                    // Grant newly created permissions to Admin role by default (Super Admin bypasses RBAC)
+                    if ($catId > 0 && $adminRoleId > 0 && $this->db->table_exists('roles_permissions')) {
+                        $this->db->insert('roles_permissions', array(
+                            'role_id' => $adminRoleId,
+                            'perm_cat_id' => $catId,
+                            'can_view' => $perm['enable_view'],
+                            'can_add' => $perm['enable_add'],
+                            'can_edit' => $perm['enable_edit'],
+                            'can_delete' => $perm['enable_delete'],
+                        ));
+                    }
+                }
+            }
+        }
+
+        // Register/update sidebar submenu under Communicate with granular RBAC permissions
+        $waSidebarPerm = "('whatsapp_hub_overview', 'can_view') || ('whatsapp_hub_inbox', 'can_view') || ('whatsapp_hub_campaigns', 'can_view') || ('whatsapp_hub_templates', 'can_view') || ('whatsapp_hub_automations', 'can_view') || ('whatsapp_hub_settings', 'can_view')";
         if ($this->db->table_exists('sidebar_menus') && $this->db->table_exists('sidebar_sub_menus')) {
             $comm = $this->db->where('lang_key', 'communicate')->get('sidebar_menus')->row_array();
             if ($comm) {
-                $exists = $this->db->where('url', 'admin/whatsapphub')->get('sidebar_sub_menus')->row_array();
-                if (!$exists) {
-                    $this->db->insert('sidebar_sub_menus', array(
-                        'sidebar_menu_id' => $comm['id'],
-                        'menu' => 'WhatsApp Hub (Meta API)',
-                        'key' => 'whatsapp_hub',
-                        'lang_key' => 'whatsapp_hub',
-                        'url' => 'admin/whatsapphub',
-                        'level' => 99,
-                        'access_permissions' => "('communicate', 'can_view')",
-                        'is_active' => 1,
+                // Ensure Communicate top-level menu is visible to roles granted any WhatsApp Hub permission
+                $currMenuPerm = (string) ($comm['access_permissions'] ?? '');
+                if (strpos($currMenuPerm, 'whatsapp_hub_overview') === false) {
+                    $updatedMenuPerm = trim($currMenuPerm) !== ''
+                        ? $currMenuPerm . ' || ' . $waSidebarPerm
+                        : $waSidebarPerm;
+                    $this->db->where('id', $comm['id'])->update('sidebar_menus', array(
+                        'access_permissions' => $updatedMenuPerm,
                     ));
+                }
+
+                $exists = $this->db->where('url', 'admin/whatsapphub')->get('sidebar_sub_menus')->row_array();
+                $subData = array(
+                    'sidebar_menu_id' => $comm['id'],
+                    'menu' => 'WhatsApp Hub (Meta API)',
+                    'key' => 'whatsapp_hub',
+                    'lang_key' => 'whatsapp_hub',
+                    'url' => 'admin/whatsapphub',
+                    'level' => 12,
+                    'access_permissions' => $waSidebarPerm,
+                    'activate_controller' => 'whatsapphub',
+                    'activate_methods' => 'index,inbox,campaigns,templates,automations,settings',
+                    'is_active' => 1,
+                );
+                if (!$exists) {
+                    $this->db->insert('sidebar_sub_menus', $subData);
+                } elseif (strpos((string) ($exists['access_permissions'] ?? ''), 'whatsapp_hub_overview') === false || empty($exists['activate_controller'])) {
+                    $this->db->where('id', $exists['id'])->update('sidebar_sub_menus', $subData);
                 }
             }
         }
@@ -478,7 +542,7 @@ class Whatsapphub_model extends MY_Model
         return floatval($settings['rate_utility'] ?? 0.1150);
     }
 
-    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null, $category = 'UTILITY')
+    public function sendTemplateMessage($toPhone, $contactName, $templateName, $language, $bodyParams = array(), $previewText = '', $campaignId = null, $category = 'UTILITY', $headerType = '', $headerMediaUrl = '', $headerFilename = '')
     {
         $settings = $this->getSettings();
         $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
@@ -489,6 +553,22 @@ class Whatsapphub_model extends MY_Model
         }
 
         $components = array();
+        $hType = strtoupper(trim((string) $headerType));
+        $hUrl = trim((string) $headerMediaUrl);
+        if (in_array($hType, array('IMAGE', 'VIDEO', 'DOCUMENT'), true) && $hUrl !== '') {
+            $mediaKey = strtolower($hType);
+            $mediaObj = array('link' => $hUrl);
+            if ($mediaKey === 'document' && trim((string) $headerFilename) !== '') {
+                $mediaObj['filename'] = trim((string) $headerFilename);
+            }
+            $components[] = array(
+                'type' => 'header',
+                'parameters' => array(
+                    array('type' => $mediaKey, $mediaKey => $mediaObj),
+                ),
+            );
+        }
+
         if (!empty($bodyParams)) {
             $params = array();
             foreach ($bodyParams as $val) {
@@ -525,6 +605,7 @@ class Whatsapphub_model extends MY_Model
             'message_category' => $cat,
             'template_name' => $templateName,
             'body_text' => $previewText ?: ('[Template: ' . $templateName . ']'),
+            'media_url' => $hUrl !== '' ? $hUrl : null,
             'status' => $res['ok'] ? 'sent' : 'failed',
             'estimated_cost' => $cost,
             'error_message' => $res['ok'] ? null : $res['error'],
@@ -532,6 +613,58 @@ class Whatsapphub_model extends MY_Model
         ));
 
         $res['cost'] = $cost;
+        return $res;
+    }
+
+    public function sendMediaMessage($toPhone, $contactName, $mediaType, $mediaUrl, $caption = '', $filename = '')
+    {
+        $settings = $this->getSettings();
+        $phoneId = trim((string) ($settings['phone_number_id'] ?? ''));
+        $to = $this->normalizePhone($toPhone);
+        $type = strtolower(trim((string) $mediaType));
+        $url = trim((string) $mediaUrl);
+
+        if ($phoneId === '' || $to === '' || $url === '') {
+            return array('ok' => false, 'error' => 'Missing Phone Number ID, recipient phone, or media URL.');
+        }
+        if (!in_array($type, array('image', 'video', 'document'), true)) {
+            return array('ok' => false, 'error' => 'Invalid media type. Use image, video, or document.');
+        }
+
+        $mediaObj = array('link' => $url);
+        if (trim((string) $caption) !== '') {
+            $mediaObj['caption'] = trim((string) $caption);
+        }
+        if ($type === 'document' && trim((string) $filename) !== '') {
+            $mediaObj['filename'] = trim((string) $filename);
+        }
+
+        $payload = array(
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $to,
+            'type' => $type,
+            $type => $mediaObj,
+        );
+
+        $res = $this->graphRequest('POST', $phoneId . '/messages', $payload, $settings);
+        $wamid = $res['data']['messages'][0]['id'] ?? null;
+
+        $this->db->insert('whatsapp_hub_messages', array(
+            'wa_message_id' => $wamid,
+            'contact_phone' => $to,
+            'contact_name' => $contactName,
+            'direction' => 'outbound',
+            'message_type' => $type,
+            'message_category' => 'SERVICE',
+            'body_text' => trim((string) $caption) !== '' ? trim((string) $caption) : ('[' . ucfirst($type) . ']'),
+            'media_url' => $url,
+            'status' => $res['ok'] ? 'sent' : 'failed',
+            'estimated_cost' => 0.0000,
+            'error_message' => $res['ok'] ? null : $res['error'],
+            'is_read_by_admin' => 1,
+        ));
+
         return $res;
     }
 

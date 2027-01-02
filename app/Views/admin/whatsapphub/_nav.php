@@ -129,12 +129,24 @@
         </div>
     </div>
     <div class="wa-tabs">
-        <a href="<?php echo site_url('admin/whatsapphub'); ?>" class="wa-tab <?php echo $active_tab === 'index' ? 'active' : ''; ?>"><i class="fa fa-th-large"></i> Overview</a>
-        <a href="<?php echo site_url('admin/whatsapphub/inbox'); ?>" class="wa-tab <?php echo $active_tab === 'inbox' ? 'active' : ''; ?>"><i class="fa fa-comments"></i> Team Inbox</a>
-        <a href="<?php echo site_url('admin/whatsapphub/campaigns'); ?>" class="wa-tab <?php echo $active_tab === 'campaigns' ? 'active' : ''; ?>"><i class="fa fa-bullhorn"></i> Broadcasts</a>
-        <a href="<?php echo site_url('admin/whatsapphub/templates'); ?>" class="wa-tab <?php echo $active_tab === 'templates' ? 'active' : ''; ?>"><i class="fa fa-file-text-o"></i> Templates</a>
-        <a href="<?php echo site_url('admin/whatsapphub/automations'); ?>" class="wa-tab <?php echo $active_tab === 'automations' ? 'active' : ''; ?>"><i class="fa fa-bolt"></i> Auto-Bot</a>
-        <a href="<?php echo site_url('admin/whatsapphub/settings'); ?>" class="wa-tab <?php echo $active_tab === 'settings' ? 'active' : ''; ?>"><i class="fa fa-cog"></i> Meta API Setup</a>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_overview', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub'); ?>" class="wa-tab <?php echo $active_tab === 'index' ? 'active' : ''; ?>"><i class="fa fa-th-large"></i> Overview</a>
+        <?php } ?>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_inbox', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub/inbox'); ?>" class="wa-tab <?php echo $active_tab === 'inbox' ? 'active' : ''; ?>"><i class="fa fa-comments"></i> Team Inbox</a>
+        <?php } ?>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_campaigns', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub/campaigns'); ?>" class="wa-tab <?php echo $active_tab === 'campaigns' ? 'active' : ''; ?>"><i class="fa fa-bullhorn"></i> Broadcasts</a>
+        <?php } ?>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_templates', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub/templates'); ?>" class="wa-tab <?php echo $active_tab === 'templates' ? 'active' : ''; ?>"><i class="fa fa-file-text-o"></i> Templates</a>
+        <?php } ?>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_automations', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub/automations'); ?>" class="wa-tab <?php echo $active_tab === 'automations' ? 'active' : ''; ?>"><i class="fa fa-bolt"></i> Auto-Bot</a>
+        <?php } ?>
+        <?php if ($this->rbac->hasPrivilege('whatsapp_hub_settings', 'can_view')) { ?>
+            <a href="<?php echo site_url('admin/whatsapphub/settings'); ?>" class="wa-tab <?php echo $active_tab === 'settings' ? 'active' : ''; ?>"><i class="fa fa-cog"></i> Meta API Setup</a>
+        <?php } ?>
     </div>
 </div>
 <script>

@@ -40,10 +40,24 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-6" id="studentScopeBox" style="display: none;">
+                                <div class="form-group">
+                                    <label>Target Scope *</label>
+                                    <select id="studentScope" class="form-control" onchange="toggleStudentScope()">
+                                        <option value="all">All School (All Active Students)</option>
+                                        <option value="class">Particular Class</option>
+                                        <option value="section">Particular Class &amp; Section</option>
+                                        <option value="student">Particular Student(s)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="studentFilterRow" style="display: none;">
                             <div class="col-md-6" id="studentClassBox" style="display: none;">
                                 <div class="form-group">
-                                    <label>Filter Class (Optional)</label>
-                                    <select id="studentClassId" class="form-control">
+                                    <label>Select Class</label>
+                                    <select id="studentClassId" class="form-control" onchange="onStudentClassChange()">
                                         <option value="">All Classes</option>
                                         <?php if (!empty($classList)) {
                                             foreach ($classList as $c) { ?>
@@ -53,6 +67,31 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-6" id="studentSectionBox" style="display: none;">
+                                <div class="form-group">
+                                    <label>Select Section</label>
+                                    <select id="studentSectionId" class="form-control" onchange="resetLoadedAudience()">
+                                        <option value="">All Sections</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="particularStudentBox" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label style="margin-bottom: 4px;">Search &amp; Select Student(s)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="studentSearchInput" class="form-control" placeholder="Type name, admission no. or mobile..." onkeyup="if(event.key==='Enter'){searchStudents();} else {debouncedStudentSearch();}">
+                                    <span class="input-group-btn">
+                                        <button type="button" class="btn btn-default" onclick="searchStudents()"><i class="fa fa-search"></i> Search</button>
+                                    </span>
+                                </div>
+                            </div>
+                            <div id="selectedStudentsWrap" style="margin-bottom: 8px; display: none;">
+                                <small class="text-muted" style="display: block; margin-bottom: 4px;"><strong>Selected (<span id="selectedStudentsCount">0</span>):</strong></small>
+                                <div id="selectedStudentsChips" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                            </div>
+                            <div id="studentSearchResults" style="max-height: 180px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; display: none;"></div>
                         </div>
 
                         <div id="customPhonesBox" style="display: none; margin-bottom: 12px;">
@@ -81,8 +120,9 @@
                                         <option value="<?php echo $t['id']; ?>"
                                                 data-vars="<?php echo intval($t['variables_count']); ?>"
                                                 data-category="<?php echo htmlspecialchars($t['category'] ?? 'UTILITY'); ?>"
+                                                data-header-type="<?php echo htmlspecialchars($t['header_type'] ?? 'NONE'); ?>"
                                                 data-body="<?php echo htmlspecialchars($t['body_text']); ?>">
-                                            <?php echo htmlspecialchars($t['name']); ?> (<?php echo htmlspecialchars($t['category'] ?? 'UTILITY'); ?> &bull; <?php echo htmlspecialchars($t['language']); ?>)
+                                            <?php echo htmlspecialchars($t['name']); ?> (<?php echo htmlspecialchars($t['category'] ?? 'UTILITY'); ?><?php if (!empty($t['header_type']) && in_array(strtoupper($t['header_type']), array('IMAGE', 'VIDEO', 'DOCUMENT'))) { echo ' &bull; ' . htmlspecialchars(strtoupper($t['header_type'])); } ?> &bull; <?php echo htmlspecialchars($t['language']); ?>)
                                         </option>
                                     <?php }
                                 } ?>
@@ -90,6 +130,22 @@
                             <?php if (empty($templates)) { ?>
                                 <small class="text-danger">No approved templates found. Go to <a href="<?php echo site_url('admin/whatsapphub/templates'); ?>">Templates</a> and click <strong>Sync from Meta</strong>.</small>
                             <?php } ?>
+                        </div>
+
+                        <div id="headerMediaBox" style="display: none; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+                            <strong style="display: block; margin-bottom: 6px; color: #9a3412;">
+                                <i class="fa fa-paperclip"></i> Template Header Media (<span id="headerMediaTypeLabel">IMAGE</span>) *
+                            </strong>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
+                                <label class="btn btn-warning btn-xs" style="margin: 0; cursor: pointer;">
+                                    <i class="fa fa-upload"></i> Upload File
+                                    <input type="file" id="headerMediaFileInput" style="display: none;" onchange="uploadCampaignMedia(this)">
+                                </label>
+                                <small id="headerMediaUploadStatus" class="text-muted">Upload JPG/PNG (max 5MB), MP4/3GP (max 16MB), or PDF (max 16MB) — or paste a direct HTTPS URL below.</small>
+                            </div>
+                            <input type="url" id="headerMediaUrl" class="form-control input-sm" placeholder="https://example.com/banner.jpg" onkeyup="updatePreview()" onchange="updatePreview()">
+                            <input type="hidden" id="headerMediaFilename" value="">
+                            <div id="headerMediaPreview" style="margin-top: 8px; display: none;"></div>
                         </div>
 
                         <div id="variableMapperBox" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
@@ -194,6 +250,8 @@
 
 <script>
 var loadedContacts = [];
+var selectedStudents = {};
+var studentSearchTimer = null;
 
 var hubRates = {
     sym: <?php echo json_encode($settings['currency_symbol'] ?? '₹'); ?>,
@@ -224,14 +282,136 @@ function handleCsvUpload(input) {
     reader.readAsText(input.files[0]);
 }
 
-function toggleAudienceOptions() {
-    var t = $('#audienceType').val();
-    $('#examSelectBox').toggle(t === 'scholarship');
-    $('#studentClassBox').toggle(t === 'students' || t === 'fee_due');
-    $('#customPhonesBox').toggle(t === 'custom');
+function resetLoadedAudience() {
     loadedContacts = [];
     $('#recipientCountBadge').text('0');
     updateCostEstimate();
+}
+
+function toggleAudienceOptions() {
+    var t = $('#audienceType').val();
+    var isStudentBased = (t === 'students' || t === 'fee_due');
+    $('#examSelectBox').toggle(t === 'scholarship');
+    $('#studentScopeBox').toggle(isStudentBased);
+    $('#customPhonesBox').toggle(t === 'custom');
+    if (isStudentBased) {
+        toggleStudentScope();
+    } else {
+        $('#studentFilterRow, #studentClassBox, #studentSectionBox, #particularStudentBox').hide();
+        resetLoadedAudience();
+    }
+}
+
+function toggleStudentScope() {
+    var scope = $('#studentScope').val() || 'all';
+    var showClass = (scope === 'class' || scope === 'section' || scope === 'student');
+    var showSection = (scope === 'section' || scope === 'student');
+    var showStudent = (scope === 'student');
+    $('#studentFilterRow').toggle(showClass || showSection);
+    $('#studentClassBox').toggle(showClass);
+    $('#studentSectionBox').toggle(showSection);
+    $('#particularStudentBox').toggle(showStudent);
+    if (showStudent) {
+        searchStudents();
+    }
+    resetLoadedAudience();
+}
+
+function onStudentClassChange() {
+    var classId = $('#studentClassId').val();
+    var $sec = $('#studentSectionId');
+    $sec.html('<option value="">All Sections</option>');
+    if (classId) {
+        $.get('<?php echo site_url("admin/whatsapphub/get_sections_by_class"); ?>', { class_id: classId }, function(res) {
+            if (res && res.ok && res.sections) {
+                $.each(res.sections, function(_, s) {
+                    $sec.append('<option value="' + s.id + '">Section ' + $('<div>').text(s.section).html() + '</option>');
+                });
+            }
+        }, 'json');
+    }
+    if ($('#studentScope').val() === 'student') {
+        searchStudents();
+    }
+    resetLoadedAudience();
+}
+
+function debouncedStudentSearch() {
+    clearTimeout(studentSearchTimer);
+    studentSearchTimer = setTimeout(searchStudents, 300);
+}
+
+function searchStudents() {
+    var q = $.trim($('#studentSearchInput').val());
+    var classId = $('#studentClassId').val();
+    var sectionId = $('#studentSectionId').val();
+    var $box = $('#studentSearchResults');
+    $box.show().html('<div style="padding:8px 10px; color:#64748b; font-size:12px;">Searching...</div>');
+    $.get('<?php echo site_url("admin/whatsapphub/search_students"); ?>', {
+        q: q,
+        class_id: classId,
+        section_id: sectionId
+    }, function(res) {
+        if (!res || !res.ok || !res.students || res.students.length === 0) {
+            $box.html('<div style="padding:8px 10px; color:#64748b; font-size:12px;">No active students found.</div>');
+            return;
+        }
+        var html = '';
+        $.each(res.students, function(_, st) {
+            var checked = selectedStudents[st.id] ? 'checked' : '';
+            var safeName = $('<div>').text(st.name).html();
+            var safeMeta = $('<div>').text((st.class_name || '') + (st.admission_no ? ' | Adm: ' + st.admission_no : '') + (st.phone ? ' | ' + st.phone : ' | No Phone')).html();
+            html += '<label style="display:flex; align-items:center; gap:8px; padding:7px 10px; margin:0; border-bottom:1px solid #f1f5f9; cursor:pointer; font-weight:normal; font-size:12.5px;">' +
+                '<input type="checkbox" class="wa-student-pick" value="' + st.id + '" ' + checked + ' ' +
+                'data-name="' + safeName + '" data-phone="' + $('<div>').text(st.phone || '').html() + '" data-meta="' + safeMeta + '" ' +
+                'onchange="togglePickStudent(this)">' +
+                '<span><strong>' + safeName + '</strong> <small class="text-muted">' + safeMeta + '</small></span>' +
+            '</label>';
+        });
+        $box.html(html);
+    }, 'json');
+}
+
+function togglePickStudent(cb) {
+    var id = $(cb).val();
+    if (cb.checked) {
+        selectedStudents[id] = {
+            id: id,
+            name: $(cb).data('name'),
+            phone: $(cb).data('phone')
+        };
+    } else {
+        delete selectedStudents[id];
+    }
+    renderSelectedStudents();
+    resetLoadedAudience();
+}
+
+function removePickedStudent(id) {
+    delete selectedStudents[id];
+    $('.wa-student-pick[value="' + id + '"]').prop('checked', false);
+    renderSelectedStudents();
+    resetLoadedAudience();
+}
+
+function renderSelectedStudents() {
+    var keys = Object.keys(selectedStudents);
+    $('#selectedStudentsCount').text(keys.length);
+    if (keys.length === 0) {
+        $('#selectedStudentsWrap').hide();
+        $('#selectedStudentsChips').html('');
+        return;
+    }
+    var html = '';
+    $.each(keys, function(_, id) {
+        var st = selectedStudents[id];
+        html += '<span class="label label-success" style="display:inline-flex; align-items:center; gap:5px; padding:5px 8px; font-size:11.5px;">' +
+            $('<div>').text(st.name).html() +
+            ' <a href="javascript:void(0)" onclick="removePickedStudent(\'' + id + '\')" style="color:#fff; text-decoration:none; font-weight:bold;">&times;</a>' +
+        '</span>';
+    });
+    $('#selectedStudentsChips').html(html);
+    $('#selectedStudentsWrap').show();
 }
 
 function updateCostEstimate() {
@@ -272,11 +452,31 @@ function loadAudience() {
         return;
     }
 
-    $.post('<?php echo site_url("admin/whatsapphub/load_audience"); ?>', {
+    var payload = {
         audience_type: t,
         exam_id: $('#examId').val(),
-        student_class_id: $('#studentClassId').val()
-    }, function(res) {
+        student_class_id: '',
+        student_section_id: '',
+        student_ids: ''
+    };
+    if (t === 'students' || t === 'fee_due') {
+        var scope = $('#studentScope').val() || 'all';
+        if (scope === 'class') {
+            payload.student_class_id = $('#studentClassId').val();
+        } else if (scope === 'section') {
+            payload.student_class_id = $('#studentClassId').val();
+            payload.student_section_id = $('#studentSectionId').val();
+        } else if (scope === 'student') {
+            var ids = Object.keys(selectedStudents);
+            if (ids.length === 0) {
+                alert('Please search and select at least one student.');
+                return;
+            }
+            payload.student_ids = ids.join(',');
+        }
+    }
+
+    $.post('<?php echo site_url("admin/whatsapphub/load_audience"); ?>', payload, function(res) {
         if (res.ok) {
             loadedContacts = res.contacts || [];
             $('#recipientCountBadge').text(loadedContacts.length);
@@ -285,14 +485,55 @@ function loadAudience() {
     }, 'json');
 }
 
+function uploadCampaignMedia(input) {
+    if (!input.files || !input.files[0]) return;
+    var fd = new FormData();
+    fd.append('file', input.files[0]);
+    $('#headerMediaUploadStatus').text('Uploading...');
+    $.ajax({
+        url: '<?php echo site_url("admin/whatsapphub/upload_media"); ?>',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function(res) {
+            if (res && res.ok) {
+                $('#headerMediaUrl').val(res.url);
+                $('#headerMediaFilename').val(res.filename || '');
+                $('#headerMediaUploadStatus').html('<span class="text-success"><i class="fa fa-check"></i> Uploaded: ' + $('<div>').text(res.filename || '').html() + '</span>');
+                updatePreview();
+            } else {
+                $('#headerMediaUploadStatus').html('<span class="text-danger">' + $('<div>').text((res && res.error) || 'Upload failed').html() + '</span>');
+            }
+        },
+        error: function() {
+            $('#headerMediaUploadStatus').html('<span class="text-danger">Upload request failed.</span>');
+        }
+    });
+}
+
 function renderVariableMapper() {
     var opt = $('#templateSelect option:selected');
     var count = parseInt(opt.data('vars') || 0, 10);
     var body = opt.data('body') || '';
+    var hType = String(opt.data('header-type') || 'NONE').toUpperCase();
 
     if (!opt.val()) {
-        $('#variableMapperBox, #templatePreviewBox').hide();
+        $('#variableMapperBox, #templatePreviewBox, #headerMediaBox').hide();
         return;
+    }
+
+    var needsMedia = (hType === 'IMAGE' || hType === 'VIDEO' || hType === 'DOCUMENT');
+    $('#headerMediaBox').toggle(needsMedia);
+    if (needsMedia) {
+        $('#headerMediaTypeLabel').text(hType);
+        var acceptMap = { IMAGE: 'image/jpeg,image/png,image/webp', VIDEO: 'video/mp4,video/3gpp', DOCUMENT: '.pdf,.doc,.docx,.xls,.xlsx' };
+        $('#headerMediaFileInput').attr('accept', acceptMap[hType] || '');
+    } else {
+        $('#headerMediaUrl').val('');
+        $('#headerMediaFilename').val('');
+        $('#headerMediaPreview').hide().empty();
     }
 
     var rowsHtml = '';
@@ -352,14 +593,30 @@ function getSampleContact() {
 }
 
 function updatePreview() {
-    var body = $('#templateSelect option:selected').data('body') || '';
+    var opt = $('#templateSelect option:selected');
+    var body = opt.data('body') || '';
     if (!body) {
         $('#templatePreviewBox').hide();
         return;
     }
+    var hType = String(opt.data('header-type') || 'NONE').toUpperCase();
+    var mediaUrl = $.trim($('#headerMediaUrl').val());
+    var mediaHtml = '';
+    if (mediaUrl && hType === 'IMAGE') {
+        mediaHtml = '<div style="margin-bottom:8px;"><img src="' + $('<div>').text(mediaUrl).html() + '" style="max-width:100%; max-height:180px; border-radius:6px;" alt="Header preview"></div>';
+        $('#headerMediaPreview').show().html('<img src="' + $('<div>').text(mediaUrl).html() + '" style="max-height:90px; border-radius:6px; border:1px solid #cbd5e1;" alt="Uploaded image">');
+    } else if (mediaUrl && hType === 'VIDEO') {
+        mediaHtml = '<div style="margin-bottom:8px; padding:6px 8px; background:#f1f5f9; border-radius:6px; font-size:12px;"><i class="fa fa-video-camera"></i> Video header attached</div>';
+        $('#headerMediaPreview').show().html('<small class="text-success"><i class="fa fa-video-camera"></i> Video ready</small>');
+    } else if (mediaUrl && hType === 'DOCUMENT') {
+        mediaHtml = '<div style="margin-bottom:8px; padding:6px 8px; background:#f1f5f9; border-radius:6px; font-size:12px;"><i class="fa fa-file-pdf-o text-danger"></i> ' + $('<div>').text($('#headerMediaFilename').val() || 'Document attached').html() + '</div>';
+        $('#headerMediaPreview').show().html('<small class="text-success"><i class="fa fa-file-pdf-o"></i> Document ready</small>');
+    } else {
+        $('#headerMediaPreview').hide().empty();
+    }
     var text = formatPreview(body, buildParamsForContact(getSampleContact()));
     $('#templatePreviewBox').show();
-    $('#templatePreviewInner').html('<strong style="color:#15803d; font-size:11px; display:block; margin-bottom:4px;">WHATSAPP SAMPLE PREVIEW</strong>' + $('<div>').text(text).html());
+    $('#templatePreviewInner').html('<strong style="color:#15803d; font-size:11px; display:block; margin-bottom:4px;">WHATSAPP SAMPLE PREVIEW</strong>' + mediaHtml + $('<div>').text(text).html());
     updateCostEstimate();
 }
 
@@ -370,6 +627,13 @@ function sendTestMessage() {
         alert('Select a template and enter a test phone number.');
         return;
     }
+    var hType = String($('#templateSelect option:selected').data('header-type') || 'NONE').toUpperCase();
+    var headerMediaUrl = $.trim($('#headerMediaUrl').val());
+    var headerFilename = $.trim($('#headerMediaFilename').val());
+    if ((hType === 'IMAGE' || hType === 'VIDEO' || hType === 'DOCUMENT') && !headerMediaUrl) {
+        alert('This template requires a ' + hType + ' header. Please upload a file or paste its HTTPS URL.');
+        return;
+    }
     var body = $('#templateSelect option:selected').data('body') || '';
     var params = buildParamsForContact(getSampleContact());
     var preview = formatPreview(body, params);
@@ -378,7 +642,9 @@ function sendTestMessage() {
         template_id: tplId,
         phone: phone,
         params: JSON.stringify(params),
-        preview: preview
+        preview: preview,
+        header_media_url: headerMediaUrl,
+        header_filename: headerFilename
     }, function(res) {
         $('#testSendBtn').prop('disabled', false).html('<i class="fa fa-flask"></i> Send Test Message');
         if (res.ok) {
@@ -404,6 +670,13 @@ function launchCampaign() {
     }
 
     var tplBody = $('#templateSelect option:selected').data('body') || '';
+    var hType = String($('#templateSelect option:selected').data('header-type') || 'NONE').toUpperCase();
+    var headerMediaUrl = $.trim($('#headerMediaUrl').val());
+    var headerFilename = $.trim($('#headerMediaFilename').val());
+    if ((hType === 'IMAGE' || hType === 'VIDEO' || hType === 'DOCUMENT') && !headerMediaUrl) {
+        alert('This template requires a ' + hType + ' header. Please upload a file or paste its HTTPS URL.');
+        return;
+    }
     $('#launchCampaignBtn').prop('disabled', true);
     $('#sendProgressBox').show();
     $('#sendProgressBar').css('width', '5%').text('Starting...');
@@ -436,7 +709,9 @@ function launchCampaign() {
                 campaign_id: campaignId,
                 template_id: tplId,
                 items: JSON.stringify(payloadItems),
-                is_last: isLast
+                is_last: isLast,
+                header_media_url: headerMediaUrl,
+                header_filename: headerFilename
             }, function(bRes) {
                 totalSent += (bRes.sent || 0);
                 totalFail += (bRes.failed || 0);

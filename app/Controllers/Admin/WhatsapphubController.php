@@ -51,6 +51,16 @@ class WhatsapphubController extends BaseController
         return $this->dispatchLegacy('Whatsapphub', 'load_audience', func_get_args());
     }
 
+    public function get_sections_by_class()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'get_sections_by_class', func_get_args());
+    }
+
+    public function search_students()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'search_students', func_get_args());
+    }
+
     public function start_campaign()
     {
         return $this->dispatchLegacy('Whatsapphub', 'start_campaign', func_get_args());
@@ -59,6 +69,16 @@ class WhatsapphubController extends BaseController
     public function send_campaign_batch()
     {
         return $this->dispatchLegacy('Whatsapphub', 'send_campaign_batch', func_get_args());
+    }
+
+    public function upload_media()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'upload_media', func_get_args());
+    }
+
+    public function send_media_reply()
+    {
+        return $this->dispatchLegacy('Whatsapphub', 'send_media_reply', func_get_args());
     }
 
     public function campaign_logs($campaign_id)
