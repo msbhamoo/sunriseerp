@@ -34,8 +34,13 @@ $sr_faqs = array(
         'link' => array('page/fee-structure', 'Read the fee guidelines'),
     ),
     array(
+        'q' => 'How can students apply for the Sunrise Scholarship and Admission Test (SSAT)?',
+        'a' => 'Interested students can register online for SSAT to compete for merit-based fee concessions across eligible classes for the 2027-28 academic session.',
+        'link' => array('scholarshipregister', 'Register for SSAT online'),
+    ),
+    array(
         'q' => 'Does Sunrise prepare students for CLAT, NEET, IIT-JEE and NDA?',
-        'a' => 'Yes. Sunrise Education Group runs a Foundation programme for IIT-JEE, NEET, NDA and CLAT. In CLAT 2027, Kavita Doot secured All India OBC Rank 103 and Karishma Mew secured All India SC Rank 289.',
+        'a' => 'Yes. Sunrise Education Group runs a Foundation programme for IIT-JEE, NEET, NDA and CLAT alongside Classes XI and XII. In CLAT 2027, Kavita Doot secured All India Rank 799 (OBC Rank 103) and Karishma Mew secured All India SC Rank 289 (Rajasthan Category Rank 35).',
         'link' => array('#clat-2027', 'See CLAT 2027 results'),
     ),
     array(
@@ -45,7 +50,7 @@ $sr_faqs = array(
     ),
     array(
         'q' => 'Where is the school, and when is the office open?',
-        'a' => 'The school is on Sikar-Salasar Road, Nechhwa, Sikar district, Rajasthan 332026. The office is open Monday to Saturday, 8:00 AM to 2:30 PM.',
+        'a' => 'The school is on Sikar-Salasar Road, Nechhwa, Sikar district, Rajasthan 332026. The office is open Monday to Saturday, 8:00 AM to 2:30 PM, and can be reached on 9828512821 or 9783200821.',
         'link' => array('page/contact', 'Plan a visit'),
     ),
 );
@@ -93,17 +98,17 @@ $sr_faqs = array(
             <div class="sr-c6-bottom">
                 <div class="sr-m-card sr-c6-arch">
                     <span class="sr-m-chip sr-m-chip-red">Raj. #1</span>
-                    <img src="<?php echo $opt_base; ?>award-shweta-rank1.webp" alt="Shweta All Rajasthan First Rank" loading="eager">
+                    <img src="<?php echo $opt_base; ?>award-shweta-rank1.webp" alt="Shweta of Class XI, All Rajasthan First Rank in Sarvodaya Vichar Exam 2026 at Sunrise International Public School, Nechhwa" loading="eager">
                     <div class="sr-m-cap"><strong>Shweta (XI)</strong></div>
                 </div>
 
                 <div class="sr-c6-mid">
                     <div class="sr-c6-circle-row">
                         <div class="sr-c6-circle">
-                            <img src="<?php echo $opt_base; ?>coding-robotics.webp" alt="STEM and Robotics Lab" loading="eager">
+                            <img src="<?php echo $opt_base; ?>coding-robotics.webp" alt="Students in the STEM, coding, and robotics lab at Sunrise International Public School, Nechhwa" loading="eager">
                         </div>
                         <div class="sr-c6-crest-pill">
-                            <img src="<?php echo $img_base; ?>sunrise-logo.png" alt="Sunrise School Crest">
+                            <img src="<?php echo $img_base; ?>sunrise-logo.png" alt="Sunrise International Public School, Nechhwa crest">
                             <div>
                                 <strong>Sunrise, Nechhwa</strong>
                                 <span>Continuous Learning</span>
@@ -111,14 +116,14 @@ $sr_faqs = array(
                         </div>
                     </div>
                     <div class="sr-m-card sr-c6-wide-mini">
-                        <span class="sr-m-chip sr-m-chip-gold">CLAT OBC 103</span>
-                        <img src="<?php echo $opt_base; ?>event-maths-3.webp" alt="National Mathematics Day Celebration" loading="eager">
-                        <div class="sr-m-cap"><strong>Kavita AIR 799 &bull; Maths Day</strong></div>
+                        <span class="sr-m-chip sr-m-chip-gold">Maths Day</span>
+                        <img src="<?php echo $opt_base; ?>event-maths-3.webp" alt="Sunrise students celebrating National Mathematics Day with poster presentations in Nechhwa" loading="eager">
+                        <div class="sr-m-cap"><strong>National Mathematics Day</strong></div>
                     </div>
                 </div>
 
                 <div class="sr-m-card sr-c6-polaroid">
-                    <img src="<?php echo $opt_base; ?>sports-athletics.webp" alt="Sports and Athletics at Sunrise" loading="eager">
+                    <img src="<?php echo $opt_base; ?>sports-athletics.webp" alt="Outdoor sports and athletics training at Sunrise International Public School, Nechhwa, Sikar" loading="eager">
                     <div class="sr-c6-pol-cap">Sports &amp; Labs</div>
                 </div>
             </div>
@@ -146,7 +151,7 @@ $sr_faqs = array(
     <div class="sr-container">
         <div class="sr-split">
             <div class="sr-media-frame sr-reveal-left">
-                <img src="<?php echo $opt_base; ?>event-maths-1.webp" width="1000" height="750" alt="Sunrise students performing together on National Mathematics Day at school" loading="lazy">
+                <img src="<?php echo $opt_base; ?>event-maths-1.webp" width="1000" height="750" alt="Sunrise students performing together on stage during National Mathematics Day in Nechhwa, Sikar" loading="lazy">
             </div>
             <div class="sr-reveal-right">
                 <h2 class="sr-h2">A school that knows every child by name</h2>
@@ -195,22 +200,22 @@ $sr_faqs = array(
             <div class="sr-acad-features">
                 <div class="sr-acad-feat">
                     <i class="fa fa-child"></i>
-                    <h4>Pre-Primary &amp; Primary</h4>
+                    <h3 style="color:#ffffff;font-size:15.5px;font-weight:700;margin:0 0 4px;">Pre-Primary &amp; Primary</h3>
                     <p>Play-way, phonics, numeracy, and curiosity-led discovery for Nursery to Class V.</p>
                 </div>
                 <div class="sr-acad-feat">
                     <i class="fa fa-flask"></i>
-                    <h4>Middle &amp; Pre-Foundation</h4>
+                    <h3 style="color:#ffffff;font-size:15.5px;font-weight:700;margin:0 0 4px;">Middle &amp; Pre-Foundation</h3>
                     <p>Strong core academics for Classes VI&ndash;VIII with Olympiad &amp; analytical aptitude modules.</p>
                 </div>
                 <div class="sr-acad-feat">
                     <i class="fa fa-bullseye"></i>
-                    <h4>Secondary Wing (IX&ndash;X)</h4>
+                    <h3 style="color:#ffffff;font-size:15.5px;font-weight:700;margin:0 0 4px;">Secondary Wing (IX&ndash;X)</h3>
                     <p>Focused CBSE board preparation, regular assessments, and doubt-clearing mentorship.</p>
                 </div>
                 <div class="sr-acad-feat">
                     <i class="fa fa-university"></i>
-                    <h4>Senior Secondary (XI&ndash;XII)</h4>
+                    <h3 style="color:#ffffff;font-size:15.5px;font-weight:700;margin:0 0 4px;">Senior Secondary (XI&ndash;XII)</h3>
                     <p>Guided streams with practical labs, career counselling, and disciplined exam readiness.</p>
                 </div>
             </div>
@@ -227,17 +232,17 @@ $sr_faqs = array(
                 <h2>Our Top Performers</h2>
             </div>
             <div class="sr-perf-tabs" role="tablist" aria-label="Filter top performers">
-                <button type="button" class="sr-perf-tab is-active" data-perf-idx="0">CLAT 2027</button>
-                <button type="button" class="sr-perf-tab" data-perf-idx="1">CLAT SC 289</button>
-                <button type="button" class="sr-perf-tab" data-perf-idx="2">Raj. Rank 1</button>
-                <button type="button" class="sr-perf-tab" data-perf-idx="3">Innovation</button>
-                <button type="button" class="sr-perf-tab" data-perf-idx="4">Alumni (ICG)</button>
+                <button type="button" class="sr-perf-tab is-active" role="tab" aria-selected="true" aria-controls="srPerfStage" data-perf-idx="0">CLAT 2027</button>
+                <button type="button" class="sr-perf-tab" role="tab" aria-selected="false" aria-controls="srPerfStage" data-perf-idx="1">CLAT SC 289</button>
+                <button type="button" class="sr-perf-tab" role="tab" aria-selected="false" aria-controls="srPerfStage" data-perf-idx="2">Raj. Rank 1</button>
+                <button type="button" class="sr-perf-tab" role="tab" aria-selected="false" aria-controls="srPerfStage" data-perf-idx="3">Innovation</button>
+                <button type="button" class="sr-perf-tab" role="tab" aria-selected="false" aria-controls="srPerfStage" data-perf-idx="4">Alumni (ICG)</button>
             </div>
         </div>
 
         <div class="sr-perf-grid">
-            <div class="sr-perf-stage">
-                <img id="srPerfImg" src="<?php echo $opt_base; ?>clat-kavita.webp" alt="Kavita Doot CLAT 2027 OBC Rank 103">
+            <div class="sr-perf-stage" id="srPerfStage" role="tabpanel">
+                <img id="srPerfImg" src="<?php echo $opt_base; ?>clat-kavita.webp" alt="Kavita Doot, CLAT 2027 AIR 799 and All India OBC Rank 103 from Sunrise Education Group, Nechhwa">
                 <div class="sr-perf-dots" id="srPerfDots">
                     <button type="button" class="sr-perf-dot is-active" data-perf-idx="0" aria-label="Slide 1"></button>
                     <button type="button" class="sr-perf-dot" data-perf-idx="1" aria-label="Slide 2"></button>
@@ -358,33 +363,33 @@ $sr_faqs = array(
                 <p id="srFacDesc">Digital interactive boards, well-ventilated rooms, and structured CBSE English medium mentoring designed for clear concepts.</p>
                 <div class="sr-fac-meta">
                     <span class="sr-fac-pill" id="srFacPill">86 Experienced Educators</span>
-                    <a href="<?php echo site_url('page/facilities'); ?>" style="color:#facc15;font-weight:700;font-size:13.5px;text-decoration:none;">View Gallery &rarr;</a>
+                    <a href="<?php echo site_url('page/facilities'); ?>" style="color:#facc15;font-weight:700;font-size:13.5px;text-decoration:none;">Explore Facilities &rarr;</a>
                 </div>
             </div>
             <div class="sr-fac-media">
-                <img id="srFacImg" src="<?php echo $img_base; ?>about-classroom.jpg" alt="Smart Classrooms at Sunrise">
+                <img id="srFacImg" src="<?php echo $img_base; ?>about-classroom.jpg" alt="Smart classrooms with digital learning boards at Sunrise International Public School, Nechhwa">
             </div>
         </div>
 
-        <div class="sr-fac-thumbs" id="srFacThumbs">
+        <div class="sr-fac-thumbs" id="srFacThumbs" aria-label="Choose a campus facility">
             <button type="button" class="sr-fac-thumb is-active" data-fac-idx="0">
-                <img src="<?php echo $img_base; ?>about-classroom.jpg" alt="Smart Classrooms">
+                <img src="<?php echo $img_base; ?>about-classroom.jpg" alt="Smart classrooms at Sunrise International Public School">
                 <div><strong>Smart Class</strong><span>Digital learning</span></div>
             </button>
             <button type="button" class="sr-fac-thumb" data-fac-idx="1">
-                <img src="<?php echo $opt_base; ?>science-lab.webp" alt="Science Labs">
+                <img src="<?php echo $opt_base; ?>science-lab.webp" alt="Physics, Chemistry, and Biology laboratories at Sunrise, Nechhwa">
                 <div><strong>Science Labs</strong><span>Phy &bull; Chem &bull; Bio</span></div>
             </button>
             <button type="button" class="sr-fac-thumb" data-fac-idx="2">
-                <img src="<?php echo $opt_base; ?>coding-robotics.webp" alt="STEM & Robotics">
+                <img src="<?php echo $opt_base; ?>coding-robotics.webp" alt="STEM, coding, and robotics laboratory at Sunrise, Nechhwa">
                 <div><strong>STEM &amp; Robotics</strong><span>Future skills</span></div>
             </button>
             <button type="button" class="sr-fac-thumb" data-fac-idx="3">
-                <img src="<?php echo $opt_base; ?>sports-athletics.webp" alt="Sports Ground">
+                <img src="<?php echo $opt_base; ?>sports-athletics.webp" alt="Outdoor sports complex at Sunrise International Public School, Nechhwa">
                 <div><strong>Sports Complex</strong><span>State host campus</span></div>
             </button>
             <button type="button" class="sr-fac-thumb" data-fac-idx="4">
-                <img src="<?php echo $opt_base; ?>music-arts.webp" alt="Music & Arts">
+                <img src="<?php echo $opt_base; ?>music-arts.webp" alt="Music and fine arts studio at Sunrise International Public School, Nechhwa">
                 <div><strong>Music &amp; Arts</strong><span>Creative studio</span></div>
             </button>
         </div>
@@ -430,7 +435,7 @@ $sr_faqs = array(
     $clat_achievers = array(
         array('img' => 'clat-kavita.jpg',   'name' => 'Kavita Doot',    'sub' => '108/120 • AIR 799 • Kushalpura', 'badge' => 'OBC 103'),
         array('img' => 'clat-karishma.jpg', 'name' => 'Karishma Mew',   'sub' => '99.25/120 • Raj. Cat 35 • Ganeri', 'badge' => 'AIR SC 289'),
-        array('img' => 'clat-mahi.jpg',     'name' => 'Mahi Soni',      'sub' => '76/120 • Salsar, Churu',          'badge' => 'Raj OBC 1105'),
+        array('img' => 'clat-mahi.jpg',     'name' => 'Mahi Soni',      'sub' => '76/120 • Salasar, Churu',         'badge' => 'Raj OBC 1105'),
         array('img' => 'clat-usha.jpg',     'name' => 'Usha',           'sub' => 'Kirdoli Choti, Sikar',            'badge' => 'AIR OBC 3500'),
         array('img' => 'clat-armeen.jpg',   'name' => 'Armeen Bano',    'sub' => '69.25/120 • Nechhwa, Sikar',      'badge' => 'Raj Gen 3653'),
         array('img' => 'clat-madhavi.jpg',  'name' => 'Madhavi Sharma', 'sub' => '65.50/120 • Nechhwa, Sikar',      'badge' => 'Raj EWS 3924'),
@@ -575,29 +580,517 @@ $sr_faqs = array(
     </div>
 </section>
 
-<!-- THE SUNRISE ADVANTAGE -->
-<section class="sr-section sr-section-alt">
+<!-- YEAR-WISE RESULTS TIMELINE (2019–2027) -->
+<style>
+.sr-tl-wrap { position: relative; max-width: 980px; margin: 0 auto; padding: 8px 0 6px; }
+.sr-tl-wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 140px; width: 3px; background: linear-gradient(180deg, #0b1a5c 0%, #d61f1f 55%, #f59e0b 100%); border-radius: 3px; opacity: .22; }
+.sr-tl-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 34px; }
+.sr-tl-btn { border: 1.5px solid #cbd5e1; background: #fff; color: #0b1a5c; font-weight: 700; font-size: 13px; padding: 7px 16px; border-radius: 999px; cursor: pointer; transition: all .2s ease; }
+.sr-tl-btn:hover { border-color: #0b1a5c; background: #f8fafc; }
+.sr-tl-btn.is-active { background: #0b1a5c; border-color: #0b1a5c; color: #fff; box-shadow: 0 6px 18px rgba(11,26,92,.18); }
+.sr-tl-item { position: relative; display: grid; grid-template-columns: 120px 40px 1fr; align-items: start; margin-bottom: 24px; }
+.sr-tl-item[hidden] { display: none !important; }
+.sr-tl-year { text-align: right; padding-top: 14px; }
+.sr-tl-year strong { display: block; font-size: 1.55rem; line-height: 1; font-weight: 900; color: #0b1a5c; }
+.sr-tl-year span { display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.sr-tl-dot-col { display: flex; justify-content: center; padding-top: 18px; }
+.sr-tl-dot { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #d61f1f; box-shadow: 0 0 0 5px rgba(214,31,31,.12); position: relative; z-index: 2; }
+.sr-tl-item.is-gold .sr-tl-dot { border-color: #d97706; box-shadow: 0 0 0 5px rgba(217,119,6,.16); }
+.sr-tl-item.is-navy .sr-tl-dot { border-color: #0b1a5c; box-shadow: 0 0 0 5px rgba(11,26,92,.14); }
+.sr-tl-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px 22px; box-shadow: 0 8px 24px rgba(11,26,92,.06); transition: transform .2s ease, box-shadow .2s ease; }
+.sr-tl-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(11,26,92,.10); }
+.sr-tl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sr-tl-head h3 { margin: 0; font-size: 1.12rem; font-weight: 800; color: #0b1a5c; }
+.sr-tl-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(11,26,92,.08); color: #0b1a5c; white-space: nowrap; }
+.sr-tl-badge.is-crimson { background: rgba(214,31,31,.10); color: #b91c1c; }
+.sr-tl-badge.is-gold { background: rgba(217,119,6,.14); color: #92400e; }
+.sr-tl-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.sr-tl-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.5; color: #334155; }
+.sr-tl-list li i { color: #d61f1f; margin-top: 4px; flex: 0 0 auto; font-size: 13px; }
+.sr-tl-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.sr-tl-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #f1f5f9; color: #0f172a; }
+.sr-tl-chip strong { color: #0b1a5c; }
+@media (max-width: 720px) {
+    .sr-tl-wrap::before { left: 19px; }
+    .sr-tl-item { grid-template-columns: 38px 1fr; }
+    .sr-tl-year { grid-column: 2; text-align: left; padding: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+    .sr-tl-dot-col { grid-column: 1; grid-row: 1 / span 2; padding-top: 6px; }
+    .sr-tl-card { grid-column: 2; padding: 16px; }
+}
+</style>
+
+<section class="sr-section" id="results-timeline">
     <div class="sr-container">
         <div class="sr-section-head sr-reveal">
-            <div class="sr-kicker"><i class="fa fa-star"></i> Why Families Choose Us</div>
-            <h2>The Sunrise Advantage</h2>
-            <p>Built on high academic standards, campus safety, and genuine care for every child&rsquo;s individuality.</p>
+            <div class="sr-kicker"><i class="fa fa-history"></i> Proven Track Record &bull; 2019&ndash;2027</div>
+            <h2>Year-Wise Results Timeline</h2>
+            <p>Eight consecutive years of 100% board results, All India Ranks, defence selections, and state-level honours &mdash; verified from Sunrise&rsquo;s official school announcements.</p>
         </div>
-        <div class="sr-grid-3">
-            <article class="sr-card sr-reveal" data-sr-delay="1">
-                <div class="sr-card-icon"><i class="fa fa-building-o"></i></div>
+
+        <div class="sr-tl-filters sr-reveal" id="srTlFilters" role="tablist" aria-label="Filter results by year">
+            <button type="button" class="sr-tl-btn is-active" data-tl-filter="all">All Years</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="2027">2027</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="2026">2026</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="2025">2025</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="2024">2024</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="2022">2022</button>
+            <button type="button" class="sr-tl-btn" data-tl-filter="early">2019&ndash;2021</button>
+        </div>
+
+        <?php
+        $sr_results_timeline = array(
+            array(
+                'year'   => '2027',
+                'label'  => 'CLAT Foundation',
+                'group'  => '2027',
+                'tone'   => 'is-gold',
+                'badge'  => '7 Selections',
+                'bcls'   => 'is-gold',
+                'title'  => 'CLAT 2027 — All India & Rajasthan Ranks',
+                'points' => array(
+                    'Achieved alongside Class XII with just 6 months of dedicated preparation at Sunrise Education Group.',
+                    'Kavita Doot: 108/120 (AIR 799, OBC 103) • Karishma Mew: 99.25/120 (AIR SC 289, Raj. Cat 35).',
+                    'Ojasvi: 99/120 (AIR 9517, Raj. Cat 239) • Mahi Soni: 76/120 (Raj. OBC 1105).',
+                ),
+                'chips'  => array('Usha (AIR OBC 3500)', 'Armeen Bano (69.25/120)', 'Madhavi Sharma (65.50/120)'),
+            ),
+            array(
+                'year'   => '2026',
+                'label'  => 'CBSE & National',
+                'group'  => '2026',
+                'tone'   => '',
+                'badge'  => '100% Pass • 96.40%',
+                'bcls'   => 'is-crimson',
+                'title'  => 'CBSE Boards, IIT-JEE Main, Defence & State Rank 1',
+                'points' => array(
+                    'CBSE Class X: 100% pass result with a historic 96.40% school topper score.',
+                    'CBSE Class XII (Science & Arts): Strong board performance with 3 students qualifying IIT-JEE Main alongside Class XII.',
+                    'Defence & JNV Selections: 1 Rashtriya Military School, 3 Military Schools, 3 Balika Sainik Schools & 1 Jawahar Navodaya Vidyalaya.',
+                    'RBSE Sarvodaya Vichar Exam 2026: Shweta (XI) All Rajasthan 1st Rank; Meenal (VIII) Sikar 1st; Navya Godara (VII) Sikar 3rd.',
+                ),
+                'chips'  => array('Team VOLTGUARD ₹25,000 Prize', '4 Alumni Govt. Jobs in 1 Month', 'Omprakash Thalor — ICG'),
+            ),
+            array(
+                'year'   => '2025',
+                'label'  => 'All India Ranks',
+                'group'  => '2025',
+                'tone'   => 'is-gold',
+                'badge'  => 'AIR 12 & AIR 13',
+                'bcls'   => 'is-gold',
+                'title'  => 'CBSE Class XII All India Ranks & IMO Gold Medals',
+                'points' => array(
+                    'Ruchika Nehra (Class XII Science) scored 97.60% to achieve All India Rank 12.',
+                    'Himanshu Bisht (Class XII Arts) scored 97.40% to achieve All India Rank 13.',
+                    'SOF International Mathematics Olympiad (IMO) 2024–25: 9 Gold Medals of Distinction & 25 Gold Medals of Excellence.',
+                ),
+                'chips'  => array('97.60% Science Topper', '97.40% Arts Topper', '34 IMO Gold Medals'),
+            ),
+            array(
+                'year'   => '2024',
+                'label'  => '13 May 2024',
+                'group'  => '2024',
+                'tone'   => 'is-navy',
+                'badge'  => '100% Result',
+                'bcls'   => '',
+                'title'  => 'CBSE Class X & XII (Science & Arts) — 100% Pass',
+                'points' => array(
+                    'Class X: Payal Sharma 1st with 95.80% • Neha Kumari 2nd with 93.80%.',
+                    'Class XII: Maya Gurjar 1st with 94.00% • Aman Choudhary 2nd with 93.00%.',
+                    'Grand felicitation ceremony held on campus to honour all toppers and their families.',
+                ),
+                'chips'  => array('100% Class X & XII', 'Top Score 95.80%'),
+            ),
+            array(
+                'year'   => '2023',
+                'label'  => 'CBSE Boards',
+                'group'  => '2023',
+                'tone'   => 'is-navy',
+                'badge'  => 'Board Excellence',
+                'bcls'   => '',
+                'title'  => 'CBSE Class X & XII (Science & Arts) Board Results',
+                'points' => array(
+                    'Consistent board success across Class X and Class XII (Science & Arts), continuing the school’s tradition of disciplined preparation and parent-teacher partnership.',
+                ),
+                'chips'  => array('Class X CBSE', 'Class XII Sci & Arts'),
+            ),
+            array(
+                'year'   => '2022',
+                'label'  => '22 July 2022',
+                'group'  => '2022',
+                'tone'   => '',
+                'badge'  => '96.80% Topper',
+                'bcls'   => 'is-crimson',
+                'title'  => 'CBSE Board Highs & AISSEE Sainik School Record',
+                'points' => array(
+                    'CBSE Class X: Shyam Sundar Khiriya topped with 96.80%.',
+                    'CBSE Class XII: Science Topper 96.60% • Arts Topper 93.60%.',
+                    'AISSEE 2022 (Sainik School Entrance): 13 out of 21 students qualified — setting a regional record.',
+                ),
+                'chips'  => array('13/21 AISSEE Qualified', 'XII Sci 96.60%', 'XII Arts 93.60%'),
+            ),
+            array(
+                'year'   => '2021',
+                'label'  => 'National Award',
+                'group'  => 'early',
+                'tone'   => 'is-gold',
+                'badge'  => 'INSPIRE Award',
+                'bcls'   => 'is-gold',
+                'title'  => 'INSPIRE Award (Govt. of India) & Uninterrupted Learning',
+                'points' => array(
+                    '2 students selected for the INSPIRE Award 2021 by the Department of Science & Technology, Government of India (including Irfan Khan, Class XI).',
+                    'Strong Class X CBSE results with uninterrupted online live classes throughout the session.',
+                ),
+                'chips'  => array('DST Govt. of India', '2 National Selections'),
+            ),
+            array(
+                'year'   => '2020',
+                'label'  => 'CBSE Board',
+                'group'  => 'early',
+                'tone'   => 'is-navy',
+                'badge'  => '100% Pass',
+                'bcls'   => '',
+                'title'  => 'CBSE Class X — 100% Pass Result',
+                'points' => array(
+                    'Delivered a 100% pass result in the CBSE Class X board examination, reinforcing consistent year-on-year academic quality.',
+                ),
+                'chips'  => array('100% Result', 'Class X CBSE'),
+            ),
+            array(
+                'year'   => '2019',
+                'label'  => 'CBSE Merit',
+                'group'  => 'early',
+                'tone'   => 'is-crimson',
+                'badge'  => 'Top 0.1% India',
+                'bcls'   => 'is-crimson',
+                'title'  => 'CBSE Top 0.1% Merit & Strong Class X Board Result',
+                'points' => array(
+                    'Ms. Rajneesh Kumari and Ms. Vandana awarded the CBSE Certificate of Merit for ranking in the top 0.1% nationally in Social Studies.',
+                    'Class X Topper: Dilip Kumar Rewar with 94.00%.',
+                    '5 students scored above 90%, 12 students above 85%, and 21 students above 75%.',
+                ),
+                'chips'  => array('5 Above 90%', '12 Above 85%', '21 Above 75%'),
+            ),
+        );
+        ?>
+
+        <div class="sr-tl-wrap" id="srTlList">
+            <?php foreach ($sr_results_timeline as $row): ?>
+                <article class="sr-tl-item sr-reveal <?php echo htmlspecialchars($row['tone'], ENT_QUOTES, 'UTF-8'); ?>" data-tl-group="<?php echo htmlspecialchars($row['group'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <div class="sr-tl-year">
+                        <strong><?php echo htmlspecialchars($row['year'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                        <span><?php echo htmlspecialchars($row['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    </div>
+                    <div class="sr-tl-dot-col"><span class="sr-tl-dot" aria-hidden="true"></span></div>
+                    <div class="sr-tl-card">
+                        <div class="sr-tl-head">
+                            <h3><?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                            <span class="sr-tl-badge <?php echo htmlspecialchars($row['bcls'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-trophy"></i> <?php echo htmlspecialchars($row['badge'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <ul class="sr-tl-list">
+                            <?php foreach ($row['points'] as $pt): ?>
+                                <li><i class="fa fa-check-circle"></i> <span><?php echo htmlspecialchars($pt, ENT_QUOTES, 'UTF-8'); ?></span></li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php if (!empty($row['chips'])): ?>
+                            <div class="sr-tl-chips">
+                                <?php foreach ($row['chips'] as $ch): ?>
+                                    <span class="sr-tl-chip"><?php echo htmlspecialchars($ch, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+
+        <div style="text-align:center;margin-top:34px;" class="sr-reveal">
+            <a href="<?php echo site_url('page/results-timeline'); ?>" class="sr-btn sr-btn-navy">
+                <i class="fa fa-history"></i> View Full Results Timeline Page With Photos &rarr;
+            </a>
+        </div>
+    </div>
+</section>
+<script>
+(function () {
+    var wrap = document.getElementById('srTlFilters');
+    if (!wrap) return;
+    var items = document.querySelectorAll('#srTlList .sr-tl-item');
+    wrap.querySelectorAll('.sr-tl-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var filter = btn.getAttribute('data-tl-filter');
+            wrap.querySelectorAll('.sr-tl-btn').forEach(function (b) {
+                b.classList.toggle('is-active', b === btn);
+            });
+            items.forEach(function (it) {
+                var match = (filter === 'all') || (it.getAttribute('data-tl-group') === filter);
+                it.hidden = !match;
+            });
+        });
+    });
+})();
+</script>
+
+<!-- THE SUNRISE ADVANTAGE (PROFESSIONAL GALAXY UI) -->
+<style>
+.sr-gx-section {
+    position: relative;
+    overflow: hidden;
+    padding: 86px 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 15% 18%, rgba(214, 31, 31, 0.20), transparent 62%),
+        radial-gradient(ellipse 55% 48% at 85% 80%, rgba(245, 158, 11, 0.16), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 50% 50%, rgba(30, 58, 138, 0.35), transparent 72%),
+        linear-gradient(150deg, #050b24 0%, #0b1a5c 52%, #07113b 100%);
+    color: #fff;
+}
+.sr-gx-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(1.5px 1.5px at 8% 16%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(1px 1px at 18% 74%, rgba(250,204,21,.65), transparent 60%),
+        radial-gradient(1.5px 1.5px at 31% 32%, rgba(255,255,255,.55), transparent 60%),
+        radial-gradient(1px 1px at 44% 86%, rgba(255,255,255,.5), transparent 60%),
+        radial-gradient(2px 2px at 56% 12%, rgba(250,204,21,.6), transparent 60%),
+        radial-gradient(1px 1px at 67% 46%, rgba(255,255,255,.45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 78% 22%, rgba(255,255,255,.65), transparent 60%),
+        radial-gradient(1px 1px at 88% 68%, rgba(248,113,113,.6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 93% 14%, rgba(255,255,255,.55), transparent 60%),
+        radial-gradient(1px 1px at 24% 52%, rgba(255,255,255,.4), transparent 60%);
+    animation: srGxTwinkle 7s ease-in-out infinite alternate;
+}
+@keyframes srGxTwinkle {
+    from { opacity: .55; }
+    to { opacity: 1; }
+}
+.sr-gx-orbit {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.07);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: srGxSpin 60s linear infinite;
+}
+.sr-gx-orbit.is-inner {
+    width: 420px;
+    height: 420px;
+    border-style: dashed;
+    border-color: rgba(250,204,21,.13);
+    animation-direction: reverse;
+    animation-duration: 42s;
+}
+.sr-gx-orbit::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #facc15;
+    box-shadow: 0 0 14px rgba(250,204,21,.85);
+}
+.sr-gx-orbit.is-inner::after {
+    background: #f87171;
+    box-shadow: 0 0 14px rgba(248,113,113,.85);
+}
+@keyframes srGxSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.sr-gx-section .sr-container { position: relative; z-index: 2; }
+.sr-gx-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+.sr-gx-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    color: #fde047;
+    background: rgba(250,204,21,.12);
+    border: 1px solid rgba(250,204,21,.28);
+    padding: 6px 14px; border-radius: 999px;
+    margin-bottom: 14px;
+}
+.sr-gx-head h2 {
+    margin: 0 0 12px;
+    font-size: clamp(1.95rem, 3.6vw, 2.75rem);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -.01em;
+}
+.sr-gx-head h2 span {
+    background: linear-gradient(90deg, #fde047, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.sr-gx-head p { margin: 0; font-size: 15.5px; color: rgba(226,232,240,.85); line-height: 1.6; }
+
+.sr-gx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+.sr-gx-card {
+    position: relative;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 20px;
+    padding: 26px 24px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease, background .3s ease, box-shadow .3s ease;
+    overflow: hidden;
+}
+.sr-gx-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(250,204,21,.16), transparent 55%);
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+}
+.sr-gx-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,.10);
+    border-color: rgba(250,204,21,.45);
+    box-shadow: 0 20px 44px rgba(2,6,23,.45), 0 0 0 1px rgba(250,204,21,.18);
+}
+.sr-gx-card:hover::before { opacity: 1; }
+.sr-gx-card.is-crimson::before {
+    background: radial-gradient(circle at top right, rgba(214,31,31,.22), transparent 55%);
+}
+.sr-gx-card.is-crimson:hover { border-color: rgba(248,113,113,.5); }
+.sr-gx-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+}
+.sr-gx-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    color: #fde047;
+    background: linear-gradient(135deg, rgba(250,204,21,.18), rgba(245,158,11,.08));
+    border: 1px solid rgba(250,204,21,.30);
+    box-shadow: 0 8px 20px rgba(0,0,0,.22);
+}
+.sr-gx-card.is-crimson .sr-gx-icon {
+    color: #fca5a5;
+    background: linear-gradient(135deg, rgba(214,31,31,.26), rgba(214,31,31,.08));
+    border-color: rgba(248,113,113,.35);
+}
+.sr-gx-num {
+    font-size: 12px; font-weight: 800; letter-spacing: .08em;
+    color: rgba(255,255,255,.38);
+}
+.sr-gx-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+}
+.sr-gx-card p {
+    margin: 0 0 14px;
+    font-size: 13.8px;
+    line-height: 1.62;
+    color: rgba(226,232,240,.82);
+}
+.sr-gx-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: .03em;
+    color: #fde047;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+.sr-gx-card.is-crimson .sr-gx-tag { color: #fecaca; }
+
+@media (max-width: 980px) {
+    .sr-gx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .sr-gx-section { padding: 62px 0; }
+    .sr-gx-grid { grid-template-columns: 1fr; }
+    .sr-gx-orbit { display: none; }
+}
+</style>
+
+<section class="sr-gx-section" id="sunrise-advantage">
+    <div class="sr-gx-stars" aria-hidden="true"></div>
+    <div class="sr-gx-orbit" aria-hidden="true"></div>
+    <div class="sr-gx-orbit is-inner" aria-hidden="true"></div>
+    <div class="sr-container">
+        <div class="sr-gx-head sr-reveal">
+            <div class="sr-gx-kicker"><i class="fa fa-star"></i> Why Families Choose Us</div>
+            <h2>The <span>Sunrise Advantage</span></h2>
+            <p>A constellation of strong CBSE academics, foundation mentoring, campus safety, and holistic growth &mdash; designed to launch every child toward a bright future.</p>
+        </div>
+
+        <div class="sr-gx-grid">
+            <article class="sr-gx-card sr-reveal" data-sr-delay="1">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-building-o"></i></div>
+                    <span class="sr-gx-num">01</span>
+                </div>
                 <h3>Modern Infrastructure</h3>
-                <p>Spacious ventilated classrooms, digital smart boards, well-equipped Physics, Chemistry, Biology &amp; Computer labs, and a curated school library built for focused learning.</p>
+                <p>Spacious smart classrooms, well-equipped Physics, Chemistry, Biology &amp; Computer labs, and a curated school library built for focused learning.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> 9,751 sq m Campus</span>
             </article>
-            <article class="sr-card sr-reveal" data-sr-delay="2">
-                <div class="sr-card-icon"><i class="fa fa-shield"></i></div>
+
+            <article class="sr-gx-card is-crimson sr-reveal" data-sr-delay="2">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-shield"></i></div>
+                    <span class="sr-gx-num">02</span>
+                </div>
                 <h3>Uncompromised Safety</h3>
-                <p>Secure walled campus under CCTV surveillance, trained support staff, GPS-tracked transport routes with attendants, and structured visitor verification protocols.</p>
+                <p>Walled campus under CCTV surveillance, trained support staff, GPS-tracked buses with attendants, and structured visitor verification protocols.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> CCTV &amp; GPS Buses</span>
             </article>
-            <article class="sr-card sr-reveal" data-sr-delay="3">
-                <div class="sr-card-icon"><i class="fa fa-user-plus"></i></div>
+
+            <article class="sr-gx-card sr-reveal" data-sr-delay="3">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-user-plus"></i></div>
+                    <span class="sr-gx-num">03</span>
+                </div>
                 <h3>Individual Attention</h3>
-                <p>Optimal teacher-student ratios ensure every child is heard, mentored, and supported with remedial guidance and enrichment tailored to their learning pace.</p>
+                <p>Optimal teacher-student ratios ensure every child is heard, mentored, and supported with remedial guidance tailored to their learning pace.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> 86 Dedicated Teachers</span>
+            </article>
+
+            <article class="sr-gx-card is-crimson sr-reveal" data-sr-delay="1">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-rocket"></i></div>
+                    <span class="sr-gx-num">04</span>
+                </div>
+                <h3>Integrated Foundation Prep</h3>
+                <p>Built-in coaching for CLAT, IIT-JEE, NEET, NDA, Sainik, Military Schools &amp; Olympiads alongside regular CBSE schooling &mdash; right in Nechhwa.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> 7 CLAT 2027 Selections</span>
+            </article>
+
+            <article class="sr-gx-card sr-reveal" data-sr-delay="2">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-trophy"></i></div>
+                    <span class="sr-gx-num">05</span>
+                </div>
+                <h3>Proven Board Excellence</h3>
+                <p>Eight consecutive years of 100% board results with All India Ranks (AIR 12 &amp; AIR 13 in 2025) and consistent 95%+ school toppers.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> 100% Pass Streak</span>
+            </article>
+
+            <article class="sr-gx-card is-crimson sr-reveal" data-sr-delay="3">
+                <div class="sr-gx-top">
+                    <div class="sr-gx-icon"><i class="fa fa-heart"></i></div>
+                    <span class="sr-gx-num">06</span>
+                </div>
+                <h3>Values, Sports &amp; Leadership</h3>
+                <p>State-level sports hosting, stage speaking, robotics &amp; innovation challenges, and discipline that builds confident, responsible citizens.</p>
+                <span class="sr-gx-tag"><i class="fa fa-check-circle"></i> Holistic Development</span>
             </article>
         </div>
     </div>
@@ -680,8 +1173,9 @@ $sr_faqs = array(
 </section>
 
 <!-- NOTICES & QUICK LINKS -->
-<section class="sr-section">
+<section class="sr-section" id="notices" aria-labelledby="sr-notices-heading">
     <div class="sr-container">
+        <h2 id="sr-notices-heading" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Latest School Notices &amp; Quick Links</h2>
         <div class="sr-notice-grid">
             <div class="sr-panel sr-reveal-left">
                 <div class="sr-panel-head">
@@ -717,6 +1211,7 @@ $sr_faqs = array(
                     <h3><i class="fa fa-link" style="color:#0b1a5c;"></i> Quick Links</h3>
                 </div>
                 <ul class="sr-quick-list">
+                    <li><a href="<?php echo site_url('scholarshipregister'); ?>"><span><i class="fa fa-graduation-cap"></i> SSAT Scholarship Registration</span> <i class="fa fa-chevron-right"></i></a></li>
                     <li><a href="<?php echo site_url('cbse_disclosure'); ?>"><span><i class="fa fa-file-text-o"></i> Mandatory Public Disclosure</span> <i class="fa fa-chevron-right"></i></a></li>
                     <li><a href="<?php echo site_url('online_admission'); ?>"><span><i class="fa fa-pencil-square-o"></i> Online Admission Form</span> <i class="fa fa-chevron-right"></i></a></li>
                     <li><a href="<?php echo site_url('page/fee-structure'); ?>"><span><i class="fa fa-inr"></i> Fee Structure 2027&ndash;28</span> <i class="fa fa-chevron-right"></i></a></li>
@@ -879,6 +1374,7 @@ $sr_home_ld = array(
             'name'                => '6th State-Level Para Volleyball Championship 2027 (Men & Women)',
             'startDate'           => '2027-01-16',
             'endDate'             => '2027-01-17',
+            'url'                 => base_url() . '#in-the-news',
             'eventStatus'         => 'https://schema.org/EventScheduled',
             'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
             'description'         => 'State-level para volleyball championship for specially abled athletes from across Rajasthan, hosted by Sunrise Education Group, Nechhwa.',
@@ -908,7 +1404,7 @@ $sr_home_ld = array(
 <!-- BOTTOM CTA BAND -->
 <section class="sr-cta-v2 sr-reveal">
     <div class="sr-container">
-        <img class="sr-cta-v2-crest" src="<?php echo $opt_base; ?>logo-160.png" alt="Sunrise School Crest" loading="lazy">
+        <img class="sr-cta-v2-crest" src="<?php echo $opt_base; ?>logo-160.png" alt="Sunrise International Public School, Nechhwa crest" loading="lazy">
         <h2>Ready to Secure Your Child&rsquo;s Future?</h2>
         <p>Join the Sunrise family today and give your child the foundation of strong CBSE academics, discipline, and joyful learning in Nechhwa, Sikar.</p>
         <div class="sr-btn-group">

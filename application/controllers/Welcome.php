@@ -131,6 +131,16 @@ class Welcome extends Front_Controller
                 'title' => 'Transport Routes & Safety',
                 'meta'  => 'Safe GPS-enabled school bus fleet covering Nechhwa and nearby villages in Sikar district with trained drivers and attendants.',
             ),
+            'results' => array(
+                'view'  => 'pages/custom_results',
+                'title' => 'Year-Wise Results Timeline (2019-2027)',
+                'meta'  => 'Explore eight consecutive years of 100% CBSE board results, CLAT 2027 All India Ranks, IIT-JEE Main, AISSEE Sainik School selections, and state-level honours at Sunrise International Public School, Nechhwa.',
+            ),
+            'results-timeline' => array(
+                'view'  => 'pages/custom_results',
+                'title' => 'Year-Wise Results Timeline (2019-2027)',
+                'meta'  => 'Explore eight consecutive years of 100% CBSE board results, CLAT 2027 All India Ranks, IIT-JEE Main, AISSEE Sainik School selections, and state-level honours at Sunrise International Public School, Nechhwa.',
+            ),
             'contact' => array(
                 'view'  => 'pages/custom_contact',
                 'title' => 'Contact Us',
